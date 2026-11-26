@@ -11,7 +11,9 @@ import { Label } from '@/components/ui/label';
 import { LoginModal } from '@/components/LoginModal';
 import { RegisterModal } from '@/components/RegisterModal';
 
+import { useTranslation } from 'react-i18next';
 const AMOE = () => {
+  const { t } = useTranslation();
   const { sidebarOpen, toggleSidebar } = useSidebar();
   const [signInOpen, setSignInOpen] = useState(false);
   const [signUpOpen, setSignUpOpen] = useState(false);
@@ -89,42 +91,42 @@ const AMOE = () => {
           {step === 'claim' && (
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white mb-6">
-                Alternative Method Of Entry (AMOE)
+                {t('aMOE.alternativeMethodOfEntryAmoe')}
               </h1>
 
               <div className="relative">
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-400/50 via-cyan-500/50 to-cyan-400/50" />
                 <div className="relative bg-[#0a0e14] rounded-xl p-5 md:p-8">
                   <p className="text-white text-sm md:text-base mb-4">
-                    To claim your exclusive <span className="text-cyan-400 font-semibold">$3.00 Bonus</span>, please follow the following claim process.
+                    {t('aMOE.toClaimYourExclusive')}{' '}<span className="text-cyan-400 font-semibold">{t('aMOE.n300Bonus')}</span>{t('aMOE.pleaseFollowTheFollowingClaim')}
                   </p>
                   
                   <div className="text-muted-foreground text-sm space-y-1 mb-4">
-                    <p>1. Enter your Neon Play username. It must match your profile.</p>
-                    <p>2. Enter the email address associated with your Neon Play account. It must match your profile.</p>
+                    <p>{t('aMOE.n1EnterYourNeonPlay')}</p>
+                    <p>{t('aMOE.n2EnterTheEmailAddress')}</p>
                   </div>
                   
                   <p className="text-muted-foreground text-sm mb-6">
-                    After successfully submitting the required details, you'll be directed to a subsequent page that contains further instructions.
+                    {t('aMOE.afterSuccessfullySubmittingTheRequired')}
                   </p>
                   
                   <form onSubmit={handleNextStep} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="username" className="text-muted-foreground text-xs uppercase tracking-wide">
-                          Enter Your Username
+                          {t('aMOE.enterYourUsername')}
                         </Label>
                         <Input 
                           id="username"
                           value={claimData.username}
                           onChange={(e) => setClaimData({ ...claimData, username: e.target.value })}
                           className="h-11 bg-[#1a1f26] border-border text-white mt-1"
-                          placeholder="Tony"
+                          placeholder={t('aMOE.tony')}
                         />
                       </div>
                       <div>
                         <Label htmlFor="claimEmail" className="text-muted-foreground text-xs uppercase tracking-wide">
-                          Your Email
+                          {t('aMOE.yourEmail')}
                         </Label>
                         <Input 
                           id="claimEmail"
@@ -141,7 +143,7 @@ const AMOE = () => {
                       type="submit"
                       className="bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-600 hover:to-cyan-500 text-black font-semibold"
                     >
-                      Next Step
+                      {t('aMOE.nextStep')}
                     </Button>
                   </form>
                 </div>
@@ -153,24 +155,24 @@ const AMOE = () => {
           {step === 'generate' && (
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white mb-6 uppercase tracking-wide">
-                Generate Your Unique Postal Code
+                {t('aMOE.generateYourUniquePostalCode')}
               </h1>
               
               <div className="relative">
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-400/50 via-cyan-500/50 to-cyan-400/50" />
                 <div className="relative bg-[#0a0e14] rounded-xl p-5 md:p-8">
                   <p className="text-white text-sm md:text-base mb-4">
-                    Click the "GENERATE" button once to generate your unique one-time postal code. A 15-digit code will appear. Please screenshot the page or take a note of your code as you will need this on the next step.
+                    {t('aMOE.clickTheGenerateButtonOnce')}
                   </p>
                   
                   <p className="text-muted-foreground text-sm mb-6">
-                    Note: Clicking the button multiple times will not generate a new code and each code can only be used for one request. Only codes generated legitimately via this page will be eligible for coin requests.
+                    {t('aMOE.noteClickingTheButtonMultiple')}
                   </p>
                   
                   <div className="space-y-4">
                     <div>
                       <Label className="text-muted-foreground text-xs uppercase tracking-wide">
-                        Your One Time Claim Code:
+                        {t('aMOE.yourOneTimeClaimCode')}
                       </Label>
                       <Input 
                         value={generatedCode}
@@ -185,7 +187,7 @@ const AMOE = () => {
                         disabled={generatedCode !== '********'}
                         className="bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-600 hover:to-cyan-500 text-black font-semibold disabled:opacity-50"
                       >
-                        Generate
+                        {t('aMOE.generate')}
                       </Button>
                       
                       {generatedCode !== '********' && (
@@ -194,7 +196,7 @@ const AMOE = () => {
                           variant="outline"
                           className="border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/10"
                         >
-                          Continue to Next Step
+                          {t('aMOE.continueToNextStep')}
                         </Button>
                       )}
                     </div>
@@ -212,16 +214,15 @@ const AMOE = () => {
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-400" />
                 <div className="relative bg-[#0a0e14] rounded-xl p-5 md:p-8">
                   <h1 className="text-2xl md:text-3xl font-bold text-white mb-4">
-                    Alternative Method Of Entry (AMOE)
+                    {t('aMOE.alternativeMethodOfEntryAmoe')}
                   </h1>
                   
                   <p className="text-muted-foreground text-sm md:text-base mb-4">
-                    By Sending Request, You will get an unique AMOE Code with an Email Address and Post Address. 
-                    Then you can send mail with unique AMOE code or can do an post to given postal address with your unique AMOE Code.
+                    {t('aMOE.bySendingRequestYouWill')}
                   </p>
                   
                   <p className="text-cyan-400 text-xs md:text-sm mb-6">
-                    Note: AMOE is only available for users with no existing bonus funds.
+                    {t('aMOE.noteAmoeIsOnlyAvailable')}
                   </p>
                   
                   {!submitted ? (
@@ -231,12 +232,12 @@ const AMOE = () => {
                       type="button"
                       form="amoe-form"
                     >
-                      Submit Request
+                      {t('aMOE.submitRequest')}
                     </Button>
                   ) : (
                     <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
-                      <p className="text-cyan-400 font-semibold">Request Submitted!</p>
-                      <p className="text-white text-lg font-mono mt-2">Code: {amoeCode}</p>
+                      <p className="text-cyan-400 font-semibold">{t('aMOE.requestSubmitted')}</p>
+                      <p className="text-white text-lg font-mono mt-2">{t('aMOE.code')}{' '}{amoeCode}</p>
                     </div>
                   )}
                 </div>
@@ -245,25 +246,25 @@ const AMOE = () => {
               {/* Postal Code Details Form */}
               <div className="bg-card rounded-xl p-5 md:p-8">
                 <h2 className="text-xl md:text-2xl font-bold text-white mb-6">
-                  Postal Code Details
+                  {t('aMOE.postalCodeDetails')}
                 </h2>
             
             <form id="amoe-form" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* General Info */}
                 <div className="space-y-4">
-                  <h3 className="text-cyan-400 font-semibold text-sm">General Info.</h3>
+                  <h3 className="text-cyan-400 font-semibold text-sm">{t('aMOE.generalInfo')}</h3>
                   <div className="space-y-3">
                     <div>
-                      <Label className="text-muted-foreground text-xs">Created At:</Label>
+                      <Label className="text-muted-foreground text-xs">{t('aMOE.createdAt')}</Label>
                       <p className="text-white text-sm">{new Date().toLocaleDateString()}</p>
                     </div>
                     <div>
-                      <Label className="text-muted-foreground text-xs">Status:</Label>
-                      <p className="text-white text-sm">{submitted ? 'Submitted' : 'Pending'}</p>
+                      <Label className="text-muted-foreground text-xs">{t('aMOE.status')}</Label>
+                      <p className="text-white text-sm">{submitted ? t('aMOE.submitted') : t('aMOE.pending')}</p>
                     </div>
                     <div>
-                      <Label className="text-muted-foreground text-xs">AMOE Code:</Label>
+                      <Label className="text-muted-foreground text-xs">{t('aMOE.amoeCode')}</Label>
                       <p className="text-white text-sm font-mono">{amoeCode || '—'}</p>
                     </div>
                   </div>
@@ -271,66 +272,66 @@ const AMOE = () => {
 
                 {/* Address to post */}
                 <div className="space-y-4">
-                  <h3 className="text-cyan-400 font-semibold text-sm">Address to post</h3>
+                  <h3 className="text-cyan-400 font-semibold text-sm">{t('aMOE.addressToPost')}</h3>
                   <div className="space-y-3">
                     <div>
-                      <Label htmlFor="addressLine1" className="text-muted-foreground text-xs">Address Line 1:</Label>
+                      <Label htmlFor="addressLine1" className="text-muted-foreground text-xs">{t('aMOE.addressLine1')}</Label>
                       <Input 
                         id="addressLine1"
                         value={formData.addressLine1}
                         onChange={(e) => setFormData({ ...formData, addressLine1: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="Enter address"
+                        placeholder={t('aMOE.enterAddress')}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="addressLine2" className="text-muted-foreground text-xs">Address Line 2:</Label>
+                      <Label htmlFor="addressLine2" className="text-muted-foreground text-xs">{t('aMOE.addressLine2')}</Label>
                       <Input 
                         id="addressLine2"
                         value={formData.addressLine2}
                         onChange={(e) => setFormData({ ...formData, addressLine2: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="Apt, Suite, etc."
+                        placeholder={t('aMOE.aptSuiteEtc')}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="city" className="text-muted-foreground text-xs">City:</Label>
+                      <Label htmlFor="city" className="text-muted-foreground text-xs">{t('aMOE.city')}</Label>
                       <Input 
                         id="city"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="City"
+                        placeholder={t('aMOE.city2')}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="country" className="text-muted-foreground text-xs">Country:</Label>
+                      <Label htmlFor="country" className="text-muted-foreground text-xs">{t('aMOE.country')}</Label>
                       <Input 
                         id="country"
                         value={formData.country}
                         onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="Country"
+                        placeholder={t('aMOE.country2')}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="postalCode" className="text-muted-foreground text-xs">Postal Code:</Label>
+                      <Label htmlFor="postalCode" className="text-muted-foreground text-xs">{t('aMOE.postalCode')}</Label>
                       <Input 
                         id="postalCode"
                         value={formData.postalCode}
                         onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="Postal Code"
+                        placeholder={t('aMOE.postalCode2')}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="state" className="text-muted-foreground text-xs">State:</Label>
+                      <Label htmlFor="state" className="text-muted-foreground text-xs">{t('aMOE.state')}</Label>
                       <Input 
                         id="state"
                         value={formData.state}
                         onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                         className="h-9 bg-secondary/50 border-border text-sm"
-                        placeholder="State"
+                        placeholder={t('aMOE.state2')}
                       />
                     </div>
                   </div>
@@ -338,9 +339,9 @@ const AMOE = () => {
 
                 {/* Email */}
                 <div className="space-y-4">
-                  <h3 className="text-cyan-400 font-semibold text-sm">Email:</h3>
+                  <h3 className="text-cyan-400 font-semibold text-sm">{t('aMOE.email')}</h3>
                   <div>
-                    <Label htmlFor="email" className="text-muted-foreground text-xs">Email address:</Label>
+                    <Label htmlFor="email" className="text-muted-foreground text-xs">{t('aMOE.emailAddress')}</Label>
                     <Input 
                       id="email"
                       type="email"
@@ -358,7 +359,7 @@ const AMOE = () => {
                   type="submit"
                   className="bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-600 hover:to-cyan-500 text-black font-semibold"
                 >
-                  Submit Request
+                  {t('aMOE.submitRequest')}
                 </Button>
               </div>
             </form>

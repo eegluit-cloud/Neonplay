@@ -36,7 +36,7 @@ const groupByPeriod = (data, dateField, groupBy = 'day') => {
 // Transaction Reports
 const getTransactionReport = async (req, res) => {
   try {
-    const { startDate, endDate, type, status, groupBy = 'day' } = req.query;
+    const { startDate, endDate, type, status, category, groupBy = 'day' } = req.query;
 
     const where = {};
 
@@ -54,6 +54,10 @@ const getTransactionReport = async (req, res) => {
       where.type = type;
     }
 
+    if (category) {
+      where.category = category;
+    }
+
     if (status) {
       where.status = status;
     }
@@ -62,6 +66,7 @@ const getTransactionReport = async (req, res) => {
       where,
       select: {
         type: true,
+        category: true,
         amount: true,
         status: true,
         createdAt: true
@@ -80,6 +85,7 @@ const getTransactionReport = async (req, res) => {
           typeGroups[tx.type] = {
             period,
             type: tx.type,
+            category: tx.category,
             count: 0,
             total_amount: 0,
             completed_amount: 0,
@@ -100,12 +106,16 @@ const getTransactionReport = async (req, res) => {
       data.push(...Object.values(typeGroups));
     });
 
-    // Summary
+    // Summary by type
     const summaryData = {};
+    // Summary by category
+    const categorySummary = {};
+
     transactions.forEach(tx => {
       if (!summaryData[tx.type]) {
         summaryData[tx.type] = {
           type: tx.type,
+          category: tx.category,
           count: 0,
           total: 0,
           completed: 0,
@@ -124,11 +134,34 @@ const getTransactionReport = async (req, res) => {
       } else if (tx.status === 'rejected' || tx.status === 'cancelled') {
         summaryData[tx.type].failed += Number(tx.amount);
       }
+
+      if (!categorySummary[tx.category]) {
+        categorySummary[tx.category] = {
+          category: tx.category,
+          count: 0,
+          total: 0,
+          completed: 0,
+          pending: 0,
+          failed: 0
+        };
+      }
+
+      categorySummary[tx.category].count++;
+      categorySummary[tx.category].total += Number(tx.amount);
+
+      if (tx.status === 'completed' || tx.status === 'approved') {
+        categorySummary[tx.category].completed += Number(tx.amount);
+      } else if (tx.status === 'pending') {
+        categorySummary[tx.category].pending += Number(tx.amount);
+      } else if (tx.status === 'rejected' || tx.status === 'cancelled') {
+        categorySummary[tx.category].failed += Number(tx.amount);
+      }
     });
 
     res.json({
       data: data.sort((a, b) => b.period.localeCompare(a.period)),
-      summary: Object.values(summaryData)
+      summary: Object.values(summaryData),
+      categorySummary: Object.values(categorySummary)
     });
   } catch (error) {
     console.error('Transaction report error:', error);
@@ -1146,6 +1179,279 @@ const getFraudReport = async (req, res) => {
   }
 };
 
+// ============================================
+// DASHBOARD METRICS (GGR/NGR/deposits/withdrawals/active users/etc,
+// each with current value, % change vs the prior equal-length period,
+// and a daily sparkline for the selected period)
+// ============================================
+
+const dayKey = (date) => {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// Builds a zero-filled array of {date, value} for every day in [start, end],
+// then overlays whatever's in `byDay`.
+const buildSparkline = (start, end, byDay) => {
+  const series = [];
+  const cursor = new Date(start);
+  cursor.setHours(0, 0, 0, 0);
+  const last = new Date(end);
+  last.setHours(0, 0, 0, 0);
+  while (cursor <= last) {
+    const key = dayKey(cursor);
+    series.push({ date: key, value: byDay[key] || 0 });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return series;
+};
+
+const pctChange = (current, previous) => {
+  if (!previous) return current > 0 ? 100 : 0;
+  return Number((((current - previous) / Math.abs(previous)) * 100).toFixed(2));
+};
+
+const GAMEPLAY_CATEGORIES = ['sportsbook', 'casino_originals', 'casino_thirdparty'];
+const CASINO_CATEGORIES = ['casino_originals', 'casino_thirdparty'];
+
+const getDashboardMetrics = async (req, res) => {
+  try {
+    const end = req.query.endDate ? new Date(req.query.endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
+
+    const start = req.query.startDate
+      ? new Date(req.query.startDate)
+      : new Date(end.getTime() - 29 * 24 * 60 * 60 * 1000);
+    start.setHours(0, 0, 0, 0);
+
+    const periodMs = end.getTime() - start.getTime();
+    const prevEnd = new Date(start.getTime() - 1);
+    const prevStart = new Date(start.getTime() - periodMs - 1);
+
+    // Fetch every row needed across both periods once, bucket in memory.
+    const [gameplayTxns, bonusTxns, deposits, withdrawals, newUsers, bonusClaims, firstDepositsRaw, walletTotals] = await Promise.all([
+      prisma.transaction.findMany({
+        where: { category: { in: GAMEPLAY_CATEGORIES }, createdAt: { gte: prevStart, lte: end } },
+        select: { amount: true, category: true, createdAt: true }
+      }),
+      prisma.transaction.findMany({
+        where: { category: 'bonus', createdAt: { gte: prevStart, lte: end } },
+        select: { amount: true, createdAt: true }
+      }),
+      prisma.deposit.findMany({
+        where: { status: 'completed', createdAt: { gte: prevStart, lte: end } },
+        select: { userId: true, usdcAmount: true, createdAt: true }
+      }),
+      prisma.withdrawal.findMany({
+        where: { status: { in: ['completed', 'approved'] }, createdAt: { gte: prevStart, lte: end } },
+        select: { usdcAmount: true, createdAt: true }
+      }),
+      prisma.user.findMany({
+        where: { createdAt: { gte: prevStart, lte: end } },
+        select: { createdAt: true }
+      }),
+      prisma.userPromotion.findMany({
+        where: { status: { in: ['claimed', 'completed'] }, claimedAt: { gte: prevStart, lte: end } },
+        select: { claimedAt: true }
+      }),
+      // All-time first completed deposit per user (needed to know which users'
+      // first deposit falls inside our window, even if we don't have their
+      // full deposit history loaded above).
+      prisma.deposit.groupBy({
+        by: ['userId'],
+        where: { status: 'completed' },
+        _min: { createdAt: true }
+      }),
+      prisma.wallet.aggregate({ _sum: { usdBalance: true } })
+    ]);
+
+    const inCurrent = (d) => d >= start && d <= end;
+    const inPrevious = (d) => d >= prevStart && d <= prevEnd;
+
+    // ---- GGR: stake+win+refund transactions net to house revenue when negated ----
+    const ggrByDay = {};
+    let ggrCurrent = 0, ggrPrevious = 0;
+    for (const t of gameplayTxns) {
+      const amt = -Number(t.amount);
+      if (inCurrent(t.createdAt)) {
+        ggrCurrent += amt;
+        const k = dayKey(t.createdAt);
+        ggrByDay[k] = (ggrByDay[k] || 0) + amt;
+      } else if (inPrevious(t.createdAt)) {
+        ggrPrevious += amt;
+      }
+    }
+
+    // ---- Total Casino Bet: casino-only stakes (positive magnitude of debits) ----
+    const casinoBetByDay = {};
+    let casinoBetCurrent = 0, casinoBetPrevious = 0;
+    for (const t of gameplayTxns) {
+      if (!CASINO_CATEGORIES.includes(t.category)) continue;
+      const amt = Number(t.amount);
+      if (amt >= 0) continue; // only stakes (debits) count as "bet"
+      const magnitude = -amt;
+      if (inCurrent(t.createdAt)) {
+        casinoBetCurrent += magnitude;
+        const k = dayKey(t.createdAt);
+        casinoBetByDay[k] = (casinoBetByDay[k] || 0) + magnitude;
+      } else if (inPrevious(t.createdAt)) {
+        casinoBetPrevious += magnitude;
+      }
+    }
+
+    // ---- Bonus cost (used for NGR) ----
+    let bonusCostCurrent = 0, bonusCostPrevious = 0;
+    for (const t of bonusTxns) {
+      const amt = Number(t.amount);
+      if (inCurrent(t.createdAt)) bonusCostCurrent += amt;
+      else if (inPrevious(t.createdAt)) bonusCostPrevious += amt;
+    }
+    const ngrCurrent = ggrCurrent - bonusCostCurrent;
+    const ngrPrevious = ggrPrevious - bonusCostPrevious;
+    // Approximate: bonus cost isn't cleanly attributable per-day, so mirror the
+    // GGR daily shape scaled by the NGR/GGR ratio for a directionally-correct
+    // sparkline. The `value`/`changePercent` numbers above are exact either way.
+    const ngrByDay = {};
+    const ngrRatio = ggrCurrent !== 0 ? ngrCurrent / ggrCurrent : 1;
+    Object.keys(ggrByDay).forEach(k => { ngrByDay[k] = ggrByDay[k] * ngrRatio; });
+
+    // ---- Deposits ----
+    const depositByDay = {}, depositCountByDay = {};
+    let depositCurrent = 0, depositPrevious = 0, depositCountCurrent = 0, depositCountPrevious = 0;
+    for (const d of deposits) {
+      const amt = Number(d.usdcAmount);
+      if (inCurrent(d.createdAt)) {
+        depositCurrent += amt;
+        depositCountCurrent++;
+        const k = dayKey(d.createdAt);
+        depositByDay[k] = (depositByDay[k] || 0) + amt;
+        depositCountByDay[k] = (depositCountByDay[k] || 0) + 1;
+      } else if (inPrevious(d.createdAt)) {
+        depositPrevious += amt;
+        depositCountPrevious++;
+      }
+    }
+
+    // ---- Withdrawals ----
+    const withdrawalByDay = {};
+    let withdrawalCurrent = 0, withdrawalPrevious = 0;
+    for (const w of withdrawals) {
+      const amt = Number(w.usdcAmount);
+      if (inCurrent(w.createdAt)) {
+        withdrawalCurrent += amt;
+        const k = dayKey(w.createdAt);
+        withdrawalByDay[k] = (withdrawalByDay[k] || 0) + amt;
+      } else if (inPrevious(w.createdAt)) {
+        withdrawalPrevious += amt;
+      }
+    }
+
+    // ---- New signups ----
+    const signupByDay = {};
+    let signupCurrent = 0, signupPrevious = 0;
+    for (const u of newUsers) {
+      if (inCurrent(u.createdAt)) {
+        signupCurrent++;
+        const k = dayKey(u.createdAt);
+        signupByDay[k] = (signupByDay[k] || 0) + 1;
+      } else if (inPrevious(u.createdAt)) {
+        signupPrevious++;
+      }
+    }
+
+    // ---- Bonus claimed count ----
+    const bonusClaimByDay = {};
+    let bonusClaimCurrent = 0, bonusClaimPrevious = 0;
+    for (const c of bonusClaims) {
+      if (inCurrent(c.claimedAt)) {
+        bonusClaimCurrent++;
+        const k = dayKey(c.claimedAt);
+        bonusClaimByDay[k] = (bonusClaimByDay[k] || 0) + 1;
+      } else if (inPrevious(c.claimedAt)) {
+        bonusClaimPrevious++;
+      }
+    }
+
+    // ---- First-time deposits: users whose all-time-first completed deposit falls in window ----
+    const firstDepositUserIds = new Set(
+      firstDepositsRaw
+        .filter(r => r._min.createdAt && inCurrent(r._min.createdAt))
+        .map(r => r.userId)
+    );
+    const firstDepositUserIdsPrev = new Set(
+      firstDepositsRaw
+        .filter(r => r._min.createdAt && inPrevious(r._min.createdAt))
+        .map(r => r.userId)
+    );
+    const ftdByDay = {}, ftdCountByDay = {};
+    let ftdCurrent = 0, ftdPrevious = 0;
+    for (const d of deposits) {
+      if (firstDepositUserIds.has(d.userId) && inCurrent(d.createdAt)) {
+        ftdCurrent += Number(d.usdcAmount);
+        const k = dayKey(d.createdAt);
+        ftdByDay[k] = (ftdByDay[k] || 0) + Number(d.usdcAmount);
+        ftdCountByDay[k] = (ftdCountByDay[k] || 0) + 1;
+      } else if (firstDepositUserIdsPrev.has(d.userId) && inPrevious(d.createdAt)) {
+        ftdPrevious += Number(d.usdcAmount);
+      }
+    }
+    const ftdCountCurrent = firstDepositUserIds.size;
+    const ftdCountPrevious = firstDepositUserIdsPrev.size;
+
+    // ---- Active users (distinct, needs userId — separate lightweight query) ----
+    const activityRows = await prisma.transaction.findMany({
+      where: { createdAt: { gte: prevStart, lte: end } },
+      select: { userId: true, createdAt: true }
+    });
+    const activeCurrent = new Set();
+    const activePrevious = new Set();
+    const activeByDay = {};
+    const activeByDaySet = {};
+    for (const r of activityRows) {
+      if (inCurrent(r.createdAt)) {
+        activeCurrent.add(r.userId);
+        const k = dayKey(r.createdAt);
+        if (!activeByDaySet[k]) activeByDaySet[k] = new Set();
+        activeByDaySet[k].add(r.userId);
+      } else if (inPrevious(r.createdAt)) {
+        activePrevious.add(r.userId);
+      }
+    }
+    Object.keys(activeByDaySet).forEach(k => { activeByDay[k] = activeByDaySet[k].size; });
+
+    const metric = (currentVal, previousVal, byDay) => ({
+      value: Number(currentVal.toFixed ? currentVal.toFixed(2) : currentVal),
+      changePercent: pctChange(currentVal, previousVal),
+      sparkline: buildSparkline(start, end, byDay)
+    });
+
+    res.json({
+      range: { startDate: start.toISOString(), endDate: end.toISOString() },
+      metrics: {
+        ggr: metric(ggrCurrent, ggrPrevious, ggrByDay),
+        ngr: metric(ngrCurrent, ngrPrevious, ngrByDay),
+        totalDeposit: metric(depositCurrent, depositPrevious, depositByDay),
+        totalWithdrawal: metric(withdrawalCurrent, withdrawalPrevious, withdrawalByDay),
+        activeUsers: metric(activeCurrent.size, activePrevious.size, activeByDay),
+        newSignups: metric(signupCurrent, signupPrevious, signupByDay),
+        bonusClaimedCount: metric(bonusClaimCurrent, bonusClaimPrevious, bonusClaimByDay),
+        totalWalletBalance: {
+          value: Number(walletTotals._sum.usdBalance || 0),
+          changePercent: null,
+          sparkline: []
+        },
+        firstTimeDeposit: metric(ftdCurrent, ftdPrevious, ftdByDay),
+        firstTimeDepositCount: metric(ftdCountCurrent, ftdCountPrevious, ftdCountByDay),
+        depositCount: metric(depositCountCurrent, depositCountPrevious, depositCountByDay),
+        totalCasinoBet: metric(casinoBetCurrent, casinoBetPrevious, casinoBetByDay)
+      }
+    });
+  } catch (error) {
+    console.error('Dashboard metrics error:', error);
+    res.status(500).json({ error: 'Failed to load dashboard metrics' });
+  }
+};
+
 module.exports = {
   getTransactionReport,
   getBankingReport,
@@ -1153,6 +1459,7 @@ module.exports = {
   getPlayerReport,
   getGameReport,
   getDashboardSummary,
+  getDashboardMetrics,
   exportToCsv,
   getPlayerSegmentationReport,
   getFraudReport

@@ -12,6 +12,7 @@ export const FIAT_CURRENCIES = {
   THB: { code: 'THB', name: 'Thai Baht', symbol: '฿', decimals: 2 },
   CNY: { code: 'CNY', name: 'Chinese Yuan', symbol: '¥', decimals: 2 },
   JPY: { code: 'JPY', name: 'Japanese Yen', symbol: '¥', decimals: 0 },
+  MAD: { code: 'MAD', name: 'Moroccan Dirham', symbol: 'د.م.', decimals: 2 },
 } as const;
 
 export const CRYPTO_CURRENCIES = {

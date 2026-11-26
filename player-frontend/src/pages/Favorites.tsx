@@ -99,7 +99,7 @@ const Favorites = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search a game..."
+                placeholder={t('favorites.searchAGame')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full h-9 md:h-12 pl-9 pr-3 rounded-lg md:rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -111,11 +111,11 @@ const Favorites = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    <SelectValue placeholder="Providers" />
+                    <SelectValue placeholder={t('favorites.providers')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Providers</SelectItem>
+                  <SelectItem value="all">{t('favorites.allProviders')}</SelectItem>
                   {providers.map(p => (
                     <SelectItem key={p.id} value={p.slug}>{p.name}</SelectItem>
                   ))}
@@ -126,14 +126,14 @@ const Favorites = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <LayoutGrid className="w-4 h-4" />
-                    <SelectValue placeholder="Volatility" />
+                    <SelectValue placeholder={t('favorites.volatility')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Volatility</SelectItem>
-                  <SelectItem value="low">Low</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="all">{t('favorites.allVolatility')}</SelectItem>
+                  <SelectItem value="low">{t('favorites.low')}</SelectItem>
+                  <SelectItem value="medium">{t('favorites.medium')}</SelectItem>
+                  <SelectItem value="high">{t('favorites.high')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -144,12 +144,12 @@ const Favorites = () => {
           {/* Games Grid */}
           {!isAuthenticated ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground text-lg mb-4">Please sign in to view your favorites</p>
+              <p className="text-muted-foreground text-lg mb-4">{t('favorites.pleaseSignInToView')}</p>
               <button
                 onClick={() => setSignInOpen(true)}
                 className="px-6 py-2 bg-primary text-black rounded-lg font-medium hover:bg-primary/90 transition-colors"
               >
-                Sign In
+                {t('favorites.signIn')}
               </button>
             </div>
           ) : !isLoading && filteredGames.length === 0 ? (
@@ -160,20 +160,20 @@ const Favorites = () => {
               isLoading={isLoading}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
-              emptyMessage="No favorite games yet. Start adding games to your favorites!"
+              emptyMessage={t('favorites.noFavoriteGamesYetStart')}
             />
           )}
 
           {/* Providers Section */}
           <div>
             <div className="mt-1 sm:mt-2 md:mt-4 h-6 sm:h-7 md:h-8 flex items-center justify-between mb-1.5 sm:mb-2 md:mb-4 min-h-0">
-              <h2 className="text-sm sm:text-base font-semibold text-foreground">Providers</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">{t('favorites.providers')}</h2>
               <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
                 <button
                   className="px-2 py-1 rounded-lg bg-card border border-border text-xs sm:text-sm hover:bg-card-hover transition-colors"
                   onClick={() => navigate('/providers')}
                 >
-                  All
+                  {t('favorites.all')}
                 </button>
               </div>
             </div>

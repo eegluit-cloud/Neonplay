@@ -35,7 +35,7 @@ const Games = () => {
       setCategories(response.categories || []);
     } catch (err) {
       console.error('Failed to load categories:', err);
-      setError('Failed to load categories');
+      setError(t('games.failedToLoadCategories'));
     }
   };
 
@@ -45,7 +45,7 @@ const Games = () => {
       setAggregators(response.aggregators || []);
     } catch (err) {
       console.error('Failed to load aggregators:', err);
-      setError('Failed to load aggregators');
+      setError(t('games.failedToLoadAggregators'));
     }
   };
 
@@ -55,7 +55,7 @@ const Games = () => {
       setProviders(response.providers || []);
     } catch (err) {
       console.error('Failed to load providers:', err);
-      setError('Failed to load providers');
+      setError(t('games.failedToLoadProviders'));
     }
   };
 
@@ -87,7 +87,7 @@ const Games = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load games:', err);
-      setError('Failed to load games');
+      setError(t('games.failedToLoadGames'));
       setGames([]);
       setLoading(false);
     }
@@ -99,7 +99,7 @@ const Games = () => {
       setCategories(categories.map(c => c.id === categoryId ? { ...c, ...data } : c));
     } catch (err) {
       console.error('Failed to update category:', err);
-      setError('Failed to update category');
+      setError(t('games.failedToUpdateCategory'));
     }
   };
 
@@ -109,7 +109,7 @@ const Games = () => {
       setAggregators(aggregators.map(a => a.id === aggregatorId ? { ...a, ...data } : a));
     } catch (err) {
       console.error('Failed to update aggregator:', err);
-      setError('Failed to update aggregator');
+      setError(t('games.failedToUpdateAggregator'));
     }
   };
 
@@ -119,7 +119,7 @@ const Games = () => {
       setProviders(providers.map(p => p.id === providerId ? { ...p, ...data } : p));
     } catch (err) {
       console.error('Failed to update provider:', err);
-      setError('Failed to update provider');
+      setError(t('games.failedToUpdateProvider'));
     }
   };
 
@@ -129,7 +129,7 @@ const Games = () => {
       setGames(games.map(g => g.id === gameId ? { ...g, ...data } : g));
     } catch (err) {
       console.error('Failed to update game:', err);
-      setError('Failed to update game');
+      setError(t('games.failedToUpdateGame'));
     }
   };
 
@@ -148,10 +148,10 @@ const Games = () => {
       const response = await createCategory(categoryData);
       setCategories([...categories, response.category]);
       setShowModal(null);
-      alert('Category created successfully');
+      alert(t('games.categoryCreatedSuccessfully'));
     } catch (err) {
       console.error('Failed to create category:', err);
-      alert('Failed to create category: ' + (err.message || 'Unknown error'));
+      alert('Failed to create category: ' + (err.message || t('games.unknownError')));
     }
   };
 
@@ -263,9 +263,9 @@ const Games = () => {
             )}
             {pagination.pages > 1 && (
               <div className="pagination mt-2">
-                <button disabled={pagination.page === 1} onClick={() => setPagination({ ...pagination, page: pagination.page - 1 })}>Previous</button>
-                <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>Page {pagination.page} of {pagination.pages}</span>
-                <button disabled={pagination.page === pagination.pages} onClick={() => setPagination({ ...pagination, page: pagination.page + 1 })}>Next</button>
+                <button disabled={pagination.page === 1} onClick={() => setPagination({ ...pagination, page: pagination.page - 1 })}>{t('games.previous')}</button>
+                <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>{t('games.page')}{' '}{pagination.page} of {pagination.pages}</span>
+                <button disabled={pagination.page === pagination.pages} onClick={() => setPagination({ ...pagination, page: pagination.page + 1 })}>{t('games.next')}</button>
               </div>
             )}
           </div>
@@ -305,7 +305,7 @@ const Games = () => {
                         className={`btn btn-sm ${cat.status === 'active' ? 'btn-danger' : 'btn-success'}`}
                         disabled={cat.type === 'system'}
                       >
-                        {cat.status === 'active' ? 'Disable' : 'Enable'}
+                        {cat.status === 'active' ? t('games.disable') : t('games.enable')}
                       </button>
                     </td>
                   </tr>
@@ -347,7 +347,7 @@ const Games = () => {
                         onClick={() => handleUpdateProvider(prov.id, { status: prov.status === 'active' ? 'disabled' : 'active' })}
                         className={`btn btn-sm ${prov.status === 'active' ? 'btn-danger' : 'btn-success'}`}
                       >
-                        {prov.status === 'active' ? 'Disable' : 'Enable'}
+                        {prov.status === 'active' ? t('games.disable') : t('games.enable')}
                       </button>
                     </td>
                   </tr>
@@ -368,11 +368,11 @@ const Games = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Aggregator</th>
-                  <th>Providers</th>
-                  <th>Games</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t('games.aggregator')}</th>
+                  <th>{t('games.providerCount')}</th>
+                  <th>{t('games.gameCount')}</th>
+                  <th>{t('games.status')}</th>
+                  <th>{t('games.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -387,7 +387,7 @@ const Games = () => {
                         onClick={() => handleUpdateAggregator(agg.id, { status: agg.status === 'active' ? 'disabled' : 'active' })}
                         className={`btn btn-sm ${agg.status === 'active' ? 'btn-danger' : 'btn-success'}`}
                       >
-                        {agg.status === 'active' ? 'Disable' : 'Enable'}
+                        {agg.status === 'active' ? t('games.disable') : t('games.enable')}
                       </button>
                     </td>
                   </tr>

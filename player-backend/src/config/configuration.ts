@@ -91,4 +91,28 @@ export default () => ({
   logging: {
     level: process.env.LOG_LEVEL || 'debug',
   },
+
+  // The Odds API
+  oddsApi: {
+    key: process.env.ODDS_API_KEY || '',
+    baseUrl: process.env.ODDS_API_BASE_URL || 'https://api.the-odds-api.com',
+    oddsSyncIntervalMs: parseInt(process.env.ODDS_SYNC_INTERVAL_MS || '300000', 10),
+    scoreSyncIntervalMs: parseInt(process.env.SCORE_SYNC_INTERVAL_MS || '30000', 10),
+    // Margin applied to averaged bookmaker odds (0.93 = 7% house edge)
+    oddsMargin: parseFloat(process.env.ODDS_MARGIN || '0.93'),
+    // Sports to sync (comma-separated sport keys, empty = all active sports)
+    activeSports: process.env.ACTIVE_SPORT_KEYS || '',
+    // Betfair Exchange bookmaker key (betfair_ex_eu or betfair_ex_uk)
+    bookmakers: process.env.ODDS_BOOKMAKERS || 'betfair_ex_eu',
+  },
+
+  // API-Football v3
+  apiFootball: {
+    key: process.env.API_FOOTBALL_KEY || '',
+  },
+
+  // SportsDataIO Soccer v4
+  sportsDataIo: {
+    key: process.env.SPORTSDATA_IO_KEY || '',
+  },
 });

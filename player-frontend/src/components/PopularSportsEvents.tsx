@@ -9,7 +9,7 @@ import {
   type SportIconKey,
 } from '@/components/icons/SportIcons';
 import { eventMatches, sportChips } from '@/data/sportsData';
-import { useMatches } from '@/hooks/useSports';
+import { useMatches, getLiveMinute } from '@/hooks/useSports';
 import { getTeamLogoUrl } from '@/data/teamLogos';
 
 export function PopularSportsEvents() {
@@ -35,7 +35,7 @@ export function PopularSportsEvents() {
               minute: '2-digit',
             }),
         isLive: match.status === 'live',
-        liveMinute: match.status === 'live' ? '' : undefined,
+        liveMinute: getLiveMinute(match)?.toString(),
         liveHalf: undefined,
         teams: [
           {
@@ -122,7 +122,7 @@ export function PopularSportsEvents() {
         </div>
       ) : filteredEvents.length === 0 ? (
         <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
-          No events found for this sport
+          {t('popularSportsEvents.noEventsFoundForThis')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">

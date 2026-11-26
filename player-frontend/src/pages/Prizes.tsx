@@ -240,11 +240,11 @@ const PrizesPage = () => {
                 <div className="text-center sm:text-left flex-1 space-y-2 sm:space-y-3">
                   <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-yellow-400/20 backdrop-blur-sm px-2.5 sm:px-4 py-1 rounded-full border border-yellow-400/30">
                     <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" />
-                    <span className="text-yellow-400 text-[10px] sm:text-xs font-semibold tracking-wide uppercase">1st Place Winner</span>
+                    <span className="text-yellow-400 text-[10px] sm:text-xs font-semibold tracking-wide uppercase">{t('prizes.firstPlace')}</span>
                   </div>
                   <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">{prizes[0].prize}</h2>
                   <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <span className="text-muted-foreground text-xs sm:text-sm">Value:</span>
+                    <span className="text-muted-foreground text-xs sm:text-sm">{t('prizes.value')}</span>
                     <span className="text-yellow-400 text-xl sm:text-2xl md:text-3xl font-black">{prizes[0].value}</span>
                   </div>
                 </div>
@@ -290,7 +290,7 @@ const PrizesPage = () => {
                     <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/50 mb-1.5 sm:mb-2`}>
                       <IconComponent className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${colorClass}`} />
                       <span className={`text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider ${colorClass}`}>
-                        {prize.position === 2 ? '2nd' : prize.position === 3 ? '3rd' : `${prize.position}th`} Place
+                        {prize.position === 2 ? '2nd' : prize.position === 3 ? '3rd' : `${prize.position}th`}{' '}{t('prizes.place')}
                       </span>
                     </div>
                     
@@ -314,29 +314,29 @@ const PrizesPage = () => {
                   <span className="text-base sm:text-xl font-bold text-blue-400">1</span>
                 </div>
                 <h3 className="font-semibold text-foreground mb-0.5 sm:mb-1 text-[11px] sm:text-sm">{t('prizes.playGames')}</h3>
-                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">Play your favorite casino games and earn wager points</p>
+                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">{t('prizes.playYourFavoriteCasinoGames')}</p>
               </div>
               <div className="text-center">
                 <div className="w-10 h-10 sm:w-14 sm:h-14 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                   <span className="text-base sm:text-xl font-bold text-blue-400">2</span>
                 </div>
                 <h3 className="font-semibold text-foreground mb-0.5 sm:mb-1 text-[11px] sm:text-sm">{t('prizes.climbUp')}</h3>
-                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">Higher wagers mean better positions on the leaderboard</p>
+                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">{t('prizes.higherWagersMeanBetterPositions')}</p>
               </div>
               <div className="text-center">
                 <div className="w-10 h-10 sm:w-14 sm:h-14 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                   <span className="text-base sm:text-xl font-bold text-blue-400">3</span>
                 </div>
                 <h3 className="font-semibold text-foreground mb-0.5 sm:mb-1 text-[11px] sm:text-sm">{t('prizes.winPrizes')}</h3>
-                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">Top 5 players at the end of each period win amazing prizes!</p>
+                <p className="text-muted-foreground text-[9px] sm:text-xs hidden sm:block">{t('prizes.top5PlayersAtThe')}</p>
               </div>
             </div>
           </div>
 
           {/* Terms */}
           <div className="text-center text-muted-foreground text-[10px] sm:text-xs">
-            <p>* Prizes are subject to availability. Winners will be contacted via email.</p>
-            <p>* Standard terms and conditions apply. Must be 18+ to participate.</p>
+            <p>{t('prizes.prizesAreSubjectToAvailability')}</p>
+            <p>{t('prizes.standardTermsAndConditionsApply')}</p>
           </div>
           </>
           )}

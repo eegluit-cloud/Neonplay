@@ -27,6 +27,7 @@ export interface WalletBalances {
   THB: number;
   CNY: number;
   JPY: number;
+  MAD: number;
   USDC: number;
   USDT: number;
   BTC: number;

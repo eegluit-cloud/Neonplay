@@ -237,6 +237,7 @@ export class VipService {
           userId,
           walletId: wallet.id,
           type: 'bonus',
+          category: 'bonus',
           currency: 'USDC',
           amount: cashbackAmount,
           usdcAmount: cashbackAmount,

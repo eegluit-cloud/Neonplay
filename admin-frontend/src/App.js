@@ -16,6 +16,7 @@ import Bonuses from './pages/Bonuses';
 import Reports from './pages/Reports';
 import Admins from './pages/Admins';
 import CasinoManagement from './pages/CasinoManagement';
+import SportsManagement from './pages/SportsManagement';
 import VIP from './pages/VIP';
 import CmsPages from './pages/CmsPages';
 import CmsPageEdit from './pages/CmsPageEdit';
@@ -97,6 +98,7 @@ function App() {
         <Route path="vip" element={<VIP />} />
         <Route path="reports" element={<Reports />} />
         <Route path="casino-management" element={<CasinoManagement />} />
+        <Route path="sports-management" element={<SportsManagement />} />
         <Route path="cms" element={<CmsPages />} />
         <Route path="cms/:pageId" element={<CmsPageEdit />} />
         <Route path="banners" element={<Banners />} />

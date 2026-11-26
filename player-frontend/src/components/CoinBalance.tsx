@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { DollarSign, Bitcoin, Wallet } from 'lucide-react';
 import { useRef, useState } from 'react';
 
+import { useTranslation } from 'react-i18next';
 // Currency configuration
 const CURRENCIES = {
   USD: { symbol: '$', icon: DollarSign, color: 'text-green-400', bgColor: 'bg-green-500/20', decimals: 2 },
@@ -31,6 +32,7 @@ interface CoinBalanceProps {
 }
 
 export function CoinBalance({ variant = 'header', className, onFlash }: CoinBalanceProps) {
+  const { t } = useTranslation();
   const { balances, primaryCurrency, setPrimaryCurrency } = useWallet();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -98,7 +100,7 @@ export function CoinBalance({ variant = 'header', className, onFlash }: CoinBala
               <Icon className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">{currentCurrency} Balance</p>
+              <p className="text-xs text-muted-foreground">{currentCurrency}{' '}{t('coinBalance.balance')}</p>
               <p className={cn("text-lg font-bold tabular-nums", currencyConfig.color)}>
                 {currencyConfig.symbol} {formatBalance(currentBalance, currentCurrency)}
               </p>
@@ -128,7 +130,7 @@ export function CoinBalance({ variant = 'header', className, onFlash }: CoinBala
                     <CurrencyIcon className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">{currency} Balance</p>
+                    <p className="text-xs text-muted-foreground">{currency}{' '}{t('coinBalance.balance')}</p>
                     <p className={cn("text-lg font-bold tabular-nums", config.color)}>
                       {config.symbol} {formatBalance(balance, currency)}
                     </p>
@@ -185,12 +187,12 @@ export function CoinBalance({ variant = 'header', className, onFlash }: CoinBala
         <div className="absolute top-full left-0 mt-2 w-64 bg-[#2a2a2a] border border-border/40 rounded-xl shadow-xl z-50 overflow-hidden">
           <div className="p-2 space-y-1">
             <p className="px-2 py-1 text-xs text-muted-foreground uppercase tracking-wider">
-              Select Currency
+              {t('coinBalance.selectCurrency')}
             </p>
 
             {/* Fiat Currencies */}
             <div className="border-b border-border/20 pb-2 mb-2">
-              <p className="px-2 py-1 text-xs text-muted-foreground">Fiat</p>
+              <p className="px-2 py-1 text-xs text-muted-foreground">{t('coinBalance.fiat')}</p>
               {(['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'INR', 'PHP', 'THB'] as CurrencyCode[]).map((currency) => {
                 const config = CURRENCIES[currency];
                 const balance = balances?.[currency] || 0;
@@ -220,7 +222,7 @@ export function CoinBalance({ variant = 'header', className, onFlash }: CoinBala
 
             {/* Crypto Currencies */}
             <div>
-              <p className="px-2 py-1 text-xs text-muted-foreground">Crypto</p>
+              <p className="px-2 py-1 text-xs text-muted-foreground">{t('coinBalance.crypto')}</p>
               {(['USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE'] as CurrencyCode[]).map((currency) => {
                 const config = CURRENCIES[currency];
                 const balance = balances?.[currency] || 0;

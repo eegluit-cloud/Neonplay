@@ -28,7 +28,7 @@ const KYC = () => {
       setStats(response.stats || {});
     } catch (err) {
       console.error('Failed to load KYC stats:', err);
-      setError('Failed to load KYC stats');
+      setError(t('kYC.failedToLoadKycStats'));
     }
   };
 
@@ -56,7 +56,7 @@ const KYC = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load KYC documents:', err);
-      setError('Failed to load KYC documents');
+      setError(t('kYC.failedToLoadKycDocuments'));
       setDocuments([]);
       setLoading(false);
     }
@@ -74,7 +74,7 @@ const KYC = () => {
       loadStats(); // Reload stats
     } catch (err) {
       console.error('Failed to review document:', err);
-      alert('Failed to review document: ' + (err.message || 'Unknown error'));
+      alert('Failed to review document: ' + (err.message || t('kYC.unknownError')));
     }
   };
 
@@ -193,16 +193,16 @@ const KYC = () => {
               disabled={pagination.page === 1}
               onClick={() => setPagination({ ...pagination, page: pagination.page - 1 })}
             >
-              Previous
+              {t('kYC.previous')}
             </button>
             <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>
-              Page {pagination.page} of {pagination.pages}
+              {t('kYC.page')}{' '}{pagination.page} of {pagination.pages}
             </span>
             <button
               disabled={pagination.page === pagination.pages}
               onClick={() => setPagination({ ...pagination, page: pagination.page + 1 })}
             >
-              Next
+              {t('kYC.next')}
             </button>
           </div>
         )}
@@ -247,9 +247,9 @@ const KYC = () => {
               marginBottom: '20px'
             }}>
               <div style={{ fontSize: '3rem', marginBottom: '10px' }}>📄</div>
-              <p style={{ color: 'var(--gray)' }}>Document: {selectedDoc.originalName || selectedDoc.filePath}</p>
+              <p style={{ color: 'var(--gray)' }}>{t('kYC.document')}{' '}{selectedDoc.originalName || selectedDoc.filePath}</p>
               <p style={{ fontSize: '0.85rem', color: 'var(--gray)', marginTop: '10px' }}>
-                In production, the actual document image would be displayed here.
+                {t('kYC.inProductionTheActualDocument')}
               </p>
             </div>
 
@@ -279,10 +279,10 @@ const KYC = () => {
 
             {selectedDoc.status !== 'pending' && selectedDoc.adminNotes && (
               <div style={{ padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: 'var(--border-radius)' }}>
-                <div style={{ color: 'var(--gray)', marginBottom: '5px' }}>Review Notes</div>
+                <div style={{ color: 'var(--gray)', marginBottom: '5px' }}>{t('kYC.reviewNotes')}</div>
                 <div>{selectedDoc.adminNotes}</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--gray)', marginTop: '10px' }}>
-                  Reviewed by: {selectedDoc.reviewerEmail} on {formatDate(selectedDoc.reviewedAt)}
+                  {t('kYC.reviewedBy')}{' '}{selectedDoc.reviewerEmail} on {formatDate(selectedDoc.reviewedAt)}
                 </div>
               </div>
             )}

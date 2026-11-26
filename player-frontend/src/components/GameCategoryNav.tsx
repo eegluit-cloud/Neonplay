@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { Home, Flame, Sparkles, Tv, Heart, TrendingUp, Package, Clapperboard, Spade, CircleDot, Layers, Rocket, Zap, Star, Volleyball, Wifi, Gamepad2, Trophy, Target } from 'lucide-react';
+import { Home, Flame, Sparkles, Tv, Heart, TrendingUp, Package, Clapperboard, Spade, CircleDot, Layers, Rocket, Dices, Zap, Star, Volleyball, Wifi, Gamepad2, Trophy, Target, Gem } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -13,6 +13,9 @@ const buildCasinoCategoryTabs = (t: TFunction) => [
   { id: 'favorites', label: t('nav.favorites'), icon: Heart, path: '/favorites' },
   { id: 'hot', label: t('nav.hotGames'), icon: Flame, path: '/hot-games' },
   { id: 'slots', label: t('nav.slots'), icon: Sparkles, path: '/slots' },
+  { id: 'originals', label: t('nav.originals'), icon: Gem, path: '/originals' },
+  { id: 'originals-crash', label: t('nav.crash'), icon: Rocket, path: '/crash' },
+  { id: 'originals-dice', label: t('nav.dice'), icon: Dices, path: '/dice' },
   { id: 'crash', label: t('nav.crashGames'), icon: TrendingUp, path: '/crash-games' },
   { id: 'live', label: t('nav.liveCasino'), icon: Tv, path: '/live-casino' },
   { id: 'game-shows', label: t('nav.gameShows'), icon: Clapperboard, path: '/game-shows' },

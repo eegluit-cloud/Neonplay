@@ -3,12 +3,14 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import treasureChest from '@/assets/treasure-chest-coins.png';
 
+import { useTranslation } from 'react-i18next';
 interface BonusClaimedModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 export function BonusClaimedModal({ isOpen, onClose }: BonusClaimedModalProps) {
+  const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState({ hours: 23, minutes: 59, seconds: 59 });
 
   useEffect(() => {
@@ -90,21 +92,21 @@ export function BonusClaimedModal({ isOpen, onClose }: BonusClaimedModalProps) {
               <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-lg p-4 text-center">
                 {/* Title */}
                 <h2 className="text-lg font-bold text-white mb-2">
-                  Bonus Claimed!
+                  {t('bonusClaimedModal.bonusClaimed')}
                 </h2>
 
                 {/* Character Image */}
                 <div className="flex justify-center mb-3">
                   <img
                     src={treasureChest}
-                    alt="Bonus Coins"
+                    alt={t('bonusClaimedModal.bonusCoins')}
                     className="w-32 h-auto object-contain"
                   />
                 </div>
 
                 {/* Next Bonus Timer */}
                 <p className="text-muted-foreground text-[10px] font-semibold mb-1 tracking-wider">
-                  NEXT BONUS IN:
+                  {t('bonusClaimedModal.nextBonusIn')}
                 </p>
                 <p className="text-2xl font-bold text-white mb-3 font-mono tracking-wider">
                   {formatTime(timeLeft.hours)}:{formatTime(timeLeft.minutes)}:{formatTime(timeLeft.seconds)}
@@ -115,7 +117,7 @@ export function BonusClaimedModal({ isOpen, onClose }: BonusClaimedModalProps) {
                   onClick={onClose}
                   className="w-full h-9 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm mb-2"
                 >
-                  Come Back Later
+                  {t('bonusClaimedModal.comeBackLater')}
                 </Button>
 
                 {/* Close link */}
@@ -123,7 +125,7 @@ export function BonusClaimedModal({ isOpen, onClose }: BonusClaimedModalProps) {
                   onClick={onClose}
                   className="text-muted-foreground text-xs hover:text-white transition-colors"
                 >
-                  Close
+                  {t('bonusClaimedModal.close')}
                 </button>
               </div>
             </div>

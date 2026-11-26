@@ -1,106 +1,110 @@
 import { StaticContentPage } from '@/components/StaticContentPage';
 
-const PrivacyPolicy = () => (
+import { useTranslation } from 'react-i18next';
+const PrivacyPolicy = () => {
+  const { t } = useTranslation();
+  return (
   <StaticContentPage
-    title="Privacy Policy"
-    lastUpdated="January 15, 2026"
+    title={t('privacyPolicy.privacyPolicy')}
+    lastUpdated={t('privacyPolicy.january152026')}
     sections={[
       {
-        title: '1. Information We Collect',
+        title: t('privacyPolicy.n1InformationWeCollect'),
         content: (
           <div className="space-y-3">
-            <p>We collect information you provide directly, such as when you create an account, make a purchase, or contact support. This includes your name, email address, date of birth, and payment information.</p>
-            <p>We also automatically collect certain information when you use the Platform, including your IP address, browser type, device information, pages visited, and gameplay data.</p>
+            <p>{t('privacyPolicy.weCollectInformationYouProvide')}</p>
+            <p>{t('privacyPolicy.weAlsoAutomaticallyCollectCertain')}</p>
           </div>
         ),
       },
       {
-        title: '2. How We Use Your Information',
+        title: t('privacyPolicy.n2HowWeUseYour'),
         content: (
           <div className="space-y-3">
-            <p>We use your information to:</p>
+            <p>{t('privacyPolicy.weUseYourInformationTo')}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Provide, maintain, and improve the Platform</li>
-              <li>Process transactions and send related information</li>
-              <li>Verify your identity and prevent fraud</li>
-              <li>Comply with legal obligations (KYC/AML requirements)</li>
-              <li>Send promotional communications (with your consent)</li>
-              <li>Monitor and analyze usage patterns to improve user experience</li>
-              <li>Enforce responsible gambling measures</li>
+              <li>{t('privacyPolicy.provideMaintainAndImproveThe')}</li>
+              <li>{t('privacyPolicy.processTransactionsAndSendRelated')}</li>
+              <li>{t('privacyPolicy.verifyYourIdentityAndPrevent')}</li>
+              <li>{t('privacyPolicy.complyWithLegalObligationsKyc')}</li>
+              <li>{t('privacyPolicy.sendPromotionalCommunicationsWithYour')}</li>
+              <li>{t('privacyPolicy.monitorAndAnalyzeUsagePatterns')}</li>
+              <li>{t('privacyPolicy.enforceResponsibleGamblingMeasures')}</li>
             </ul>
           </div>
         ),
       },
       {
-        title: '3. Information Sharing',
+        title: t('privacyPolicy.n3InformationSharing'),
         content: (
           <div className="space-y-3">
-            <p>We do not sell your personal information. We may share your information with:</p>
+            <p>{t('privacyPolicy.weDoNotSellYour')}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Service providers who assist in operating the Platform</li>
-              <li>Payment processors for transaction handling</li>
-              <li>Regulatory authorities as required by law</li>
-              <li>Law enforcement when required by legal process</li>
+              <li>{t('privacyPolicy.serviceProvidersWhoAssistIn')}</li>
+              <li>{t('privacyPolicy.paymentProcessorsForTransactionHandling')}</li>
+              <li>{t('privacyPolicy.regulatoryAuthoritiesAsRequiredBy')}</li>
+              <li>{t('privacyPolicy.lawEnforcementWhenRequiredBy')}</li>
             </ul>
           </div>
         ),
       },
       {
-        title: '4. Cookies & Tracking',
+        title: t('privacyPolicy.n4CookiesAndTracking'),
         content: (
           <div className="space-y-3">
-            <p>We use cookies and similar tracking technologies to enhance your experience. These include essential cookies for Platform functionality, analytics cookies to understand usage, and preference cookies to remember your settings.</p>
-            <p>You can manage cookie preferences through your browser settings. Disabling certain cookies may limit Platform functionality.</p>
+            <p>{t('privacyPolicy.weUseCookiesAndSimilar')}</p>
+            <p>{t('privacyPolicy.youCanManageCookiePreferences')}</p>
           </div>
         ),
       },
       {
-        title: '5. Data Retention',
+        title: t('privacyPolicy.n5DataRetention'),
         content: (
-          <p>We retain your personal information for as long as your account is active or as needed to provide services. We may also retain information as required to comply with legal obligations, resolve disputes, and enforce our agreements. Account data is typically retained for a minimum of 5 years after account closure, as required by gaming regulations.</p>
+          <p>{t('privacyPolicy.weRetainYourPersonalInformation')}</p>
         ),
       },
       {
-        title: '6. Your Rights',
+        title: t('privacyPolicy.n6YourRights'),
         content: (
           <div className="space-y-3">
-            <p>Depending on your jurisdiction, you may have the right to:</p>
+            <p>{t('privacyPolicy.dependingOnYourJurisdictionYou')}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Access the personal information we hold about you</li>
-              <li>Request correction of inaccurate information</li>
-              <li>Request deletion of your information (subject to legal requirements)</li>
-              <li>Object to or restrict certain processing activities</li>
-              <li>Data portability - receive your data in a structured format</li>
-              <li>Withdraw consent where processing is based on consent</li>
+              <li>{t('privacyPolicy.accessThePersonalInformationWe')}</li>
+              <li>{t('privacyPolicy.requestCorrectionOfInaccurateInformation')}</li>
+              <li>{t('privacyPolicy.requestDeletionOfYourInformation')}</li>
+              <li>{t('privacyPolicy.objectToOrRestrictCertain')}</li>
+              <li>{t('privacyPolicy.dataPortabilityReceiveYourData')}</li>
+              <li>{t('privacyPolicy.withdrawConsentWhereProcessingIs')}</li>
             </ul>
-            <p>To exercise these rights, contact us at privacy@neonplay.io.</p>
+            <p>{t('privacyPolicy.toExerciseTheseRightsContact')}</p>
           </div>
         ),
       },
       {
-        title: '7. Data Security',
+        title: t('privacyPolicy.n7DataSecurity'),
         content: (
-          <p>We implement industry-standard security measures including encryption (TLS/SSL), secure server infrastructure, regular security audits, and access controls. However, no method of electronic transmission or storage is 100% secure, and we cannot guarantee absolute security.</p>
+          <p>{t('privacyPolicy.weImplementIndustryStandardSecurity')}</p>
         ),
       },
       {
-        title: '8. Children\'s Privacy',
+        title: t('privacyPolicy.n8ChildrenSPrivacy'),
         content: (
-          <p>The Platform is not intended for individuals under 18 years of age. We do not knowingly collect personal information from minors. If we learn that we have collected information from a child under 18, we will take steps to delete that information promptly.</p>
+          <p>{t('privacyPolicy.thePlatformIsNotIntended')}</p>
         ),
       },
       {
-        title: '9. Contact Us',
+        title: t('privacyPolicy.n9ContactUs'),
         content: (
           <div className="space-y-2">
-            <p>For privacy-related inquiries, contact our Data Protection Officer:</p>
-            <p>Email: privacy@neonplay.io</p>
-            <p>We will respond to all legitimate requests within 30 days.</p>
+            <p>{t('privacyPolicy.forPrivacyRelatedInquiriesContact')}</p>
+            <p>{t('privacyPolicy.emailPrivacyNeonplayIo')}</p>
+            <p>{t('privacyPolicy.weWillRespondToAll')}</p>
           </div>
         ),
       },
     ]}
   />
-);
+  );
+};
 
 export default PrivacyPolicy;

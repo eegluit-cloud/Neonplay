@@ -10,6 +10,7 @@ import bannerSecondVideo from '@/assets/banner-second.mp4';
 import bannerThirdVideo from '@/assets/banner-third.mp4';
 import { useAuth } from '@/contexts/AuthContext';
 
+import { useTranslation } from 'react-i18next';
 interface HeroSectionProps {
   onOpenSignUp: () => void;
 }
@@ -51,6 +52,7 @@ const staticDesktopBanners = [
 ];
 
 export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -283,12 +285,12 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
           <div className={`absolute inset-0 flex items-center justify-start ${padding}`}>
             <div className="flex flex-col gap-0.5 md:gap-1 z-10">
               <span className={`${subtitleSize} font-medium uppercase tracking-widest text-amber-400`}>
-                Start Your Journey
+                {t('heroSection.startYourJourney')}
               </span>
               <h2 className={`${titleSize} font-bold text-white leading-tight`}>
-                Build Your
+                {t('heroSection.buildYour')}
                 <span className="block bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 bg-clip-text text-transparent">
-                  Brand
+                  {t('heroSection.brand')}
                 </span>
               </h2>
             </div>
@@ -299,12 +301,12 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
           <div className={`absolute inset-0 flex items-center justify-start ${padding}`}>
             <div className="flex flex-col gap-0.5 md:gap-1 z-10">
               <span className={`${subtitleSize} font-medium uppercase tracking-widest text-amber-400`}>
-                Ready to Launch
+                {t('heroSection.readyToLaunch')}
               </span>
               <h2 className={`${smallTitleSize} font-bold text-white leading-tight`}>
-                Payments &
+                {t('heroSection.paymentsAnd')}
                 <span className="block bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 bg-clip-text text-transparent">
-                  Providers
+                  {t('heroSection.providers')}
                 </span>
               </h2>
             </div>
@@ -315,17 +317,17 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
           <div className={`absolute inset-0 flex items-center justify-start ${padding}`}>
             <div className="flex flex-col gap-0.5 md:gap-1 z-10">
               <span className={`${subtitleSize} font-medium uppercase tracking-widest text-amber-400`}>
-                Boost Engagement
+                {t('heroSection.boostEngagement')}
               </span>
               <h2 className={`${smallTitleSize} font-bold text-white leading-tight`}>
-                Create Your
+                {t('heroSection.createYour')}
                 <span className="block bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
-                  Leaderboard
+                  {t('heroSection.leaderboard')}
                 </span>
               </h2>
               {!isMobile && (
                 <span className="hidden lg:block text-[10px] text-white/70 mt-1">
-                  Custom Prizes • Real-Time Rankings
+                  {t('heroSection.customPrizesRealTimeRankings')}
                 </span>
               )}
             </div>
@@ -449,14 +451,14 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
             <button
               onClick={() => desktopEmblaApi?.scrollPrev()}
               className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm text-white text-xl flex items-center justify-center transition-colors border border-white/10"
-              aria-label="Previous banner"
+              aria-label={t('heroSection.previousBanner')}
             >
               ‹
             </button>
             <button
               onClick={() => desktopEmblaApi?.scrollNext()}
               className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm text-white text-xl flex items-center justify-center transition-colors border border-white/10"
-              aria-label="Next banner"
+              aria-label={t('heroSection.nextBanner')}
             >
               ›
             </button>
@@ -592,14 +594,14 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
           >
             <img
               src={jackpotBannerMobile}
-              alt="Jackpot"
+              alt={t('heroSection.jackpot')}
               className="w-full h-full object-cover"
               loading="lazy"
               decoding="async"
             />
             <div className="absolute top-0.5 left-1/2 -translate-x-1/2">
               <span className="px-1.5 py-0.5 bg-black/50 backdrop-blur-sm rounded-md text-[10px] font-bold text-white">
-                Mega Jackpot
+                {t('heroSection.megaJackpot')}
               </span>
             </div>
             <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2">
@@ -621,14 +623,14 @@ export function HeroSection({ onOpenSignUp }: HeroSectionProps) {
           >
             <img
               src={bonusGiftBox}
-              alt="Promotions"
+              alt={t('heroSection.promotions')}
               className="w-full h-full object-cover"
               loading="lazy"
               decoding="async"
             />
             <div className="absolute top-0.5 left-1/2 -translate-x-1/2">
               <span className="px-1.5 py-0.5 bg-black/50 backdrop-blur-sm rounded-md text-[10px] font-bold text-white">
-                Bonuses
+                {t('heroSection.bonuses')}
               </span>
             </div>
           </div>

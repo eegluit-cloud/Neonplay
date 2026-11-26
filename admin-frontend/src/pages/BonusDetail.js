@@ -67,7 +67,7 @@ const BonusDetail = () => {
       });
       return b.gameContributions || [];
     } catch (err) {
-      setError('Failed to load bonus');
+      setError(t('bonusDetail.failedToLoadBonus'));
       return [];
     }
   }, [bonusId]);
@@ -133,9 +133,9 @@ const BonusDetail = () => {
         status: formData.status,
       });
       const existing = await loadBonus();
-      alert('Bonus details saved');
+      alert(t('bonusDetail.bonusDetailsSaved'));
     } catch (err) {
-      alert('Failed to save: ' + (err.message || 'Unknown error'));
+      alert('Failed to save: ' + (err.message || t('bonusDetail.unknownError')));
     } finally {
       setSavingDetails(false);
     }
@@ -150,7 +150,7 @@ const BonusDetail = () => {
       await setGameContributions(bonusId, enabled);
       alert(`Saved ${enabled.length} game contribution(s)`);
     } catch (err) {
-      alert('Failed to save games: ' + (err.message || 'Unknown error'));
+      alert('Failed to save games: ' + (err.message || t('bonusDetail.unknownError')));
     } finally {
       setSavingGames(false);
     }
@@ -163,9 +163,9 @@ const BonusDetail = () => {
     try {
       await assignBonusToPlayer(bonusId, assignPlayerId.trim());
       setAssignPlayerId('');
-      alert('Bonus assigned to player successfully');
+      alert(t('bonusDetail.bonusAssignedToPlayerSuccessfully'));
     } catch (err) {
-      alert('Failed: ' + (err.message || 'Unknown error'));
+      alert('Failed: ' + (err.message || t('bonusDetail.unknownError')));
     } finally {
       setAssigning(false);
     }
@@ -229,7 +229,7 @@ const BonusDetail = () => {
     return (
       <div style={{ padding: '40px', textAlign: 'center' }}>
         <p style={{ color: 'var(--danger)' }}>{error}</p>
-        <button className="btn btn-secondary" onClick={() => navigate('/bonuses')}>← Back to Bonuses</button>
+        <button className="btn btn-secondary" onClick={() => navigate('/bonuses')}>{t('bonusDetail.backToBonuses')}</button>
       </div>
     );
   }
@@ -248,7 +248,7 @@ const BonusDetail = () => {
               {bonus?.type}
             </span>
             <span className={`badge badge-${bonus?.status === 'active' ? 'success' : 'danger'}`}>{bonus?.status}</span>
-            {bonus?.isAutoCredit && <span className="badge badge-primary">Auto Credit</span>}
+            {bonus?.isAutoCredit && <span className="badge badge-primary">{t('bonusDetail.autoCredit')}</span>}
           </div>
         </div>
       </div>
@@ -265,13 +265,13 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.nameLabel')} *</label>
               <input type="text" className="form-input" value={formData.name}
                 onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} required />
-              <div style={hint}>Internal name shown in the admin panel and optionally to players.</div>
+              <div style={hint}>{t('bonusDetail.internalNameShownInThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.codeOptional')}</label>
               <input type="text" className="form-input" value={formData.code}
                 onChange={e => setFormData(f => ({ ...f, code: e.target.value.toUpperCase() }))} />
-              <div style={hint}>Players enter this promo code to claim the bonus. Leave blank if no code is required.</div>
+              <div style={hint}>{t('bonusDetail.playersEnterThisPromoCode')}</div>
             </div>
           </div>
 
@@ -280,32 +280,32 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.typeLabel')}</label>
               <select className="form-select" value={formData.type}
                 onChange={e => setFormData(f => ({ ...f, type: e.target.value }))}>
-                <option value="deposit">Deposit — triggered on deposit</option>
-                <option value="joining">Joining / Welcome — on registration</option>
-                <option value="birthday">Birthday — on player's birthday</option>
-                <option value="reload">Reload — for returning depositors</option>
-                <option value="losing">Cashback / Losing — refund on net losses</option>
-                <option value="custom">Custom — manually assigned</option>
+                <option value="deposit">{t('bonusDetail.depositTriggeredOnDeposit')}</option>
+                <option value="joining">{t('bonusDetail.joiningWelcomeOnRegistration')}</option>
+                <option value="birthday">{t('bonusDetail.birthdayOnPlayerSBirthday')}</option>
+                <option value="reload">{t('bonusDetail.reloadForReturningDepositors')}</option>
+                <option value="losing">{t('bonusDetail.cashbackLosingRefundOnNet')}</option>
+                <option value="custom">{t('bonusDetail.customManuallyAssigned')}</option>
               </select>
-              <div style={hint}>Determines when and how the bonus is triggered. Affects eligibility logic.</div>
+              <div style={hint}>{t('bonusDetail.determinesWhenAndHowThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.bonusValueType')}</label>
               <select className="form-select" value={formData.bonusValueType}
                 onChange={e => setFormData(f => ({ ...f, bonusValueType: e.target.value }))}>
-                <option value="fixed">Fixed Amount — flat USDC amount</option>
-                <option value="percentage">% of Deposit — match player's deposit</option>
+                <option value="fixed">{t('bonusDetail.fixedAmountFlatUsdcAmount')}</option>
+                <option value="percentage">{t('bonusDetail.ofDepositMatchPlayerS')}</option>
               </select>
-              <div style={hint}>Fixed gives a flat amount (e.g. $50). Percentage matches a portion of the deposit (e.g. 100% up to $200).</div>
+              <div style={hint}>{t('bonusDetail.fixedGivesAFlatAmount')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.statusLabel')}</label>
               <select className="form-select" value={formData.status}
                 onChange={e => setFormData(f => ({ ...f, status: e.target.value }))}>
-                <option value="active">Active — players can claim this bonus</option>
-                <option value="inactive">Inactive — bonus is paused / hidden</option>
+                <option value="active">{t('bonusDetail.activePlayersCanClaimThis')}</option>
+                <option value="inactive">{t('bonusDetail.inactiveBonusIsPausedHidden')}</option>
               </select>
-              <div style={hint}>Inactive bonuses cannot be claimed or auto-credited. Use this to pause a campaign.</div>
+              <div style={hint}>{t('bonusDetail.inactiveBonusesCannotBeClaimed')}</div>
             </div>
           </div>
 
@@ -314,19 +314,19 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.fixedAmountUsdc')}</label>
               <input type="number" step="0.01" className="form-input" value={formData.amount}
                 onChange={e => setFormData(f => ({ ...f, amount: e.target.value }))} placeholder="0.00" />
-              <div style={hint}>Flat bonus credited to the player. Used when Value Type is "Fixed".</div>
+              <div style={hint}>{t('bonusDetail.flatBonusCreditedToThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.percentageBonus')}</label>
               <input type="number" step="1" min="0" max="1000" className="form-input" value={formData.percentage}
-                onChange={e => setFormData(f => ({ ...f, percentage: e.target.value }))} placeholder="e.g. 100 for 100%" />
-              <div style={hint}>100 = 100% match. Player deposits $100 → gets $100 bonus (subject to Max Cap). Used when Value Type is "Percentage".</div>
+                onChange={e => setFormData(f => ({ ...f, percentage: e.target.value }))} placeholder={t('bonusDetail.eG100For100')} />
+              <div style={hint}>{t('bonusDetail.n100100MatchPlayerDeposits')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.maxBonusCapLabel')}</label>
               <input type="number" step="0.01" className="form-input" value={formData.maxBonusCap}
-                onChange={e => setFormData(f => ({ ...f, maxBonusCap: e.target.value }))} placeholder="No cap" />
-              <div style={hint}>Limits the maximum bonus a player can receive. E.g. 100% match with $200 cap → deposit $500 but only get $200 bonus.</div>
+                onChange={e => setFormData(f => ({ ...f, maxBonusCap: e.target.value }))} placeholder={t('bonusDetail.noCap')} />
+              <div style={hint}>{t('bonusDetail.limitsTheMaximumBonusA')}</div>
             </div>
           </div>
 
@@ -335,19 +335,19 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.wageringRequirement')} *</label>
               <input type="number" step="1" min="0" className="form-input" value={formData.wageringReq}
                 onChange={e => setFormData(f => ({ ...f, wageringReq: e.target.value }))} required />
-              <div style={hint}>Player must wager this many times the bonus before withdrawing. 30x on $50 = must wager $1,500. Set 0 for no wagering.</div>
+              <div style={hint}>{t('bonusDetail.playerMustWagerThisMany')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.minDeposit')}</label>
               <input type="number" step="0.01" className="form-input" value={formData.minDeposit}
-                onChange={e => setFormData(f => ({ ...f, minDeposit: e.target.value }))} placeholder="No minimum" />
-              <div style={hint}>Player's deposit must be at least this amount to qualify for the bonus. Leave blank for no minimum.</div>
+                onChange={e => setFormData(f => ({ ...f, minDeposit: e.target.value }))} placeholder={t('bonusDetail.noMinimum')} />
+              <div style={hint}>{t('bonusDetail.playerSDepositMustBe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.expiryDays')}</label>
               <input type="number" step="1" min="1" className="form-input" value={formData.expiryDays}
-                onChange={e => setFormData(f => ({ ...f, expiryDays: e.target.value }))} placeholder="Never expires" />
-              <div style={hint}>Bonus expires this many days after being claimed. Player must complete wagering within this window. Leave blank = never expires.</div>
+                onChange={e => setFormData(f => ({ ...f, expiryDays: e.target.value }))} placeholder={t('bonusDetail.neverExpires')} />
+              <div style={hint}>{t('bonusDetail.bonusExpiresThisManyDays')}</div>
             </div>
           </div>
 
@@ -362,12 +362,12 @@ const BonusDetail = () => {
                 ))}
               </select>
               <div style={hint}>
-                Restrict to players matching a segment's conditions.{' '}
+                {t('bonusDetail.restrictToPlayersMatchingA')}{' '}
                 <span
                   style={{ color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline' }}
-                  onClick={() => window.open('/segments', '_blank')}
+                  onClick={() => window.open(`${process.env.PUBLIC_URL || ''}/segments`, '_blank')}
                 >
-                  Manage segments
+                  {t('bonusDetail.manageSegments')}
                 </span>
               </div>
             </div>
@@ -375,8 +375,8 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.countryRestrictions')}</label>
               <input type="text" className="form-input" value={formData.countryRestrictions}
                 onChange={e => setFormData(f => ({ ...f, countryRestrictions: e.target.value }))}
-                placeholder="e.g. US, GB, CA" />
-              <div style={hint}>Comma-separated ISO country codes. Only players from these countries can claim the bonus. Leave blank to allow all countries.</div>
+                placeholder={t('bonusDetail.eGUsGbCa')} />
+              <div style={hint}>{t('bonusDetail.commaSeparatedIsoCountryCodes')}</div>
             </div>
           </div>
 
@@ -386,7 +386,7 @@ const BonusDetail = () => {
                 onChange={e => setFormData(f => ({ ...f, isAutoCredit: e.target.checked }))} />
               <div>
                 <strong>{t('bonuses.autoCredit')}</strong>
-                <div style={hint}>Automatically credit the bonus when the trigger condition is met (e.g. on deposit). If off, the player must manually claim it.</div>
+                <div style={hint}>{t('bonusDetail.automaticallyCreditTheBonusWhen')}</div>
               </div>
             </label>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}>
@@ -394,7 +394,7 @@ const BonusDetail = () => {
                 onChange={e => setFormData(f => ({ ...f, isStackable: e.target.checked }))} />
               <div>
                 <strong>{t('bonuses.stackable')}</strong>
-                <div style={hint}>Allow this bonus to be active alongside other bonuses. If off, the player can only have one active bonus at a time.</div>
+                <div style={hint}>{t('bonusDetail.allowThisBonusToBe')}</div>
               </div>
             </label>
           </div>
@@ -404,13 +404,13 @@ const BonusDetail = () => {
               <label className="form-label">{t('bonuses.descriptionLabel')}</label>
               <textarea className="form-input" rows="3" value={formData.description}
                 onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} />
-              <div style={hint}>Shown to players in the app on the promotions page. Keep it brief and attractive.</div>
+              <div style={hint}>{t('bonusDetail.shownToPlayersInThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.terms')}</label>
               <textarea className="form-input" rows="3" value={formData.terms}
                 onChange={e => setFormData(f => ({ ...f, terms: e.target.value }))} />
-              <div style={hint}>Full legal terms for this bonus. Displayed in the bonus detail view in the player app.</div>
+              <div style={hint}>{t('bonusDetail.fullLegalTermsForThis')}</div>
             </div>
           </div>
 
@@ -428,7 +428,7 @@ const BonusDetail = () => {
           <div>
             <h3 className="card-title">{t('bonuses.gameContributions')}</h3>
             <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--gray)' }}>
-              Only enabled games count toward wagering. Unlisted games = 0%.
+              {t('bonusDetail.onlyEnabledGamesCountToward')}
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -437,7 +437,7 @@ const BonusDetail = () => {
               color: enabledCount > 0 ? '#10b981' : 'var(--gray)',
               borderRadius: '12px', padding: '4px 12px', fontSize: '0.875rem', fontWeight: '600'
             }}>
-              {enabledCount} / {contributions.length} games enabled
+              {enabledCount} / {contributions.length}{' '}{t('bonusDetail.gamesEnabled')}
             </span>
           </div>
         </div>
@@ -448,14 +448,14 @@ const BonusDetail = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Search games…"
+              placeholder={t('bonusDetail.searchGames')}
               value={gameSearch}
               onChange={e => setGameSearch(e.target.value)}
               style={{ flex: '1', minWidth: '200px', marginBottom: 0 }}
             />
-            <button className="btn btn-sm btn-secondary" onClick={() => setAll(true, 100)} title="Enable all games at 100%">All 100%</button>
-            <button className="btn btn-sm btn-secondary" onClick={() => setAll(true, 50)} title="Enable all games at 50%">All 50%</button>
-            <button className="btn btn-sm btn-secondary" onClick={() => setAll(false)} title="Disable all games">Disable All</button>
+            <button className="btn btn-sm btn-secondary" onClick={() => setAll(true, 100)} title={t('bonusDetail.enableAllGamesAt100')}>{t('bonusDetail.all100')}</button>
+            <button className="btn btn-sm btn-secondary" onClick={() => setAll(true, 50)} title={t('bonusDetail.enableAllGamesAt50')}>{t('bonusDetail.all50')}</button>
+            <button className="btn btn-sm btn-secondary" onClick={() => setAll(false)} title={t('bonusDetail.disableAllGames')}>{t('bonusDetail.disableAll')}</button>
           </div>
 
           {gamesLoading ? (
@@ -473,14 +473,14 @@ const BonusDetail = () => {
               }}>
                 <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(10, 22, 40, 0.8)' }}>
                   <div style={{ fontSize: '0.7rem', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Providers
+                    {t('bonusDetail.providers')}
                   </div>
                   {selectedProviders.size > 0 && (
                     <button
                       style={{ marginTop: '6px', fontSize: '0.7rem', color: '#10b981', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                       onClick={() => setSelectedProviders(new Set())}
                     >
-                      Clear filter ×
+                      {t('bonusDetail.clearFilter')}
                     </button>
                   )}
                 </div>
@@ -498,7 +498,7 @@ const BonusDetail = () => {
                     color: selectedProviders.size === 0 ? '#10b981' : '#e2e8f0',
                   }}
                 >
-                  <span>All Providers</span>
+                  <span>{t('bonusDetail.allProviders')}</span>
                   <span style={{
                     fontSize: '0.7rem', fontWeight: '600',
                     color: enabledCount > 0 ? '#10b981' : '#64748b',
@@ -574,7 +574,7 @@ const BonusDetail = () => {
                             border: '1px solid rgba(239, 68, 68, 0.3)', background: 'rgba(239, 68, 68, 0.08)', cursor: 'pointer', color: '#f87171',
                           }}
                           title={`Disable all ${prov.name} games`}
-                        >Off</button>
+                        >{t('bonusDetail.off')}</button>
                       </div>
                     </div>
                   );
@@ -604,7 +604,7 @@ const BonusDetail = () => {
                 )}
 
                 {filtered.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px', color: 'var(--gray)' }}>No games found</div>
+                  <div style={{ textAlign: 'center', padding: '40px', color: 'var(--gray)' }}>{t('bonusDetail.noGamesFound')}</div>
                 ) : (
                   <div style={{
                     display: 'grid',
@@ -644,7 +644,7 @@ const BonusDetail = () => {
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                           }}>{c.gameName}</div>
                           <div style={{ fontSize: '0.7rem', color: c.enabled ? '#10b981' : '#64748b', marginTop: '1px' }}>
-                            {c.enabled ? '✓ Enabled' : 'Click to enable'}
+                            {c.enabled ? t('bonusDetail.enabled') : t('bonusDetail.clickToEnable')}
                           </div>
                         </div>
 
@@ -678,12 +678,12 @@ const BonusDetail = () => {
           {/* Footer: count + save */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px' }}>
             <div style={{ fontSize: '0.82rem', color: 'var(--gray)' }}>
-              Showing {filtered.length} game{filtered.length !== 1 ? 's' : ''}
+              {t('bonusDetail.showing')}{' '}{filtered.length} game{filtered.length !== 1 ? 's' : ''}
               {selectedProviders.size > 0 ? ` from ${selectedProviders.size} provider${selectedProviders.size !== 1 ? 's' : ''}` : ''}
               {gameSearch && ` matching "${gameSearch}"`}
             </div>
             <button className="btn btn-primary" onClick={handleSaveGames} disabled={savingGames}>
-              {savingGames ? 'Saving…' : `Save ${enabledCount} Game Contribution${enabledCount !== 1 ? 's' : ''}`}
+              {savingGames ? t('bonusDetail.saving') : `Save ${enabledCount} Game Contribution${enabledCount !== 1 ? 's' : ''}`}
             </button>
           </div>
         </div>
@@ -695,7 +695,7 @@ const BonusDetail = () => {
           <div>
             <h3 className="card-title">{t('bonuses.assignToPlayer')}</h3>
             <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--gray)' }}>
-              Manually assign this bonus to a player by their user ID.
+              {t('bonusDetail.manuallyAssignThisBonusTo')}
             </p>
           </div>
         </div>
@@ -708,11 +708,11 @@ const BonusDetail = () => {
                 className="form-input"
                 value={assignPlayerId}
                 onChange={e => setAssignPlayerId(e.target.value)}
-                placeholder="Paste player UUID from the Players page"
+                placeholder={t('bonusDetail.pastePlayerUuidFromThe')}
                 required
                 style={{ marginBottom: 0 }}
               />
-              <div style={hint}>The player's UUID — find it on the Players page by clicking a player. The bonus will be added to their available bonuses.</div>
+              <div style={hint}>{t('bonusDetail.thePlayerSUuidFind')}</div>
             </div>
             <button type="submit" className="btn btn-primary" disabled={assigning} style={{ flexShrink: 0 }}>
               {assigning ? t('bonuses.assigning') : t('bonuses.assignBonus')}

@@ -4,10 +4,13 @@ import {
   BadRequestException,
   ConflictException,
   Logger,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { RedisService } from '../../database/redis/redis.service';
 import { WalletService } from '../wallet/wallet.service';
+import { RiskEngineService } from '../risk-engine/risk-engine.service';
 import {
   createPaginatedResult,
   getPaginationParams,
@@ -16,7 +19,7 @@ import {
 import { Decimal } from '@prisma/client/runtime/library';
 
 // Supported currencies for the multi-currency model
-const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'PHP', 'INR', 'THB', 'CNY', 'JPY', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE'] as const;
+const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'PHP', 'INR', 'THB', 'CNY', 'JPY', 'MAD', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE'] as const;
 type Currency = (typeof SUPPORTED_CURRENCIES)[number];
 
 // Balance field mapping for multi-currency wallet
@@ -31,6 +34,7 @@ const BALANCE_FIELDS: Record<string, string> = {
   THB: 'thbBalance',
   CNY: 'cnyBalance',
   JPY: 'jpyBalance',
+  MAD: 'madBalance',
   USDC: 'usdcBalance',
   USDT: 'usdtBalance',
   BTC: 'btcBalance',
@@ -76,6 +80,7 @@ async function getExchangeRateToUsdc(currency: string): Promise<Decimal> {
 
 export interface MatchesQueryDto extends PaginationDto {
   sportSlug?: string;
+  sportCategory?: string; // prefix filter e.g. "soccer" matches soccer_epl, soccer_usa_mls, etc.
   leagueSlug?: string;
   status?: 'upcoming' | 'live' | 'finished';
   dateFrom?: string;
@@ -112,6 +117,7 @@ export class SportsService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly walletService: WalletService,
+    @Inject(forwardRef(() => RiskEngineService)) private readonly riskEngine: RiskEngineService,
   ) {}
 
   /**
@@ -297,7 +303,7 @@ export class SportsService {
 
     const where: any = {};
 
-    // Filter by sport
+    // Filter by exact sport slug
     if (query.sportSlug) {
       const sport = await this.prisma.sport.findUnique({
         where: { slug: query.sportSlug },
@@ -306,6 +312,11 @@ export class SportsService {
       if (sport) {
         where.sportId = sport.id;
       }
+    }
+
+    // Filter by sport category prefix (e.g. "soccer" matches all soccer_* slugs)
+    if (query.sportCategory && !query.sportSlug) {
+      where.sport = { slug: { startsWith: `${query.sportCategory}_` } };
     }
 
     // Filter by league
@@ -319,9 +330,11 @@ export class SportsService {
       }
     }
 
-    // Filter by status
+    // Filter by status — default to active matches only (no finished/cancelled)
     if (query.status) {
       where.status = query.status;
+    } else {
+      where.status = { in: ['upcoming', 'live'] };
     }
 
     // Filter by date range
@@ -394,7 +407,8 @@ export class SportsService {
           },
           markets: {
             where: { isActive: true, isSuspended: false },
-            take: 3, // Only main markets for list view
+            take: 6,
+            orderBy: { type: 'asc' }, // ensures 1x2 comes before handicap/over_under
             select: {
               id: true,
               type: true,
@@ -406,6 +420,7 @@ export class SportsService {
                   id: true,
                   selection: true,
                   value: true,
+                  isActive: true,
                 },
               },
             },
@@ -487,7 +502,8 @@ export class SportsService {
           },
           markets: {
             where: { isActive: true, isSuspended: false },
-            take: 3,
+            take: 6,
+            orderBy: { type: 'asc' },
             select: {
               id: true,
               type: true,
@@ -499,6 +515,7 @@ export class SportsService {
                   id: true,
                   selection: true,
                   value: true,
+                  isActive: true,
                 },
               },
             },
@@ -587,7 +604,8 @@ export class SportsService {
           },
           markets: {
             where: { isActive: true, isSuspended: false },
-            take: 3,
+            take: 6,
+            orderBy: { type: 'asc' },
             select: {
               id: true,
               type: true,
@@ -599,6 +617,7 @@ export class SportsService {
                   id: true,
                   selection: true,
                   value: true,
+                  isActive: true,
                 },
               },
             },
@@ -684,7 +703,8 @@ export class SportsService {
         },
         markets: {
           where: { isActive: true, isSuspended: false },
-          take: 3,
+          take: 6,
+          orderBy: { type: 'asc' },
           select: {
             id: true,
             type: true,
@@ -696,6 +716,7 @@ export class SportsService {
                 id: true,
                 selection: true,
                 value: true,
+                isActive: true,
               },
             },
           },
@@ -775,7 +796,8 @@ export class SportsService {
         },
         markets: {
           where: { isActive: true, isSuspended: false },
-          take: 3,
+          take: 6,
+          orderBy: { type: 'asc' },
           select: {
             id: true,
             type: true,
@@ -787,6 +809,7 @@ export class SportsService {
                 id: true,
                 selection: true,
                 value: true,
+                isActive: true,
               },
             },
           },
@@ -875,6 +898,7 @@ export class SportsService {
                 id: true,
                 selection: true,
                 value: true,
+                isActive: true,
               },
             },
           },
@@ -887,6 +911,20 @@ export class SportsService {
     }
 
     return match;
+  }
+
+  async getOddsHistory(matchId: string) {
+    const snapshots = await this.prisma.oddsSnapshot.findMany({
+      where: { matchId },
+      orderBy: { snapshotAt: 'asc' },
+      select: { snapshotAt: true, homeOdds: true, drawOdds: true, awayOdds: true },
+    });
+    return snapshots.map((s) => ({
+      t: s.snapshotAt,
+      home: Number(s.homeOdds),
+      draw: s.drawOdds !== null ? Number(s.drawOdds) : null,
+      away: Number(s.awayOdds),
+    }));
   }
 
   /**
@@ -955,10 +993,23 @@ export class SportsService {
     // Get exchange rate for USDC equivalent calculations
     const exchangeRate = await getExchangeRateToUsdc(betData.currency);
     const stakeUsdc = stake.mul(exchangeRate);
+
+    // ── Risk Engine check ──────────────────────────────────────────────────────
+    const marketIds = betData.selections.map((s) => s.marketId);
+    const riskResult = await this.riskEngine.checkBetRisk(userId, stakeUsdc, marketIds);
+
+    if (!riskResult.accepted) {
+      throw new BadRequestException(riskResult.reason ?? 'Bet not accepted by risk engine');
+    }
+
+    if (riskResult.requiresReview) {
+      this.logger.warn(`Bet from user ${userId} flagged for risk review (large stake)`);
+    }
+    // ─────────────────────────────────────────────────────────────────────────
     const potentialWinUsdc = potentialWin.mul(exchangeRate);
 
-    // Create bet in a transaction
-    return this.prisma.$transaction(async (tx) => {
+    // Create bet in a transaction — record velocity only on success
+    const result = await this.prisma.$transaction(async (tx) => {
       // Create the bet
       const bet = await tx.bet.create({
         data: {
@@ -999,6 +1050,7 @@ export class SportsService {
           userId,
           walletId: wallet.id,
           type: 'stake',
+          category: 'sportsbook',
           currency: betData.currency,
           amount: stake.neg(),
           usdcAmount: stakeUsdc.neg(),
@@ -1063,6 +1115,11 @@ export class SportsService {
         },
       };
     });
+
+    // Record velocity only after the transaction has committed successfully
+    await this.riskEngine.recordBetPlaced(userId);
+
+    return result;
   }
 
   /**
@@ -1189,6 +1246,62 @@ export class SportsService {
     ]);
 
     return createPaginatedResult(bets, total, query.page || 1, query.limit || 20);
+  }
+
+  /**
+   * Public bets feed — recent bets across all users (anonymised)
+   */
+  async getPublicBetsFeed(limit = 20) {
+    const bets = await this.prisma.bet.findMany({
+      where: { status: { in: ['pending', 'won', 'lost'] } },
+      orderBy: { placedAt: 'desc' },
+      take: Math.min(limit, 50),
+      include: {
+        user: { select: { username: true, avatarUrl: true } },
+        selections: {
+          include: {
+            match: {
+              include: {
+                sport: { select: { name: true, slug: true, iconKey: true } },
+                league: { select: { name: true } },
+                homeTeam: { select: { name: true, shortName: true, logoUrl: true } },
+                awayTeam: { select: { name: true, shortName: true, logoUrl: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return bets.map((bet) => ({
+      id: bet.id,
+      username: bet.user?.username ?? 'Anonymous',
+      avatarUrl: bet.user?.avatarUrl ?? null,
+      type: bet.type,
+      stake: bet.stake,
+      currency: bet.currency,
+      totalOdds: bet.totalOdds,
+      potentialWin: bet.potentialWin,
+      status: bet.status,
+      placedAt: bet.placedAt,
+      selections: bet.selections.map((s) => ({
+        id: s.id,
+        selection: s.selection,
+        oddsAtPlacement: s.oddsAtPlacement,
+        status: s.status,
+        match: s.match ? {
+          id: s.match.id,
+          homeTeam: s.match.homeTeam,
+          awayTeam: s.match.awayTeam,
+          scheduledAt: s.match.scheduledAt,
+          status: s.match.status,
+          homeScore: s.match.homeScore,
+          awayScore: s.match.awayScore,
+          sport: s.match.sport,
+          league: s.match.league,
+        } : null,
+      })),
+    }));
   }
 
   /**
@@ -1361,6 +1474,7 @@ export class SportsService {
           userId,
           walletId: wallet.id,
           type: 'game_win', // Using game_win type for cashout winnings
+          category: 'sportsbook',
           currency: bet.currency,
           amount: cashoutValue,
           usdcAmount: cashoutValueUsdc,
@@ -1585,6 +1699,7 @@ export class SportsService {
           return totalGoals < ouLine ? 'won' : 'lost';
         }
 
+      case 'btts':
       case 'both_score':
         // Both teams to score: yes/no
         const bothScored = homeScore > 0 && awayScore > 0;
@@ -1593,6 +1708,25 @@ export class SportsService {
         } else {
           return bothScored ? 'lost' : 'won';
         }
+
+      case 'draw_no_bet':
+        // Draw → void (stake refunded). Home/away win → won/lost normally.
+        if (matchResult === 'draw') return 'void';
+        return userSelection === matchResult ? 'won' : 'lost';
+
+      case 'team_total_home': {
+        const tthLine = market.line ? Number(market.line) : 0;
+        if (homeScore === tthLine) return 'void'; // push
+        if (userSelection === 'over') return homeScore > tthLine ? 'won' : 'lost';
+        return homeScore < tthLine ? 'won' : 'lost';
+      }
+
+      case 'team_total_away': {
+        const ttaLine = market.line ? Number(market.line) : 0;
+        if (awayScore === ttaLine) return 'void'; // push
+        if (userSelection === 'over') return awayScore > ttaLine ? 'won' : 'lost';
+        return awayScore < ttaLine ? 'won' : 'lost';
+      }
 
       case 'double_chance':
         // Home/Draw (1X), Away/Draw (X2), Home/Away (12)
@@ -1740,6 +1874,7 @@ export class SportsService {
   ): Promise<void> {
     const wallet = await this.prisma.wallet.findUnique({
       where: { userId },
+      select: { id: true },
     });
 
     if (!wallet) {
@@ -1748,53 +1883,58 @@ export class SportsService {
     }
 
     const balanceField = getBalanceField(currency);
-    const currentBalance = wallet[balanceField as keyof typeof wallet] as Decimal;
-    const newBalance = currentBalance.add(amount);
-
-    // Calculate USDC equivalent
     const exchangeRate = await getExchangeRateToUsdc(currency);
     const amountUsdc = amount.mul(exchangeRate);
 
+    // Use atomic increments inside the transaction to avoid race conditions
+    // when multiple bets for the same user settle concurrently.
     await this.prisma.$transaction(async (tx) => {
-      // Create win transaction
+      // Re-read inside the transaction for an accurate snapshot for the audit log.
+      const snap = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
+      const balanceBefore = snap[balanceField as keyof typeof snap] as Decimal;
+      const balanceAfter = balanceBefore.add(amount);
+
       await tx.transaction.create({
         data: {
           userId,
           walletId: wallet.id,
-          type: 'game_win',
+          type: 'sport_win',
+          category: 'sportsbook',
           currency,
           amount,
           usdcAmount: amountUsdc,
           exchangeRate,
-          balanceBefore: currentBalance,
-          balanceAfter: newBalance,
+          balanceBefore,
+          balanceAfter,
           referenceType: 'bet',
           referenceId: betId,
           status: 'completed',
-          metadata: {
-            type: 'bet_settlement',
-          },
+          metadata: { type: 'bet_settlement' },
         },
       });
 
-      // Update wallet
-      const updateData: any = { version: { increment: 1 } };
-      updateData[balanceField] = newBalance;
-      // Update lifetime won (USDC equivalent)
-      updateData.lifetimeWon = wallet.lifetimeWon.add(amountUsdc);
-
+      // Atomic increment — resolves concurrent settlement race condition
       await tx.wallet.update({
         where: { id: wallet.id },
-        data: updateData,
+        data: {
+          [balanceField]: { increment: amount },
+          lifetimeWon: { increment: amountUsdc },
+          version: { increment: 1 },
+        },
       });
     });
 
-    // Publish balance update
-    await this.redis.publish('wallet:balance_updated', {
-      userId,
-      currency,
-      balance: newBalance.toString(),
+    // Publish balance update (fetch current balance after the increment)
+    const updated = await this.prisma.wallet.findUnique({
+      where: { id: wallet.id },
     });
+    if (updated) {
+      await this.redis.publish('wallet:balance_updated', {
+        userId,
+        currency,
+        balance: (updated[balanceField as keyof typeof updated] as Decimal).toString(),
+      });
+    }
   }
 
   /**

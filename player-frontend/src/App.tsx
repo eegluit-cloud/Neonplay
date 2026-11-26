@@ -31,16 +31,23 @@ const Search = lazy(() => import("./pages/Search"));
 const HotGames = lazy(() => import("./pages/HotGames"));
 const Slots = lazy(() => import("./pages/Slots"));
 const CrashGames = lazy(() => import("./pages/CrashGames"));
+const CrashGame = lazy(() => import("./pages/CrashGame"));
+const Dice = lazy(() => import("./pages/Dice"));
+const Roulette = lazy(() => import("./pages/Roulette"));
 const Casino = lazy(() => import("./pages/Casino"));
+const Originals = lazy(() => import("./pages/Originals"));
 const GameDetail = lazy(() => import("./pages/GameDetail"));
 const Sports = lazy(() => import("./pages/Sports"));
+const SportMatchDetail = lazy(() => import("./pages/SportMatchDetail"));
 const Index = lazy(() => import("./pages/Index"));
 const AMOE = lazy(() => import("./pages/AMOE"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GameShows = lazy(() => import("./pages/GameShows"));
 const TableGames = lazy(() => import("./pages/TableGames"));
 const Blackjack = lazy(() => import("./pages/Blackjack"));
-const Roulette = lazy(() => import("./pages/Roulette"));
+const SlotMachine = lazy(() => import("./pages/SlotMachine"));
+const AnubisWrath = lazy(() => import("./pages/AnubisWrath"));
+const BurningIce = lazy(() => import("./pages/BurningIce"));
 const NewReleases = lazy(() => import("./pages/NewReleases"));
 const BurstGames = lazy(() => import("./pages/BurstGames"));
 const Featured = lazy(() => import("./pages/Featured"));
@@ -109,14 +116,21 @@ const App = () => (
               <Route path="/hot-games" element={<ProtectedRoute><HotGames /></ProtectedRoute>} />
               <Route path="/slots" element={<ProtectedRoute><Slots /></ProtectedRoute>} />
               <Route path="/crash-games" element={<ProtectedRoute><CrashGames /></ProtectedRoute>} />
+              <Route path="/crash" element={<ProtectedRoute><CrashGame /></ProtectedRoute>} />
+              <Route path="/dice" element={<ProtectedRoute><Dice /></ProtectedRoute>} />
+              <Route path="/roulette" element={<ProtectedRoute><Roulette /></ProtectedRoute>} />
               <Route path="/casino" element={<ProtectedRoute><Casino /></ProtectedRoute>} />
+              <Route path="/originals" element={<ProtectedRoute><Originals /></ProtectedRoute>} />
               <Route path="/game/:gameId" element={<ProtectedRoute><GameDetail /></ProtectedRoute>} />
               <Route path="/sports" element={<ProtectedRoute><Sports /></ProtectedRoute>} />
+              <Route path="/sports/match/:matchId" element={<ProtectedRoute><SportMatchDetail /></ProtectedRoute>} />
               <Route path="/amoe" element={<ProtectedRoute><AMOE /></ProtectedRoute>} />
               <Route path="/game-shows" element={<ProtectedRoute><GameShows /></ProtectedRoute>} />
               <Route path="/table-games" element={<ProtectedRoute><TableGames /></ProtectedRoute>} />
               <Route path="/blackjack" element={<ProtectedRoute><Blackjack /></ProtectedRoute>} />
-              <Route path="/roulette" element={<ProtectedRoute><Roulette /></ProtectedRoute>} />
+              <Route path="/slot-machine" element={<ProtectedRoute><SlotMachine /></ProtectedRoute>} />
+              <Route path="/anubis-wrath" element={<ProtectedRoute><AnubisWrath /></ProtectedRoute>} />
+              <Route path="/burning-ice" element={<ProtectedRoute><BurningIce /></ProtectedRoute>} />
               <Route path="/new-releases" element={<ProtectedRoute><NewReleases /></ProtectedRoute>} />
               <Route path="/burst-games" element={<ProtectedRoute><BurstGames /></ProtectedRoute>} />
               <Route path="/featured" element={<ProtectedRoute><Featured /></ProtectedRoute>} />

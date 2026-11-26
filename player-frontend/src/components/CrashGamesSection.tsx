@@ -115,7 +115,7 @@ export const CrashGamesSection = memo(function CrashGamesSection() {
         title={
           <>
             <Zap className="w-4 md:w-5 h-4 md:h-5 text-yellow-500" />
-            Crash Games
+            {t('crashGamesSection.crashGames')}
           </>
         }
         linkTo="/crash-games"

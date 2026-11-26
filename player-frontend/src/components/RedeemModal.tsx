@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useWallet } from '@/contexts/AppModeContext';
 import confetti from 'canvas-confetti';
 
+import { useTranslation } from 'react-i18next';
 interface RedeemModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -14,6 +15,7 @@ interface RedeemModalProps {
 type Step = 'form' | 'processing' | 'success';
 
 export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
+  const { t } = useTranslation();
   const { balances, updateBalance, addActivity, formatCurrency } = useWallet();
 
   const [step, setStep] = useState<Step>('form');
@@ -45,17 +47,17 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
     const amountNum = parseFloat(amount);
 
     if (!amount || amountNum <= 0) {
-      setError('Please enter a valid amount');
+      setError(t('redeemModal.pleaseEnterAValidAmount'));
       return;
     }
 
     if (amountNum > usdcBalance) {
-      setError('Insufficient USDC balance');
+      setError(t('redeemModal.insufficientUsdcBalance'));
       return;
     }
 
     if (amountNum < 50) {
-      setError('Minimum withdrawal is 50 USDC');
+      setError(t('redeemModal.minimumWithdrawalIs50Usdc'));
       return;
     }
 
@@ -115,7 +117,7 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
             >
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             </button>
-            <h1 className="text-lg font-bold text-foreground">Withdraw</h1>
+            <h1 className="text-lg font-bold text-foreground">{t('redeemModal.withdraw')}</h1>
           </div>
         </div>
 
@@ -125,7 +127,7 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
             <div className="space-y-5">
               {/* Balance Card */}
               <div className="bg-gradient-to-r from-amber-500/20 to-teal-500/20 rounded-xl p-4 border border-amber-500/30">
-                <p className="text-sm text-muted-foreground mb-1">Available for Withdrawal</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('redeemModal.availableForWithdrawal')}</p>
                 <p className="text-2xl font-bold text-amber-400">
                   {formatCurrency(usdcBalance, 'USDC')}
                 </p>
@@ -135,12 +137,12 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
               <div className="space-y-4">
                 {/* Amount Field */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Amount</label>
+                  <label className="text-sm font-medium text-foreground">{t('redeemModal.amount')}</label>
                   <div className="relative">
                     <Input
                       type="text"
                       inputMode="numeric"
-                      placeholder="Enter amount"
+                      placeholder={t('redeemModal.enterAmount')}
                       value={amount}
                       onChange={(e) => handleAmountChange(e.target.value)}
                       className="h-12 text-base pr-14 bg-secondary/50 border-border"
@@ -149,15 +151,15 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
                       USDC
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground">Minimum: 50 USDC</p>
+                  <p className="text-xs text-muted-foreground">{t('redeemModal.minimum50Usdc')}</p>
                 </div>
 
                 {/* UTR Number Field */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">UTR Number</label>
+                  <label className="text-sm font-medium text-foreground">{t('redeemModal.utrNumber')}</label>
                   <Input
                     type="text"
-                    placeholder="Enter your UTR number"
+                    placeholder={t('redeemModal.enterYourUtrNumber')}
                     value={utrNumber}
                     onChange={(e) => {
                       setUtrNumber(e.target.value);
@@ -180,13 +182,13 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
                   onClick={handleSubmit}
                   className="w-full h-12 text-base font-bold bg-gradient-to-r from-amber-500 to-teal-400 hover:from-amber-600 hover:to-teal-500 text-white shadow-lg shadow-cyan-500/25"
                 >
-                  Withdraw
+                  {t('redeemModal.withdraw')}
                 </Button>
               </div>
 
               {/* Info */}
               <p className="text-xs text-muted-foreground text-center">
-                Withdrawals are typically processed within 24-48 hours.
+                {t('redeemModal.withdrawalsAreTypicallyProcessedWithin')}
               </p>
             </div>
           )}
@@ -196,9 +198,9 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
               <div className="w-14 h-14 rounded-full bg-gradient-to-r from-amber-500 to-teal-400 flex items-center justify-center mb-5">
                 <Loader2 className="w-7 h-7 text-white animate-spin" />
               </div>
-              <h2 className="text-lg font-bold text-foreground mb-2">Processing...</h2>
+              <h2 className="text-lg font-bold text-foreground mb-2">{t('redeemModal.processing')}</h2>
               <p className="text-sm text-muted-foreground text-center">
-                Please wait while we process your request.
+                {t('redeemModal.pleaseWaitWhileWeProcess')}
               </p>
             </div>
           )}
@@ -208,22 +210,22 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
               <div className="w-16 h-16 rounded-full bg-gradient-to-r from-amber-500 to-teal-400 flex items-center justify-center mb-5">
                 <Check className="w-8 h-8 text-white" />
               </div>
-              <h2 className="text-xl font-bold text-foreground mb-2">Withdrawal Submitted!</h2>
+              <h2 className="text-xl font-bold text-foreground mb-2">{t('redeemModal.withdrawalSubmitted')}</h2>
               <p className="text-sm text-muted-foreground mb-5 max-w-xs">
-                Your request for <span className="text-amber-400 font-semibold">{formatCurrency(parseFloat(amount), 'USDC')}</span> has been submitted.
+                {t('redeemModal.yourRequestFor')}{' '}<span className="text-amber-400 font-semibold">{formatCurrency(parseFloat(amount), 'USDC')}</span>{' '}{t('redeemModal.hasBeenSubmitted')}
               </p>
 
               <div className="bg-secondary/50 rounded-xl border border-border p-4 w-full max-w-xs mb-5 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Amount</span>
+                  <span className="text-muted-foreground">{t('redeemModal.amount')}</span>
                   <span className="font-semibold text-foreground">{formatCurrency(parseFloat(amount), 'USDC')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Reference</span>
+                  <span className="text-muted-foreground">{t('redeemModal.reference')}</span>
                   <span className="font-semibold text-foreground">{utrNumber || 'N/A'}</span>
                 </div>
                 <div className="flex justify-between text-sm border-t border-border pt-2">
-                  <span className="text-muted-foreground">New Balance</span>
+                  <span className="text-muted-foreground">{t('redeemModal.newBalance')}</span>
                   <span className="font-bold text-amber-400">{formatCurrency(usdcBalance, 'USDC')}</span>
                 </div>
               </div>
@@ -232,7 +234,7 @@ export function RedeemModal({ isOpen, onClose }: RedeemModalProps) {
                 onClick={handleClose}
                 className="bg-gradient-to-r from-amber-500 to-teal-400 hover:from-amber-600 hover:to-teal-500"
               >
-                Done
+                {t('redeemModal.done')}
               </Button>
             </div>
           )}

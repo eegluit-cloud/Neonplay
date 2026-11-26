@@ -13,7 +13,9 @@ import { useWallet } from '@/contexts/AppModeContext';
 import { gamesApi } from '@/lib/api';
 import { ChevronLeft, Maximize, Minimize, Loader2, AlertCircle, Play } from 'lucide-react';
 
+import { useTranslation } from 'react-i18next';
 const GameDetail = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
   const { sidebarOpen, toggleSidebar } = useSidebar();
@@ -60,7 +62,7 @@ const GameDetail = () => {
   if (isFullscreen && launchUrl) {
     return (
       <div className="fixed inset-0 z-[9999] bg-black">
-        <iframe src={launchUrl} className="w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media" allowFullScreen title={game?.name || 'Game'} />
+        <iframe src={launchUrl} className="w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media" allowFullScreen title={game?.name || t('gameDetail.game')} />
         <button onClick={toggleFullscreen} className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-black/70 hover:bg-black/90 text-white transition-colors">
           <Minimize className="w-5 h-5" />
         </button>
@@ -81,7 +83,7 @@ const GameDetail = () => {
             <button onClick={() => navigate(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors">
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             </button>
-            <span className="font-semibold text-foreground">Back To Games</span>
+            <span className="font-semibold text-foreground">{t('gameDetail.backToGames')}</span>
           </div>
 
           {gameLoading && (
@@ -93,8 +95,8 @@ const GameDetail = () => {
           {gameError && !gameLoading && (
             <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
               <AlertCircle className="w-12 h-12 text-red-400" />
-              <p className="text-muted-foreground">Failed to load game</p>
-              <button onClick={() => navigate(-1)} className="px-4 py-2 rounded-lg bg-cyan-500 text-white text-sm hover:bg-cyan-600 transition-colors">Go Back</button>
+              <p className="text-muted-foreground">{t('gameDetail.failedToLoadGame')}</p>
+              <button onClick={() => navigate(-1)} className="px-4 py-2 rounded-lg bg-cyan-500 text-white text-sm hover:bg-cyan-600 transition-colors">{t('gameDetail.goBack')}</button>
             </div>
           )}
 
@@ -110,7 +112,7 @@ const GameDetail = () => {
                       <button onClick={handleLaunchGame} disabled={launching} className="relative z-10 w-20 h-20 flex items-center justify-center rounded-full bg-cyan-500 hover:bg-cyan-600 disabled:bg-cyan-500/50 transition-colors shadow-lg shadow-cyan-500/30">
                         {launching ? <Loader2 className="w-8 h-8 animate-spin text-white" /> : <Play className="w-8 h-8 text-white ml-1" />}
                       </button>
-                      <p className="relative z-10 text-white/80 text-sm">{launching ? 'Loading game...' : 'Click to play (' + primaryCurrency + ')'}</p>
+                      <p className="relative z-10 text-white/80 text-sm">{launching ? t('gameDetail.loadingGame') : 'Click to play (' + primaryCurrency + ')'}</p>
                       {launchError && <p className="relative z-10 text-red-400 text-sm max-w-md text-center">{launchError}</p>}
                     </div>
                   )}
@@ -128,7 +130,7 @@ const GameDetail = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <h1 className="text-base font-bold text-foreground">{game.name}</h1>
-                    <p className="text-sm text-muted-foreground">By <span className="text-cyan-400">{game.provider?.name}</span></p>
+                    <p className="text-sm text-muted-foreground">{t('gameDetail.by')}{' '}<span className="text-cyan-400">{game.provider?.name}</span></p>
                   </div>
                   {game.rtp && (
                     <div className="flex items-center gap-1.5">

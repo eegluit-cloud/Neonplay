@@ -631,4 +631,160 @@ export class ActivityService {
 
     return createPaginatedResult(items, total, query.page || 1, query.limit || 20);
   }
+
+  /**
+   * Unified "Game History" for the current user across every Originals game
+   * (each has its own bet/spin table, not the generic GameRound table) plus
+   * sports bets. Each source is capped at its most recent 200 rows, merged,
+   * sorted by time, then paginated in memory — this page is a recent-activity
+   * view, not a full audit export (the admin panel covers that in full).
+   */
+  async getMyGameHistory(
+    userId: string,
+    query: PaginationDto & { dateFrom?: string; dateTo?: string },
+  ) {
+    const PER_SOURCE_CAP = 200;
+    const dateFrom = query.dateFrom ? new Date(query.dateFrom) : undefined;
+    const dateTo = query.dateTo ? new Date(query.dateTo) : undefined;
+
+    type HistoryRow = {
+      id: string;
+      source: 'casino' | 'sports';
+      gameKey: string;
+      gameName: string;
+      amount: number;
+      payout: number;
+      currency: string;
+      status: 'WIN' | 'LOSS';
+      createdAt: Date;
+      details: Record<string, unknown>;
+    };
+
+    const [crashBets, diceBets, rouletteSpins, blackjackRounds, slotsSpins, anubisSpins, burningIceSpins, sportsBets] =
+      await Promise.all([
+        this.prisma.crashBet.findMany({
+          where: { userId, status: { not: 'PENDING' } },
+          include: { round: { select: { crashPoint: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: PER_SOURCE_CAP,
+        }),
+        this.prisma.diceBet.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: PER_SOURCE_CAP }),
+        this.prisma.rouletteSpin.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: PER_SOURCE_CAP }),
+        this.prisma.blackjackRound.findMany({
+          where: { userId, status: 'settled' },
+          orderBy: { createdAt: 'desc' },
+          take: PER_SOURCE_CAP,
+        }),
+        this.prisma.slotsSpin.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: PER_SOURCE_CAP }),
+        this.prisma.anubisSpin.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: PER_SOURCE_CAP }),
+        this.prisma.burningIceSpin.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: PER_SOURCE_CAP }),
+        this.prisma.bet.findMany({
+          where: { userId, status: { not: 'pending' } },
+          orderBy: { placedAt: 'desc' },
+          take: PER_SOURCE_CAP,
+          include: {
+            selections: {
+              include: {
+                match: { include: { homeTeam: true, awayTeam: true, sport: true } },
+              },
+            },
+          },
+        }),
+      ]);
+
+    const rows: HistoryRow[] = [];
+
+    for (const b of crashBets) {
+      rows.push({
+        id: b.id, source: 'casino', gameKey: 'crash', gameName: 'Crash',
+        amount: b.amount, payout: b.payout || 0, currency: b.currency,
+        status: b.status === 'CASHED_OUT' ? 'WIN' : 'LOSS', createdAt: b.createdAt,
+        details: { crashPoint: b.round?.crashPoint, cashoutAt: b.cashoutAt, autoCashout: b.autoCashout },
+      });
+    }
+    for (const b of diceBets) {
+      rows.push({
+        id: b.id, source: 'casino', gameKey: 'dice', gameName: 'Dice',
+        amount: b.amount, payout: b.payout, currency: b.currency,
+        status: b.won ? 'WIN' : 'LOSS', createdAt: b.createdAt,
+        details: { die1: b.die1, die2: b.die2, sum: b.sum, target: b.target, multiplier: b.multiplier },
+      });
+    }
+    for (const s of rouletteSpins) {
+      rows.push({
+        id: s.id, source: 'casino', gameKey: 'roulette', gameName: 'Roulette',
+        amount: s.totalStake, payout: s.totalPayout, currency: s.currency,
+        status: s.totalPayout > 0 ? 'WIN' : 'LOSS', createdAt: s.createdAt,
+        details: { result: s.result },
+      });
+    }
+    for (const r of blackjackRounds) {
+      const hands = (r.hands as any[]) || [];
+      const amount = hands.reduce((sum, h) => sum + (Number(h?.bet) || 0), 0);
+      rows.push({
+        id: r.id, source: 'casino', gameKey: 'blackjack', gameName: 'Blackjack',
+        amount, payout: r.totalPayout || 0, currency: r.currency,
+        status: (r.totalPayout || 0) >= amount ? 'WIN' : 'LOSS', createdAt: r.createdAt,
+        details: { hands: hands.length },
+      });
+    }
+    for (const s of slotsSpins) {
+      rows.push({
+        id: s.id, source: 'casino', gameKey: 'slot-machine', gameName: 'Slot Machine',
+        amount: s.totalBet, payout: s.totalPayout, currency: s.currency,
+        status: s.totalPayout > 0 ? 'WIN' : 'LOSS', createdAt: s.createdAt,
+        details: { freeSpinsAwarded: s.freeSpinsAwarded },
+      });
+    }
+    for (const s of anubisSpins) {
+      rows.push({
+        id: s.id, source: 'casino', gameKey: 'anubis-wrath', gameName: 'Anubis Wrath',
+        amount: s.betAmount, payout: s.totalPayout, currency: s.currency,
+        status: s.totalPayout > 0 ? 'WIN' : 'LOSS', createdAt: s.createdAt,
+        details: { freeSpinsAwarded: s.freeSpinsAwarded },
+      });
+    }
+    for (const s of burningIceSpins) {
+      rows.push({
+        id: s.id, source: 'casino', gameKey: 'burning-ice', gameName: 'Burning Ice',
+        amount: s.betAmount, payout: s.totalPayout, currency: s.currency,
+        status: s.totalPayout > 0 ? 'WIN' : 'LOSS', createdAt: s.createdAt,
+        details: { bonusTriggered: s.bonusTriggered },
+      });
+    }
+    for (const bet of sportsBets) {
+      const gameName = bet.selections.length > 1
+        ? `${bet.selections.length}-Leg Parlay`
+        : bet.selections[0]?.match
+          ? `${bet.selections[0].match.homeTeam.name} vs ${bet.selections[0].match.awayTeam.name}`
+          : 'Sports Bet';
+      rows.push({
+        id: bet.id, source: 'sports', gameKey: 'sports', gameName,
+        amount: Number(bet.stake), payout: bet.actualWin !== null ? Number(bet.actualWin) : 0,
+        currency: bet.currency,
+        status: bet.status === 'won' || bet.status === 'cashout' ? 'WIN' : 'LOSS',
+        createdAt: bet.placedAt,
+        details: {
+          sport: bet.selections[0]?.match?.sport?.name,
+          pick: bet.selections.map((s) => s.selection).join(', '),
+          odds: Number(bet.totalOdds),
+          result: bet.status,
+        },
+      });
+    }
+
+    const filtered = rows.filter((r) => {
+      if (dateFrom && r.createdAt < dateFrom) return false;
+      if (dateTo && r.createdAt > dateTo) return false;
+      return true;
+    });
+    filtered.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const page = query.page || 1;
+    const limit = query.limit || 20;
+    const total = filtered.length;
+    const items = filtered.slice((page - 1) * limit, page * limit);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
 }

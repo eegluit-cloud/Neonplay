@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import successDealer from '@/assets/success-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface ResetSuccessModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -10,6 +11,7 @@ interface ResetSuccessModalProps {
 }
 
 export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessModalProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   if (!isOpen) return null;
@@ -41,7 +43,7 @@ export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessM
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Success</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('resetSuccessModal.success')}</h2>
             </div>
 
             {/* Success State */}
@@ -49,9 +51,9 @@ export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessM
               <div className="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-10 h-10 text-green-400" />
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Password Reset Successfully!</h3>
+              <h3 className="text-xl font-bold text-foreground mb-2">{t('resetSuccessModal.passwordResetSuccessfully')}</h3>
               <p className="text-sm text-muted-foreground">
-                Your password has been reset successfully. You can now log in with your new password.
+                {t('resetSuccessModal.yourPasswordHasBeenReset')}
               </p>
             </div>
 
@@ -59,7 +61,7 @@ export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessM
               onClick={handleContinue}
               className="w-full h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
             >
-              Continue to Login
+              {t('resetSuccessModal.continueToLogin')}
             </Button>
           </div>
         </div>
@@ -90,7 +92,7 @@ export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessM
               <div className="relative z-10 w-full max-w-[280px]">
                 <img
                   src={successDealer}
-                  alt="Success"
+                  alt={t('resetSuccessModal.success')}
                   className="w-full h-auto object-contain select-none pointer-events-none"
                   loading="eager"
                 />
@@ -102,16 +104,16 @@ export function ResetSuccessModal({ isOpen, onClose, onContinue }: ResetSuccessM
               <div className="relative w-full">
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
                 <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-6 text-center">
-                  <h2 className="text-2xl font-bold text-white mb-3">Reset Successfully</h2>
+                  <h2 className="text-2xl font-bold text-white mb-3">{t('resetSuccessModal.resetSuccessfully')}</h2>
                   <p className="text-muted-foreground text-sm mb-6">
-                    Your Password Has Been Reset Successfully
+                    {t('resetSuccessModal.yourPasswordHasBeenReset2')}
                   </p>
 
                   <Button 
                     onClick={handleContinue}
                     className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                   >
-                    Continue
+                    {t('resetSuccessModal.continue')}
                   </Button>
                 </div>
             </div>

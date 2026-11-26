@@ -9,6 +9,9 @@ router.use(authenticateAdmin);
 // Dashboard summary
 router.get('/dashboard', reportsController.getDashboardSummary);
 
+// Dashboard metrics (GGR/NGR/deposits/withdrawals/active users/etc with % change + sparkline)
+router.get('/dashboard-metrics', reportsController.getDashboardMetrics);
+
 // Transaction reports
 router.get('/transactions', reportsController.getTransactionReport);
 

@@ -56,7 +56,8 @@
   },
   "lang": {
     "en": "English",
-    "ko": "한국어"
+    "ko": "한국어",
+    "fr": "Français"
   },
   "layout": {
     "adminBackoffice": "관리자 백오피스",
@@ -72,6 +73,7 @@
     "segmentation": "세그멘테이션",
     "vip": "VIP",
     "casinoManagement": "카지노 관리",
+    "sportsManagement": "스포츠 관리",
     "cmsPages": "CMS 페이지",
     "heroBanners": "히어로 배너",
     "reports": "보고서",
@@ -110,7 +112,8 @@
     "signingIn": "로그인 중...",
     "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않습니다",
     "showPassword": "비밀번호 표시",
-    "hidePassword": "비밀번호 숨기기"
+    "hidePassword": "비밀번호 숨기기",
+    "and": "및"
   },
   "dashboard": {
     "welcome": "환영합니다",
@@ -138,7 +141,19 @@
     "period90": "90일",
     "chartRevenue": "매출 차트",
     "noData": "데이터 없음",
-    "failedToLoad": "대시보드 로드 실패"
+    "failedToLoad": "대시보드 로드 실패",
+    "ggr": "GGR",
+    "ngr": "NGR",
+    "activeUsers": "활성 사용자",
+    "newSignups": "신규 가입자",
+    "bonusClaimedCount": "보너스 청구 수",
+    "totalWalletBalance": "총 지갑 잔액",
+    "firstTimeDeposit": "첫 입금액",
+    "firstTimeDepositCount": "첫 입금 건수",
+    "depositCount": "입금 건수",
+    "totalCasinoBet": "총 카지노 베팅액",
+    "vsPreviousPeriod": "이전 기간 대비",
+    "keyMetrics": "주요 지표"
   },
   "players": {
     "title": "플레이어",

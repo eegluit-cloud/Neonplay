@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { promotionsApi } from '@/lib/api';
 import { toast } from 'sonner';
 
+import { useTranslation } from 'react-i18next';
 interface DynamicPromotionCardProps {
     promotion: Promotion;
     onClaim?: () => void;
@@ -12,6 +13,7 @@ interface DynamicPromotionCardProps {
 }
 
 export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: DynamicPromotionCardProps) {
+  const { t } = useTranslation();
     const [isClaiming, setIsClaiming] = useState(false);
 
     const handleClaim = async () => {
@@ -20,10 +22,10 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
         setIsClaiming(true);
         try {
             await promotionsApi.claim(promotion.slug);
-            toast.success('Promotion claimed successfully!');
+            toast.success(t('dynamicPromotionCard.promotionClaimedSuccessfully'));
             if (onClaim) onClaim();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Failed to claim promotion');
+            toast.error(error.response?.data?.message || t('dynamicPromotionCard.failedToClaimPromotion'));
         } finally {
             setIsClaiming(false);
         }
@@ -97,7 +99,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
                     </div>
                     {promotion.isActive && (
                         <span className="px-2 py-1 bg-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider rounded-md border border-green-500/20">
-                            Active
+                            {t('dynamicPromotionCard.active')}
                         </span>
                     )}
                 </div>
@@ -108,18 +110,18 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
                         {promotion.name}
                     </h3>
                     <p className="text-white/70 text-sm mb-4 line-clamp-2">
-                        {promotion.description || "Limited time offer! Claim your bonus now."}
+                        {promotion.description || t('dynamicPromotionCard.limitedTimeOfferClaimYour')}
                     </p>
 
                     {/* Stats Bar */}
                     <div className="grid grid-cols-2 gap-2 mb-4">
                         <div className="bg-black/20 rounded-lg p-2 backdrop-blur-sm">
-                            <p className="text-white/50 text-[10px] uppercase tracking-wider">Bonus</p>
+                            <p className="text-white/50 text-[10px] uppercase tracking-wider">{t('dynamicPromotionCard.bonus')}</p>
                             <p className="text-white font-bold">{getAmountDisplay()}</p>
                         </div>
                         {promotion.wageringRequirement && (
                             <div className="bg-black/20 rounded-lg p-2 backdrop-blur-sm">
-                                <p className="text-white/50 text-[10px] uppercase tracking-wider">Wager</p>
+                                <p className="text-white/50 text-[10px] uppercase tracking-wider">{t('dynamicPromotionCard.wager')}</p>
                                 <p className="text-white font-bold">{promotion.wageringRequirement}x</p>
                             </div>
                         )}
@@ -131,7 +133,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
                     {promotion.endsAt && (
                         <div className="flex items-center gap-1.5 text-xs text-white/60">
                             <Calendar className="w-3.5 h-3.5" />
-                            <span>Expires {new Date(promotion.endsAt).toLocaleDateString()}</span>
+                            <span>{t('dynamicPromotionCard.expires')}{' '}{new Date(promotion.endsAt).toLocaleDateString()}</span>
                         </div>
                     )}
 
@@ -141,7 +143,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
                             size="sm"
                             className="ml-auto bg-green-500/20 text-green-400 border border-green-500/30 font-bold cursor-default"
                         >
-                            ✓ Claimed
+                            {t('dynamicPromotionCard.claimed')}
                         </Button>
                     ) : (
                         <Button
@@ -153,10 +155,10 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false }: 
                             {isClaiming ? (
                                 <>
                                     <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin mr-2"></span>
-                                    Claiming...
+                                    {t('dynamicPromotionCard.claiming')}
                                 </>
                             ) : (
-                                'Claim Now'
+                                t('dynamicPromotionCard.claimNow')
                             )}
                         </Button>
                     )}

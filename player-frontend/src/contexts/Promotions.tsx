@@ -27,6 +27,7 @@ import stadiumBg from '@/assets/stadium-bg.jpg';
 import monthlyTreasureChest from '@/assets/monthly-treasure-chest.png';
 import vipCrownImg from '@/assets/vip-crown-gold.png';
 
+import { useTranslation } from 'react-i18next';
 const useDailyCountdown = () => {
   const [seconds, setSeconds] = useState(12 * 3600); // 12 hours
 
@@ -111,6 +112,7 @@ const useMegaJackpot = () => {
 };
 
 const Promotions = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { sidebarOpen, toggleSidebar } = useSidebar();
@@ -255,8 +257,8 @@ const Promotions = () => {
             <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
               <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
               <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                <p className="text-red-400/90 text-[10px] sm:text-xs mb-0.5">Daily Spin</p>
-                <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">Free Spin!</p>
+                <p className="text-red-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.dailySpin')}</p>
+                <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">{t('promotions.freeSpin')}</p>
 
                 <div className="flex items-center gap-1.5 mb-2 sm:mb-3">
                   <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-red-400" />
@@ -280,18 +282,18 @@ const Promotions = () => {
 
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                   <div>
-                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">Status</p>
-                    <p className="text-cyan-400 font-semibold text-xs sm:text-sm">Available</p>
+                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">{t('promotions.status')}</p>
+                    <p className="text-cyan-400 font-semibold text-xs sm:text-sm">{t('promotions.available')}</p>
                   </div>
                   <div>
-                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">Frequency</p>
-                    <p className="text-white font-semibold text-xs sm:text-sm">Every 24h</p>
+                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">{t('promotions.frequency')}</p>
+                    <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.every24h')}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-red-500 to-orange-400 hover:from-red-600 hover:to-orange-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-red-500/20">
-                    Spin Now!
+                    {t('promotions.spinNow')}
                   </button>
                 </div>
               </div>
@@ -311,35 +313,35 @@ const Promotions = () => {
             <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
               <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
               <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                <p className="text-rose-400/90 text-[10px] sm:text-xs mb-0.5">Mega Jackpot</p>
+                <p className="text-rose-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.megaJackpot')}</p>
                 <p className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3">
                   <span className="text-green-400">$</span>
                   <span className="text-white tabular-nums">{megaJackpot}</span>
                 </p>
 
-                <p className="text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4">Win the ultimate prize!</p>
+                <p className="text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4">{t('promotions.winUltimatePrize')}</p>
 
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                   <div>
-                    <p className="text-rose-500/60 text-[8px] sm:text-[10px]">Winners</p>
+                    <p className="text-rose-500/60 text-[8px] sm:text-[10px]">{t('promotions.winners')}</p>
                     <p className="text-white font-semibold text-xs sm:text-sm">142</p>
                   </div>
                   <div>
-                    <p className="text-rose-500/60 text-[8px] sm:text-[10px]">Last Winner</p>
+                    <p className="text-rose-500/60 text-[8px] sm:text-[10px]">{t('promotions.lastWinner')}</p>
                     <p className="text-white font-semibold text-xs sm:text-sm">$523,000</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button onClick={() => openBonusModal("Mega Jackpot", "Try your luck at the Mega Jackpot")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                    Details
+                    {t('promotions.details')}
                     <ChevronRight className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => { window.scrollTo(0, 0); navigate('/slots'); }}
                     className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-rose-500 to-pink-400 hover:from-rose-600 hover:to-pink-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-rose-500/20"
                   >
-                    Play Now
+                    {t('promotions.playNow')}
                   </button>
                 </div>
               </div>
@@ -374,10 +376,10 @@ const Promotions = () => {
           <div className="-mb-0.5">
             <h1 className="text-2xl sm:text-3xl font-bold text-white">
               <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
-                Promotions
+                {t('promotions.title')}
               </span>
             </h1>
-            <p className="text-gray-400 text-sm mt-0 mb-0">Claim your daily bonuses and rewards</p>
+            <p className="text-gray-400 text-sm mt-0 mb-0">{t('promotions.subtitle')}</p>
           </div>
 
           {loading ? (
@@ -414,8 +416,8 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-red-400/90 text-[10px] sm:text-xs mb-0.5">Daily Spin</p>
-                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">Free Spin!</p>
+                        <p className="text-red-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.dailySpin')}</p>
+                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">{t('promotions.freeSpin')}</p>
 
                         <div className="flex items-center gap-1.5 mb-2 sm:mb-3">
                           <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-red-400" />
@@ -439,18 +441,18 @@ const Promotions = () => {
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-red-500/60 text-[8px] sm:text-[10px]">Status</p>
-                            <p className="text-cyan-400 font-semibold text-xs sm:text-sm">Available</p>
+                            <p className="text-red-500/60 text-[8px] sm:text-[10px]">{t('promotions.status')}</p>
+                            <p className="text-cyan-400 font-semibold text-xs sm:text-sm">{t('promotions.available')}</p>
                           </div>
                           <div>
-                            <p className="text-red-500/60 text-[8px] sm:text-[10px]">Frequency</p>
-                            <p className="text-white font-semibold text-xs sm:text-sm">Every 24h</p>
+                            <p className="text-red-500/60 text-[8px] sm:text-[10px]">{t('promotions.frequency')}</p>
+                            <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.every24h')}</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-red-500 to-orange-400 hover:from-red-600 hover:to-orange-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-red-500/20">
-                            Spin Now!
+                            {t('promotions.spinNow')}
                           </button>
                         </div>
                       </div>
@@ -468,35 +470,35 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-rose-400/90 text-[10px] sm:text-xs mb-0.5">Mega Jackpot</p>
+                        <p className="text-rose-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.megaJackpot')}</p>
                         <p className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3">
                           <span className="text-green-400">$</span>
                           <span className="text-white tabular-nums">{megaJackpot}</span>
                         </p>
 
-                        <p className="text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4">Win the ultimate prize!</p>
+                        <p className="text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4">{t('promotions.winUltimatePrize')}</p>
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-rose-500/60 text-[8px] sm:text-[10px]">Winners</p>
+                            <p className="text-rose-500/60 text-[8px] sm:text-[10px]">{t('promotions.winners')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">142</p>
                           </div>
                           <div>
-                            <p className="text-rose-500/60 text-[8px] sm:text-[10px]">Last Winner</p>
+                            <p className="text-rose-500/60 text-[8px] sm:text-[10px]">{t('promotions.lastWinner')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">$523,000</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button onClick={() => openBonusModal("Mega Jackpot", "Try your luck at the Mega Jackpot")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                            Details
+                            {t('promotions.details')}
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => { window.scrollTo(0, 0); navigate('/slots'); }}
                             className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-rose-500 to-pink-400 hover:from-rose-600 hover:to-pink-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-rose-500/20"
                           >
-                            Play Now
+                            {t('promotions.playNow')}
                           </button>
                         </div>
                       </div>
@@ -514,8 +516,8 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-purple-400/90 text-[10px] sm:text-xs mb-0.5">Weekly Spins Bonus</p>
-                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">100 Free Spins</p>
+                        <p className="text-purple-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.weeklySpinsBonus')}</p>
+                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">{t('promotions.n100FreeSpins')}</p>
 
                         <div className="flex items-center gap-1.5 mb-2 sm:mb-3">
                           <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-purple-400" />
@@ -544,22 +546,22 @@ const Promotions = () => {
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-purple-500/60 text-[8px] sm:text-[10px]">Spins Value</p>
-                            <p className="text-white font-semibold text-xs sm:text-sm">$0.10 each</p>
+                            <p className="text-purple-500/60 text-[8px] sm:text-[10px]">{t('promotions.spinsValue')}</p>
+                            <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.n010Each')}</p>
                           </div>
                           <div>
-                            <p className="text-purple-500/60 text-[8px] sm:text-[10px]">Total Value</p>
+                            <p className="text-purple-500/60 text-[8px] sm:text-[10px]">{t('promotions.totalValue')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">$10</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button onClick={() => openBonusModal("Weekly Bonus", "View your weekly bonus details")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                            Details
+                            {t('promotions.details')}
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button disabled className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gray-600/50 text-gray-400 font-semibold rounded-lg text-[10px] sm:text-sm cursor-not-allowed opacity-70">
-                            Claim
+                            {t('promotions.claim')}
                           </button>
                         </div>
                       </div>
@@ -577,8 +579,8 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-amber-400/90 text-[10px] sm:text-xs mb-0.5">Monthly Spins Bonus</p>
-                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">200 Free Spins</p>
+                        <p className="text-amber-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.monthlySpinsBonus')}</p>
+                        <p className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">{t('promotions.n200FreeSpins')}</p>
 
                         <div className="flex items-center gap-1.5 mb-2 sm:mb-3">
                           <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
@@ -607,22 +609,22 @@ const Promotions = () => {
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-amber-500/60 text-[8px] sm:text-[10px]">Spins Value</p>
-                            <p className="text-white font-semibold text-xs sm:text-sm">$0.10 each</p>
+                            <p className="text-amber-500/60 text-[8px] sm:text-[10px]">{t('promotions.spinsValue')}</p>
+                            <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.n010Each')}</p>
                           </div>
                           <div>
-                            <p className="text-amber-500/60 text-[8px] sm:text-[10px]">Total Value</p>
+                            <p className="text-amber-500/60 text-[8px] sm:text-[10px]">{t('promotions.totalValue')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">$20</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button onClick={() => openBonusModal("Monthly Bonus", "View your monthly bonus details")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                            Details
+                            {t('promotions.details')}
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button disabled className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gray-600/50 text-gray-400 font-semibold rounded-lg text-[10px] sm:text-sm cursor-not-allowed opacity-70">
-                            Claim
+                            {t('promotions.claim')}
                           </button>
                         </div>
                       </div>
@@ -640,8 +642,8 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-yellow-400/90 text-[10px] sm:text-xs mb-0.5">Daily Bonus</p>
-                        <p className="text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500 mb-2 sm:mb-3">$10 Bonus</p>
+                        <p className="text-yellow-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.dailyBonus')}</p>
+                        <p className="text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500 mb-2 sm:mb-3">{t('promotions.n10Bonus')}</p>
 
                         <div className="flex items-center gap-1.5 mb-2 sm:mb-3">
                           <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" />
@@ -665,22 +667,22 @@ const Promotions = () => {
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-yellow-500/60 text-[8px] sm:text-[10px]">Frequency</p>
-                            <p className="text-white font-semibold text-xs sm:text-sm">Every 24h</p>
+                            <p className="text-yellow-500/60 text-[8px] sm:text-[10px]">{t('promotions.frequency')}</p>
+                            <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.every24h')}</p>
                           </div>
                           <div>
-                            <p className="text-yellow-500/60 text-[8px] sm:text-[10px]">Status</p>
-                            <p className="text-cyan-400 font-semibold text-xs sm:text-sm">Available</p>
+                            <p className="text-yellow-500/60 text-[8px] sm:text-[10px]">{t('promotions.status')}</p>
+                            <p className="text-cyan-400 font-semibold text-xs sm:text-sm">{t('promotions.available')}</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <button onClick={() => openBonusModal("Daily Bonus", "Claim your free $10 bonus every 24 hours!")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                            Details
+                            {t('promotions.details')}
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-600 hover:to-amber-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-yellow-500/20">
-                            Claim Now
+                            {t('promotions.claimNow')}
                           </button>
                         </div>
                       </div>
@@ -701,30 +703,30 @@ const Promotions = () => {
                     <div className="absolute left-0 top-0 bottom-0 w-[60%] sm:w-[55%] rounded-r-2xl overflow-hidden">
                       <div className="absolute inset-0 backdrop-blur-xl bg-white/5 border-r border-white/20 shadow-[inset_0_0_30px_rgba(255,255,255,0.05)]" />
                       <div className="relative h-full p-4 sm:p-5 flex flex-col justify-center">
-                        <p className="text-cyan-400/90 text-[10px] sm:text-xs mb-0.5">VIP Club</p>
-                        <p className="text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-cyan-500 mb-2 sm:mb-3">Exclusive Rewards</p>
+                        <p className="text-cyan-400/90 text-[10px] sm:text-xs mb-0.5">{t('promotions.vipClub')}</p>
+                        <p className="text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-cyan-500 mb-2 sm:mb-3">{t('promotions.exclusiveRewards')}</p>
 
                         <div className="mb-3 sm:mb-4">
                           <div className="flex justify-between items-center mb-1">
-                            <span className="text-cyan-400 text-[10px] sm:text-xs font-medium">Bronze</span>
-                            <span className="text-gray-400 text-[10px] sm:text-xs">Silver</span>
+                            <span className="text-cyan-400 text-[10px] sm:text-xs font-medium">{t('promotions.bronze')}</span>
+                            <span className="text-gray-400 text-[10px] sm:text-xs">{t('promotions.silver')}</span>
                           </div>
                           <div className="h-2 sm:h-2.5 bg-white/10 rounded-full overflow-hidden">
                             <div className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full" style={{ width: '35%' }} />
                           </div>
                           <div className="flex justify-between items-center mt-1">
-                            <span className="text-white text-[9px] sm:text-[10px] font-medium">750 XP</span>
-                            <span className="text-gray-400 text-[9px] sm:text-[10px]">1,250 XP to go</span>
+                            <span className="text-white text-[9px] sm:text-[10px] font-medium">{t('promotions.n750Xp')}</span>
+                            <span className="text-gray-400 text-[9px] sm:text-[10px]">{t('promotions.n1250XpToGo')}</span>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-y-1.5 mb-2 sm:mb-3">
                           <div>
-                            <p className="text-cyan-500/60 text-[8px] sm:text-[10px]">Weekly Bonus</p>
+                            <p className="text-cyan-500/60 text-[8px] sm:text-[10px]">{t('promotions.weeklyBonus')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">5%</p>
                           </div>
                           <div>
-                            <p className="text-cyan-500/60 text-[8px] sm:text-[10px]">Next Bonus</p>
+                            <p className="text-cyan-500/60 text-[8px] sm:text-[10px]">{t('promotions.nextBonus')}</p>
                             <p className="text-white font-semibold text-xs sm:text-sm">10%</p>
                           </div>
                         </div>
@@ -734,13 +736,13 @@ const Promotions = () => {
                             onClick={(e) => { e.stopPropagation(); openBonusModal("VIP Club", "Explore VIP benefits and rewards"); }}
                             className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium"
                           >
-                            Details
+                            {t('promotions.details')}
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button
                             className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-cyan-500 to-blue-400 hover:from-cyan-600 hover:to-blue-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-cyan-500/20"
                           >
-                            View VIP
+                            {t('promotions.viewVip')}
                           </button>
                         </div>
                       </div>
@@ -798,26 +800,26 @@ const Promotions = () => {
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-3">
               <h4 className="text-sm font-semibold text-green-400 flex items-center gap-2">
                 <Coins className="w-4 h-4" />
-                Bonus Details
+                {t('promotions.bonusDetails')}
               </h4>
               <ul className="space-y-2.5 text-xs text-muted-foreground">
                 <li className="flex justify-between items-center">
-                  <span>Bonus Amount:</span>
+                  <span>{t('promotions.bonusAmount')}</span>
                   <span className="text-foreground font-medium flex items-center gap-1">
                     <span className="text-green-400">$10</span>
                   </span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Claim Frequency:</span>
-                  <span className="text-foreground font-medium">Every 24 Hours</span>
+                  <span>{t('promotions.claimFrequency')}</span>
+                  <span className="text-foreground font-medium">{t('promotions.every24Hours')}</span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Play Requirement:</span>
+                  <span>{t('promotions.playRequirement')}</span>
                   <span className="text-foreground font-medium">1x</span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Expires After:</span>
-                  <span className="text-foreground font-medium">7 Days</span>
+                  <span>{t('promotions.expiresAfter')}</span>
+                  <span className="text-foreground font-medium">{t('promotions.sevenDays')}</span>
                 </li>
               </ul>
             </div>
@@ -825,16 +827,16 @@ const Promotions = () => {
             <div className="bg-muted/30 border border-border rounded-xl p-4 space-y-3">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <Info className="w-4 h-4 text-muted-foreground" />
-                Terms & Conditions
+                {t('promotions.termsAndConditions')}
               </h4>
               <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc list-inside">
-                <li>This bonus is available once every 24 hours per registered user.</li>
-                <li>Bonus must be played through 1x before claiming the next daily bonus.</li>
-                <li>Unclaimed bonuses expire after 7 days.</li>
-                <li>All games are eligible for bonus play.</li>
-                <li>Winnings are added to your balance.</li>
-                <li>Management reserves the right to modify or cancel this promotion.</li>
-                <li>Standard terms and conditions apply.</li>
+                <li>{t('promotions.thisBonusIsAvailableOnce')}</li>
+                <li>{t('promotions.bonusMustBePlayedThrough')}</li>
+                <li>{t('promotions.unclaimedBonusesExpireAfter7')}</li>
+                <li>{t('promotions.allGamesAreEligibleFor')}</li>
+                <li>{t('promotions.winningsAreAddedToYour')}</li>
+                <li>{t('promotions.managementReservesTheRightTo')}</li>
+                <li>{t('promotions.standardTermsAndConditionsApply')}</li>
               </ul>
             </div>
 
@@ -842,7 +844,7 @@ const Promotions = () => {
               onClick={() => setBonusModalOpen(false)}
               className="w-full py-3.5 bg-gradient-to-r from-green-500 to-emerald-400 text-white font-bold rounded-xl hover:from-green-600 hover:to-emerald-500 transition-all shadow-lg shadow-green-500/20 text-sm"
             >
-              Claim $10 Bonus
+              {t('promotions.claim10Bonus')}
             </button>
           </div>
         </DialogContent>

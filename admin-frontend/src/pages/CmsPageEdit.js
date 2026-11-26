@@ -76,7 +76,7 @@ const CmsPageEdit = () => {
         });
         setSlugManuallyEdited(true); // Don't auto-generate slug for existing pages
       } catch {
-        alert('Failed to load page');
+        alert(t('cmsPageEdit.failedToLoadPage'));
         navigate('/cms');
       } finally {
         setLoading(false);
@@ -160,7 +160,7 @@ const CmsPageEdit = () => {
         setFormData(f => ({ ...f, status: submitStatus || f.status }));
       }
     } catch (err) {
-      alert('Failed to save page: ' + (err.message || 'Unknown error'));
+      alert('Failed to save page: ' + (err.message || t('cmsPageEdit.unknownError')));
     } finally {
       setSaving(false);
     }
@@ -216,7 +216,7 @@ const CmsPageEdit = () => {
                 value={formData.title}
                 onChange={e => set('title', e.target.value)}
                 required
-                placeholder="e.g. Terms & Conditions"
+                placeholder={t('cmsPageEdit.eGTermsAndConditions')}
               />
             </div>
             <div className="form-group">
@@ -227,10 +227,10 @@ const CmsPageEdit = () => {
                 value={formData.slug}
                 onChange={handleSlugChange}
                 required
-                placeholder="e.g. terms-and-conditions"
+                placeholder={t('cmsPageEdit.eGTermsAndConditions2')}
               />
               <div style={hint}>
-                Used in the URL: <code style={{ background: '#f3f4f6', padding: '1px 5px', borderRadius: '3px' }}>/page/{formData.slug || 'your-slug'}</code>
+                {t('cmsPageEdit.usedInTheUrl')}{' '}<code style={{ background: '#f3f4f6', padding: '1px 5px', borderRadius: '3px' }}>/page/{formData.slug || 'your-slug'}</code>
               </div>
             </div>
           </div>
@@ -243,7 +243,7 @@ const CmsPageEdit = () => {
                 className="form-input"
                 value={formData.metaTitle}
                 onChange={e => set('metaTitle', e.target.value)}
-                placeholder="Browser tab title (defaults to page title)"
+                placeholder={t('cmsPageEdit.browserTabTitleDefaultsTo')}
               />
             </div>
             <div className="form-group">
@@ -253,7 +253,7 @@ const CmsPageEdit = () => {
                 className="form-input"
                 value={formData.metaDescription}
                 onChange={e => set('metaDescription', e.target.value)}
-                placeholder="SEO description (150–160 chars)"
+                placeholder={t('cmsPageEdit.seoDescription150160Chars')}
               />
             </div>
           </div>
@@ -279,9 +279,9 @@ const CmsPageEdit = () => {
               gap: '2px',
             }}>
               {[
-                { id: 'editor', label: 'Editor only' },
-                { id: 'split', label: 'Split view' },
-                { id: 'preview', label: 'Preview only' },
+                { id: 'editor', label: t('cmsPageEdit.editorOnly') },
+                { id: 'split', label: t('cmsPageEdit.splitView') },
+                { id: 'preview', label: t('cmsPageEdit.previewOnly') },
               ].map(tab => (
                 <button
                   key={tab.id}
@@ -340,7 +340,7 @@ const CmsPageEdit = () => {
               <button
                 type="button"
                 onClick={() => setFormData(f => ({ ...f, content: '' }))}
-                title="Clear all content"
+                title={t('cmsPageEdit.clearAllContent')}
                 style={{
                   marginLeft: 'auto',
                   padding: '3px 10px',
@@ -352,7 +352,7 @@ const CmsPageEdit = () => {
                   cursor: 'pointer',
                 }}
               >
-                Clear
+                {t('cmsPageEdit.clear')}
               </button>
             </div>
           )}
@@ -379,13 +379,13 @@ const CmsPageEdit = () => {
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                 }}>
-                  HTML Editor
+                  {t('cmsPageEdit.htmlEditor')}
                 </div>
                 <textarea
                   ref={textareaRef}
                   value={formData.content}
                   onChange={e => set('content', e.target.value)}
-                  placeholder="<h1>Page Title</h1>\n<p>Content goes here…</p>"
+                  placeholder={t('cmsPageEdit.h1PageTitleH1N')}
                   spellCheck={false}
                   style={{
                     flex: 1,
@@ -419,15 +419,15 @@ const CmsPageEdit = () => {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}>
-                  <span>Live Preview</span>
+                  <span>{t('cmsPageEdit.livePreview')}</span>
                   <span style={{ fontWeight: '400', textTransform: 'none', letterSpacing: '0' }}>
-                    Sandboxed — scripts disabled
+                    {t('cmsPageEdit.sandboxedScriptsDisabled')}
                   </span>
                 </div>
                 <iframe
                   ref={iframeRef}
                   sandbox="allow-same-origin"
-                  title="CMS Preview"
+                  title={t('cmsPageEdit.cmsPreview')}
                   style={{
                     flex: 1,
                     border: 'none',
@@ -442,7 +442,7 @@ const CmsPageEdit = () => {
 
           <div style={{ padding: '8px 16px', background: '#f9fafb', borderTop: '1px solid #e5e7eb' }}>
             <span style={{ fontSize: '0.78rem', color: 'var(--gray)' }}>
-              {formData.content.length} characters &nbsp;·&nbsp; HTML content is stored as-is and rendered on the player frontend.
+              {formData.content.length}{' '}{t('cmsPageEdit.charactersHtmlContentIsStored')}
             </span>
           </div>
         </div>

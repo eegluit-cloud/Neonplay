@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 // import phibetLogoIcon from '@/assets/phibet-logo-icon.svg';
 
 interface NeonPlayLogoProps {
@@ -8,6 +9,7 @@ interface NeonPlayLogoProps {
 }
 
 export function NeonPlayLogo({ className, size = 'md', showText = true }: NeonPlayLogoProps) {
+  const { t } = useTranslation();
   const sizes = {
     sm: { icon: 'w-8 h-8', text: 'text-lg', gap: 'gap-1.5' },
     md: { icon: 'w-10 h-10', text: 'text-xl', gap: 'gap-2' },
@@ -31,7 +33,7 @@ export function NeonPlayLogo({ className, size = 'md', showText = true }: NeonPl
         'font-bold text-amber-500 dark:text-amber-400',
         text
       )}>
-        Neon Play
+        {t('neonPlayLogo.neonPlay')}
       </span>
     </div>
   );
@@ -39,6 +41,7 @@ export function NeonPlayLogo({ className, size = 'md', showText = true }: NeonPl
 
 // Icon-only version for compact spaces - displays text "Neon Play"
 export function NeonPlayIcon({ className }: { className?: string }) {
+  const { t } = useTranslation();
   return (
     <div className={cn('flex items-center justify-center', className)}>
       {/* Logo icon removed - replaced with text */}
@@ -48,7 +51,7 @@ export function NeonPlayIcon({ className }: { className?: string }) {
         className="w-full h-full object-contain"
       /> */}
       <span className="font-bold text-amber-500 dark:text-amber-400 text-lg">
-        Neon Play
+        {t('neonPlayLogo.neonPlay')}
       </span>
     </div>
   );

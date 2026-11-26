@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Heart, Play, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Game } from '@/hooks/useGames';
+import { getGamePlayPath } from '@/lib/gameRoutes';
 
 // Fallback image
 import placeholderImg from '@/assets/games/thor-hammer-time.png';
@@ -25,8 +26,8 @@ export const ApiGameCard = memo(function ApiGameCard({
   const navigate = useNavigate();
 
   const handleClick = useCallback(() => {
-    navigate(`/game/${game.slug}`);
-  }, [navigate, game.slug]);
+    navigate(getGamePlayPath(game));
+  }, [navigate, game]);
 
   const handleFavoriteClick = useCallback(
     (e: React.MouseEvent) => {

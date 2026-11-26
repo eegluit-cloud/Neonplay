@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useIsMobile } from '@/hooks/use-mobile';
 import phoneDealer from '@/assets/phone-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface PhoneVerificationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface PhoneVerificationModalProps {
 }
 
 export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSendOTP }: PhoneVerificationModalProps) {
+  const { t } = useTranslation();
   const [countryCode, setCountryCode] = useState('+1');
   const [phoneNumber, setPhoneNumber] = useState('');
   const isMobile = useIsMobile();
@@ -47,13 +49,13 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Phone Verification</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('phoneVerificationModal.phoneVerification')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                Verify Phone
+                {t('phoneVerificationModal.verifyPhone')}
               </div>
             </div>
 
@@ -64,9 +66,9 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                   <Phone className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground font-medium mb-1">Verify Your Phone</p>
+                  <p className="text-sm text-foreground font-medium mb-1">{t('phoneVerificationModal.verifyYourPhone')}</p>
                   <p className="text-xs text-muted-foreground">
-                    Enter your phone number to receive a verification code via SMS.
+                    {t('phoneVerificationModal.enterYourPhoneNumberTo')}
                   </p>
                 </div>
               </div>
@@ -75,7 +77,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
             <form onSubmit={handleSubmit} className="space-y-4 mb-6">
               <div>
                 <label className="text-foreground text-xs font-semibold mb-2 block">
-                  MOBILE NUMBER
+                  {t('phoneVerificationModal.mobileNumber')}
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -86,7 +88,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                   />
                   <Input
                     type="tel"
-                    placeholder="Enter Mobile No"
+                    placeholder={t('phoneVerificationModal.enterMobileNo')}
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     className="flex-1 h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -101,14 +103,14 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                   onClick={onClose}
                   className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
                 >
-                  Cancel
+                  {t('phoneVerificationModal.cancel')}
                 </Button>
                 <Button
                   type="submit"
                   disabled={!phoneNumber.trim()}
                   className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
                 >
-                  Send OTP
+                  {t('phoneVerificationModal.sendOtp')}
                 </Button>
               </div>
             </form>
@@ -116,7 +118,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
             {/* Divider */}
             <div className="flex items-center gap-3 my-4">
               <div className="flex-1 h-px bg-border" />
-              <span className="text-muted-foreground text-xs">Or</span>
+              <span className="text-muted-foreground text-xs">{t('phoneVerificationModal.or')}</span>
               <div className="flex-1 h-px bg-border" />
             </div>
 
@@ -126,7 +128,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
               onClick={onVerifyByEmail}
               className="w-full h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
             >
-              Verify by Email
+              {t('phoneVerificationModal.verifyByEmail')}
             </Button>
           </div>
         </div>
@@ -155,7 +157,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
             <div className="relative flex items-center justify-center p-6 order-1">
               <img
                 src={phoneDealer}
-                alt="Casino Dealer"
+                alt={t('phoneVerificationModal.casinoDealer')}
                 className="w-full max-w-[280px] h-auto object-contain select-none pointer-events-none"
                 loading="eager"
               />
@@ -167,16 +169,16 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
                 <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-6 text-center">
                   <h2 className="text-2xl font-bold text-white mb-2">
-                    Please verify your phone number
+                    {t('phoneVerificationModal.pleaseVerifyYourPhoneNumber')}
                   </h2>
                   <p className="text-muted-foreground text-sm mb-5">
-                    Enter your phone number to receive a verification code
+                    {t('phoneVerificationModal.enterYourPhoneNumberTo2')}
                   </p>
 
                   <form onSubmit={handleSubmit} className="space-y-3">
                     <div className="text-left">
                       <label className="text-white text-xs font-semibold mb-2 block">
-                        MOBILE NUMBER
+                        {t('phoneVerificationModal.mobileNumber')}
                       </label>
                       <div className="flex gap-2">
                         <Input
@@ -187,7 +189,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                         />
                         <Input
                           type="tel"
-                          placeholder="Enter Mobile No"
+                          placeholder={t('phoneVerificationModal.enterMobileNo')}
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
                           className="flex-1 h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm"
@@ -199,7 +201,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                       type="submit"
                       className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                     >
-                      Send OTP
+                      {t('phoneVerificationModal.sendOtp')}
                     </Button>
                   </form>
 
@@ -207,7 +209,7 @@ export function PhoneVerificationModal({ isOpen, onClose, onVerifyByEmail, onSen
                     onClick={onVerifyByEmail}
                     className="mt-4 text-muted-foreground text-xs hover:text-white transition-colors underline"
                   >
-                    Or verify by Your Email Id
+                    {t('phoneVerificationModal.orVerifyByYourEmail')}
                   </button>
                 </div>
             </div>

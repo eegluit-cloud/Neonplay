@@ -94,9 +94,17 @@ const invalidateSiteSettingsCache = async () => {
   await invalidateCache('settings:public', 'settings:all');
 };
 
-// Sports
-const invalidateSportsCache = async () => {
-  await invalidateCache('sports:all', 'sports:matches', 'sports:live');
+// Sports — keys must match player-backend SportsService cache keys exactly
+const invalidateSportsCache = async (matchId) => {
+  const keys = ['sports:all', 'sports:all-leagues', 'sports:live-matches', 'sports:featured-matches'];
+  if (matchId) keys.push(`sports:match:${matchId}`);
+  await invalidateCache(...keys);
+  try {
+    const leagueKeys = await redis.keys('sports:leagues:*');
+    if (leagueKeys.length > 0) await redis.del(...leagueKeys);
+  } catch (error) {
+    console.error('Sports league cache invalidation error:', error);
+  }
 };
 
 // Leaderboard

@@ -22,6 +22,7 @@ import {
   type GCashAccountDetails,
 } from '@/types/pay247';
 
+import { useTranslation } from 'react-i18next';
 interface WalletModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -119,6 +120,7 @@ const paymentMethods = [
 ];
 
 export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSuccess, defaultTab = 'deposit' }: WalletModalProps) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'withdraw' | 'deposit'>(defaultTab);
   const [step, setStep] = useState<Step>('amount');
   const [amount, setAmount] = useState('100');
@@ -437,7 +439,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-base sm:text-lg font-bold text-foreground">Wallet</h2>
+              <h2 className="text-base sm:text-lg font-bold text-foreground">{t('walletModal.wallet')}</h2>
             </div>
 
             {/* Deposit/Withdraw Tabs */}
@@ -450,7 +452,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Deposit
+                {t('walletModal.deposit')}
               </button>
               <button
                 onClick={() => setActiveTab('withdraw')}
@@ -460,7 +462,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Withdraw
+                {t('walletModal.withdraw')}
               </button>
             </div>
 
@@ -468,7 +470,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             <div className="space-y-4 mb-6">
               <Input
                 type="number"
-                placeholder="Enter Amount"
+                placeholder={t('walletModal.enterAmount')}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -482,24 +484,24 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 onClick={handleClose}
                 className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
               >
-                Cancel
+                {t('walletModal.cancel')}
               </Button>
               <Button
                 onClick={handleContinue}
                 disabled={!amount}
                 className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
               >
-                {activeTab === 'deposit' ? 'Continue' : 'Withdraw'}
+                {activeTab === 'deposit' ? t('walletModal.continue') : t('walletModal.withdraw')}
               </Button>
             </div>
 
             {/* Security Notice */}
             <div className="text-center">
               <p className="text-sm text-muted-foreground mb-1">
-                Improve your account security with Two-Factor-Authentication
+                {t('walletModal.improveYourAccountSecurityWith')}
               </p>
               <a href="#" className="text-sm text-primary hover:underline">
-                LEARN MORE ABOUT COIN WALLET
+                {t('walletModal.learnMoreAboutCoinWallet')}
               </a>
             </div>
           </div>
@@ -522,12 +524,12 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-xl sm:text-2xl font-bold text-foreground">{activeTab === 'withdraw' ? 'Select Withdrawal Method' : 'Select Payment Provider'}</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">{activeTab === 'withdraw' ? t('walletModal.selectWithdrawalMethod') : t('walletModal.selectPaymentProvider')}</h2>
             </div>
 
             {/* Amount Display */}
             <div className="mb-6 p-4 bg-secondary/50 rounded-xl">
-              <p className="text-sm text-muted-foreground">{activeTab === 'withdraw' ? 'Amount to withdraw' : 'Amount to deposit'}</p>
+              <p className="text-sm text-muted-foreground">{activeTab === 'withdraw' ? t('walletModal.amountToWithdraw') : t('walletModal.amountToDeposit')}</p>
               <p className="text-2xl font-bold text-primary">{amount}</p>
             </div>
 
@@ -543,10 +545,10 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 </div>
                 <div className="flex-1 text-left">
                   <p className="font-semibold text-foreground flex items-center gap-2">
-                    Pay247
-                    <span className="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">Recommended</span>
+                    {t('walletModal.pay247')}
+                    <span className="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">{t('walletModal.recommended')}</span>
                   </p>
-                  <p className="text-sm text-muted-foreground">USDT, INR, PHP, UPI, GCash & more</p>
+                  <p className="text-sm text-muted-foreground">{t('walletModal.usdtInrPhpUpiGcash')}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
               </button>
@@ -561,8 +563,8 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   <MastercardIcon className="w-12 h-8" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-semibold text-foreground">Credit Card</p>
-                  <p className="text-sm text-muted-foreground">Visa, Mastercard, Amex</p>
+                  <p className="font-semibold text-foreground">{t('walletModal.creditCard')}</p>
+                  <p className="text-sm text-muted-foreground">{t('walletModal.visaMastercardAmex')}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
               </button>
@@ -577,7 +579,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     <AppleIcon className="w-6 h-6 text-black" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="font-semibold text-foreground text-sm">Apple Pay</p>
+                    <p className="font-semibold text-foreground text-sm">{t('walletModal.applePay')}</p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                 </button>
@@ -589,7 +591,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     <GooglePayColorIcon className="w-full h-full" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="font-semibold text-foreground text-sm">Google Pay</p>
+                    <p className="font-semibold text-foreground text-sm">{t('walletModal.googlePay')}</p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                 </button>
@@ -604,8 +606,8 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   <Building2 className="w-6 h-6 text-foreground" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-semibold text-foreground">Bank Transfer</p>
-                  <p className="text-sm text-muted-foreground">Direct bank transfer</p>
+                  <p className="font-semibold text-foreground">{t('walletModal.bankTransfer')}</p>
+                  <p className="text-sm text-muted-foreground">{t('walletModal.directBankTransfer')}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
               </button>
@@ -621,8 +623,8 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   <TetherIcon className="w-8 h-8" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-semibold text-foreground">Crypto</p>
-                  <p className="text-sm text-muted-foreground">BTC, ETH, USDT & more</p>
+                  <p className="font-semibold text-foreground">{t('walletModal.crypto')}</p>
+                  <p className="text-sm text-muted-foreground">{t('walletModal.btcEthUsdtAndMore')}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
               </button>
@@ -641,7 +643,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             <div className="flex items-center justify-between p-4 bg-secondary/80 border border-border rounded-xl mb-6">
               <div className="flex items-center gap-3">
                 <CreditCard className="w-5 h-5 text-muted-foreground" />
-                <span className="font-medium text-foreground">Credit Card</span>
+                <span className="font-medium text-foreground">{t('walletModal.creditCard')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -649,7 +651,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   onClick={handleBack}
                   className="text-primary hover:underline text-sm font-medium"
                 >
-                  Change
+                  {t('walletModal.change')}
                 </button>
               </div>
             </div>
@@ -660,7 +662,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               <div className="flex items-center bg-secondary/80 border border-border rounded-xl overflow-hidden">
                 <Input
                   type="text"
-                  placeholder="Card Number"
+                  placeholder={t('walletModal.cardNumber')}
                   maxLength={19}
                   value={cardNumber}
                   onChange={(e) => {
@@ -713,7 +715,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               {/* Name On Card */}
               <Input
                 type="text"
-                placeholder="Name On Card"
+                placeholder={t('walletModal.nameOnCard')}
                 value={cardName}
                 onChange={(e) => setCardName(e.target.value)}
                 className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -722,7 +724,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               {/* Address */}
               <Input
                 type="text"
-                placeholder="Address"
+                placeholder={t('walletModal.address')}
                 value={cardAddress}
                 onChange={(e) => setCardAddress(e.target.value)}
                 className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -732,22 +734,22 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             {/* Price Breakdown */}
             <div className="mt-6 space-y-2">
               <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span>
+                <span>{t('walletModal.subtotal')}</span>
                 <span>${amount || '0.00'}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Service Fees</span>
+                <span>{t('walletModal.serviceFees')}</span>
                 <span>${serviceFee}</span>
               </div>
               <div className="flex justify-between text-foreground font-semibold text-lg pt-2 border-t border-border">
-                <span>Total</span>
+                <span>{t('walletModal.total')}</span>
                 <span>${total}</span>
               </div>
             </div>
 
             {/* Confirm CVV */}
             <div className="flex items-center justify-between mt-6 gap-4">
-              <span className="text-foreground font-medium">Confirm CVV To Pay</span>
+              <span className="text-foreground font-medium">{t('walletModal.confirmCvvToPay')}</span>
               <div className="relative w-32">
                 <Input
                   type="password"
@@ -773,8 +775,8 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             {/* Statement Notice */}
             {activeTab === 'deposit' && (
               <p className="text-center text-sm text-muted-foreground mt-4">
-                This Payment Will Appear On Your Statement As{' '}
-                <span className="text-primary font-medium">COINFLOW</span>
+                {t('walletModal.thisPaymentWillAppearOn')}{' '}
+                <span className="text-primary font-medium">{t('walletModal.coinflow')}</span>
               </p>
             )}
           </div>
@@ -828,7 +830,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             {/* Dropdowns Row */}
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
-                <label className="text-sm text-muted-foreground mb-2 block">Deposit Currency</label>
+                <label className="text-sm text-muted-foreground mb-2 block">{t('walletModal.depositCurrency')}</label>
                 <div className="flex items-center justify-between p-3 h-[46px] bg-secondary/80 border border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     {selectedCrypto === 'USDT' && <TetherIcon className="w-5 h-5" />}
@@ -843,10 +845,10 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 </div>
               </div>
               <div>
-                <label className="text-sm text-muted-foreground mb-2 block">Choose Network</label>
+                <label className="text-sm text-muted-foreground mb-2 block">{t('walletModal.chooseNetwork')}</label>
                 <Select value={selectedNetwork} onValueChange={(value) => setSelectedNetwork(value as CryptoNetwork)}>
                   <SelectTrigger className="w-full p-3 h-[46px] bg-secondary/80 border border-border rounded-xl text-foreground text-sm">
-                    <SelectValue placeholder="Select network">
+                    <SelectValue placeholder={t('walletModal.selectNetwork')}>
                       {networkLabels[selectedNetwork]}
                     </SelectValue>
                   </SelectTrigger>
@@ -882,7 +884,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 onClick={() => setShowHelpModal(true)}
                 className="flex items-center gap-1 text-sm text-amber-400 hover:underline"
               >
-                <span>📖</span> How to deposit crypto?
+                <span>📖</span>{' '}{t('walletModal.howToDepositCrypto')}
               </button>
             </div>
 
@@ -890,7 +892,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             <div className="flex items-center gap-3 p-3 bg-yellow-500/20 border border-yellow-500/30 rounded-xl mb-6">
               <Gift className="w-8 h-8 text-yellow-400" />
               <p className="text-sm text-foreground">
-                Get extra <span className="text-yellow-400 font-bold">180%</span> bonus on minimum of <span className="text-amber-400 font-bold">5 {selectedCrypto}</span> deposit
+                {t('walletModal.getExtra')}{' '}<span className="text-yellow-400 font-bold">180%</span>{' '}{t('walletModal.bonusOnMinimumOf')}{' '}<span className="text-amber-400 font-bold">5 {selectedCrypto}</span> deposit
               </p>
             </div>
 
@@ -926,10 +928,10 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               {/* Address Info */}
               <div className="flex-1 space-y-3">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Deposit address</p>
+                  <p className="text-sm text-muted-foreground mb-1">{t('walletModal.depositAddress')}</p>
                   <div className="flex items-center gap-2 p-2 bg-secondary/50 rounded-lg">
                     <p className="text-xs text-amber-400 font-mono truncate flex-1">
-                      {cryptoAddresses[selectedCrypto]?.[selectedNetwork] || 'Address not available'}
+                      {cryptoAddresses[selectedCrypto]?.[selectedNetwork] || t('walletModal.addressNotAvailable')}
                     </p>
                     <button 
                       onClick={copyAddress}
@@ -944,7 +946,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 <div className="flex items-start gap-2 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                   <AlertCircle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
                   <p className="text-xs text-muted-foreground">
-                    Send only <span className="text-foreground">{selectedCrypto}</span> to this deposit address. Transfers below 1 {selectedCrypto} will not be credited.
+                    {t('walletModal.sendOnly')}{' '}<span className="text-foreground">{selectedCrypto}</span>{' '}{t('walletModal.toThisDepositAddressTransfers')}{' '}{selectedCrypto}{' '}{t('walletModal.willNotBeCredited')}
                   </p>
                 </div>
               </div>
@@ -952,7 +954,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
 
             {/* Deposit from Wallet */}
             <div className="flex items-center justify-between p-4 bg-secondary/30 border border-border rounded-xl">
-              <span className="text-foreground text-sm font-bold">Deposit Directly From Your Wallet</span>
+              <span className="text-foreground text-sm font-bold">{t('walletModal.depositDirectlyFromYourWallet')}</span>
               <div className="flex items-center gap-1">
                 <div className="w-6 h-6 bg-yellow-500 rounded-full" />
                 <div className="w-6 h-6 bg-blue-500 rounded-full -ml-2" />
@@ -979,12 +981,12 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             </button>
 
             <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
-              {activeTab === 'withdraw' ? 'Withdraw with Pay247' : 'Deposit with Pay247'}
+              {activeTab === 'withdraw' ? t('walletModal.withdrawWithPay247') : t('walletModal.depositWithPay247')}
             </h2>
 
             {/* Amount Display */}
             <div className="mb-6 p-4 bg-secondary/50 rounded-xl">
-              <p className="text-sm text-muted-foreground">{activeTab === 'withdraw' ? 'Amount to withdraw' : 'Amount to deposit'}</p>
+              <p className="text-sm text-muted-foreground">{activeTab === 'withdraw' ? t('walletModal.amountToWithdraw') : t('walletModal.amountToDeposit')}</p>
               <p className="text-2xl font-bold text-primary">{PAY247_CURRENCY_SYMBOLS[pay247Currency]}{amount} {pay247Currency}</p>
             </div>
 
@@ -998,7 +1000,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
 
             {/* Currency Selection */}
             <div className="mb-4">
-              <label className="text-sm text-muted-foreground mb-2 block font-medium">Select Currency</label>
+              <label className="text-sm text-muted-foreground mb-2 block font-medium">{t('walletModal.selectCurrency')}</label>
               <div className="grid grid-cols-3 gap-3">
                 {Object.values(Pay247Currency).map((currency) => (
                   <button
@@ -1023,13 +1025,13 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 ))}
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                Limits: {PAY247_CURRENCY_SYMBOLS[pay247Currency]}{PAY247_LIMITS[pay247Currency].min} - {PAY247_CURRENCY_SYMBOLS[pay247Currency]}{PAY247_LIMITS[pay247Currency].max} {pay247Currency}
+                {t('walletModal.limits')}{' '}{PAY247_CURRENCY_SYMBOLS[pay247Currency]}{PAY247_LIMITS[pay247Currency].min} - {PAY247_CURRENCY_SYMBOLS[pay247Currency]}{PAY247_LIMITS[pay247Currency].max} {pay247Currency}
               </p>
             </div>
 
             {/* Payment Method Selection */}
             <div className="mb-4">
-              <label className="text-sm text-muted-foreground mb-2 block font-medium">Select Payment Method</label>
+              <label className="text-sm text-muted-foreground mb-2 block font-medium">{t('walletModal.selectPaymentMethod')}</label>
               <div className="grid grid-cols-1 gap-2">
                 {PAY247_METHODS_BY_CURRENCY[pay247Currency].map((method) => (
                   <button
@@ -1056,13 +1058,13 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             {/* Withdrawal Account Details */}
             {activeTab === 'withdraw' && (
               <div className="mb-4 space-y-3">
-                <label className="text-sm text-muted-foreground block font-medium">Account Details</label>
+                <label className="text-sm text-muted-foreground block font-medium">{t('walletModal.accountDetails')}</label>
 
                 {/* UPI */}
                 {pay247WithdrawalMethod === Pay247WithdrawalMethod.UPI && (
                   <Input
                     type="text"
-                    placeholder="UPI ID (e.g., username@upi)"
+                    placeholder={t('walletModal.upiIdEGUsername')}
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -1074,14 +1076,14 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   <>
                     <Input
                       type="text"
-                      placeholder="Account Holder Name"
+                      placeholder={t('walletModal.accountHolderName')}
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
                       className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
                     />
                     <Input
                       type="text"
-                      placeholder="Account Number"
+                      placeholder={t('walletModal.accountNumber')}
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -1089,7 +1091,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     {pay247Currency === Pay247Currency.INR && (
                       <Input
                         type="text"
-                        placeholder="IFSC Code"
+                        placeholder={t('walletModal.ifscCode')}
                         value={ifscCode}
                         onChange={(e) => setIfscCode(e.target.value)}
                         className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -1097,7 +1099,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                     )}
                     <Input
                       type="text"
-                      placeholder="Bank Name (optional)"
+                      placeholder={t('walletModal.bankNameOptional')}
                       value={bankName}
                       onChange={(e) => setBankName(e.target.value)}
                       className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -1124,14 +1126,14 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                   <>
                     <Input
                       type="text"
-                      placeholder="Mobile Number"
+                      placeholder={t('walletModal.mobileNumber')}
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
                       className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
                     />
                     <Input
                       type="text"
-                      placeholder="Account Name"
+                      placeholder={t('walletModal.accountName')}
                       value={accountName}
                       onChange={(e) => setAccountName(e.target.value)}
                       className="h-12 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -1146,9 +1148,9 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-foreground">
                 {activeTab === 'deposit' ? (
-                  <p>You will be redirected to Pay247 to complete the payment securely.</p>
+                  <p>{t('walletModal.youWillBeRedirectedTo')}</p>
                 ) : (
-                  <p>Withdrawal will be processed within 24 hours to your provided account details.</p>
+                  <p>{t('walletModal.withdrawalWillBeProcessedWithin')}</p>
                 )}
               </div>
             </div>
@@ -1170,7 +1172,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               {pay247Processing ? (
                 <span className="flex items-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  Processing...
+                  {t('walletModal.processing')}
                 </span>
               ) : activeTab === 'withdraw' ? (
                 `Withdraw $${amount} via Pay247`
@@ -1192,8 +1194,8 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               <div className="relative">
                 <Loader2 className="w-16 h-16 text-primary animate-spin" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mt-6">{activeTab === 'withdraw' ? 'Processing Withdrawal' : 'Processing Payment'}</h3>
-              <p className="text-muted-foreground mt-2">{activeTab === 'withdraw' ? 'Please wait while we process your withdrawal...' : 'Please wait while we verify your transaction...'}</p>
+              <h3 className="text-xl font-semibold text-foreground mt-6">{activeTab === 'withdraw' ? t('walletModal.processingWithdrawal') : t('walletModal.processingPayment')}</h3>
+              <p className="text-muted-foreground mt-2">{activeTab === 'withdraw' ? t('walletModal.pleaseWaitWhileWeProcess') : t('walletModal.pleaseWaitWhileWeVerify')}</p>
               <div className="flex items-center gap-2 mt-6">
                 <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -1214,21 +1216,21 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
               <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-blue-400 rounded-full flex items-center justify-center shadow-lg shadow-cyan-500/30 animate-scale-in">
                 <CheckCircle2 className="w-10 h-10 text-white" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mt-6">{activeTab === 'withdraw' ? 'Withdrawal Successful!' : 'Payment Successful!'}</h3>
+              <h3 className="text-2xl font-bold text-foreground mt-6">{activeTab === 'withdraw' ? t('walletModal.withdrawalSuccessful') : t('walletModal.paymentSuccessful')}</h3>
               <p className="text-muted-foreground mt-2 text-center">
-                Your {activeTab === 'withdraw' ? 'withdrawal' : 'deposit'} of <span className="text-primary font-semibold">{depositedAmount || total} {depositedCurrency || 'USD'}</span> has been processed successfully.
+                {t('walletModal.your')}{' '}{activeTab === 'withdraw' ? 'withdrawal' : 'deposit'} of <span className="text-primary font-semibold">{depositedAmount || total} {depositedCurrency || 'USD'}</span>{' '}{t('walletModal.hasBeenProcessedSuccessfully')}
               </p>
               <div className="bg-secondary/50 rounded-xl p-4 mt-6 w-full max-w-xs">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Transaction ID</span>
+                  <span className="text-muted-foreground">{t('walletModal.transactionId')}</span>
                   <span className="text-foreground font-mono text-xs break-all ml-2">{transactionId || `TXN${Date.now().toString().slice(-8)}`}</span>
                 </div>
                 <div className="flex justify-between text-sm mt-2">
-                  <span className="text-muted-foreground">Amount</span>
+                  <span className="text-muted-foreground">{t('walletModal.amount')}</span>
                   <span className="text-amber-400 font-semibold">{depositedAmount || total} {depositedCurrency || 'USD'}</span>
                 </div>
                 <div className="flex justify-between text-sm mt-2">
-                  <span className="text-muted-foreground">Currency</span>
+                  <span className="text-muted-foreground">{t('walletModal.currency')}</span>
                   <span className="text-foreground font-semibold">{depositedCurrency || 'USD'}</span>
                 </div>
               </div>
@@ -1236,7 +1238,7 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 onClick={handleSuccessClose}
                 className="w-full max-w-xs h-14 mt-6 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
               >
-                Done
+                {t('walletModal.done')}
               </Button>
             </div>
           </div>
@@ -1251,15 +1253,15 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
       <div className="absolute inset-0 bg-black/80" onClick={() => setShowHelpModal(false)} />
       <div className="relative bg-background border border-border rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto scrollbar-themed">
         <div className="sticky top-0 bg-background border-b border-border p-4 flex items-center justify-between z-10">
-          <h2 className="text-xl font-bold text-foreground">How to Deposit Crypto</h2>
+          <h2 className="text-xl font-bold text-foreground">{t('walletModal.howToDepositCrypto2')}</h2>
           <button onClick={() => setShowHelpModal(false)} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
         <div className="p-4 space-y-6">
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 1: Select a Cryptocurrency</h3>
-            <p className="text-sm text-muted-foreground mb-3">In the deposit pop-up window, choose the crypto you want to deposit (e.g., BTC, ETH, USDT).</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step1SelectACryptocurrency')}</h3>
+            <p className="text-sm text-muted-foreground mb-3">{t('walletModal.inTheDepositPopUp')}</p>
             <div className="bg-secondary/50 border border-border rounded-xl p-3">
               <div className="flex gap-2 flex-wrap">
                 {['ETH', 'BTC', 'USDT', 'USDC'].map((crypto) => (
@@ -1275,23 +1277,23 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
             </div>
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 2: Choose the Network</h3>
-            <p className="text-sm text-muted-foreground mb-2">For tokens like USDT, you'll need to select the correct network (e.g., ERC20, TRC20, BEP20).</p>
-            <p className="text-sm text-amber-400 mb-3">Note: Make sure the network you choose matches the one used in your external wallet or exchange.</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step2ChooseTheNetwork')}</h3>
+            <p className="text-sm text-muted-foreground mb-2">{t('walletModal.forTokensLikeUsdtYou')}</p>
+            <p className="text-sm text-amber-400 mb-3">{t('walletModal.noteMakeSureTheNetwork')}</p>
             <div className="bg-secondary/50 border border-border rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between p-2 bg-secondary rounded-lg border border-amber-500/30">
-                <span className="text-sm">Tron (TRC20)</span>
+                <span className="text-sm">{t('walletModal.tronTrc20')}</span>
                 <div className="w-4 h-4 rounded-full bg-amber-500" />
               </div>
               <div className="flex items-center justify-between p-2 bg-secondary rounded-lg">
-                <span className="text-sm text-muted-foreground">BNB Smart Chain (BEP20)</span>
+                <span className="text-sm text-muted-foreground">{t('walletModal.bnbSmartChainBep20')}</span>
                 <div className="w-4 h-4 rounded-full border border-muted-foreground" />
               </div>
             </div>
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 3: Copy the Deposit Address or Scan the QR Code</h3>
-            <p className="text-sm text-muted-foreground mb-3">You'll see a unique deposit address generated for your account. Click "Copy Address" or scan the QR code with your wallet app.</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step3CopyTheDeposit')}</h3>
+            <p className="text-sm text-muted-foreground mb-3">{t('walletModal.youLlSeeAUnique')}</p>
             <div className="bg-secondary/50 border border-border rounded-xl p-3 flex gap-3">
               <div className="w-20 h-20 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
                 <div className="w-16 h-16 grid grid-cols-5 grid-rows-5 gap-[1px]">
@@ -1301,32 +1303,32 @@ export function WalletModal({ isOpen, onClose, onDepositSuccess, onWithdrawSucce
                 </div>
               </div>
               <div className="flex-1 space-y-2">
-                <p className="text-xs text-muted-foreground">Deposit address</p>
-                <p className="text-xs text-emerald-400 font-mono break-all">TRAv84MJ8yL9tWVDo4Vs24chSpBaf...</p>
+                <p className="text-xs text-muted-foreground">{t('walletModal.depositAddress')}</p>
+                <p className="text-xs text-emerald-400 font-mono break-all">{t('walletModal.trav84mj8yl9twvdo4vs24chspbaf')}</p>
                 <button className="w-full py-2 bg-secondary border border-border rounded-lg text-sm flex items-center justify-center gap-2">
                   <Copy className="w-3 h-3" />
-                  Copy Address
+                  {t('walletModal.copyAddress')}
                 </button>
               </div>
             </div>
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 4: Send Crypto from Your External Wallet</h3>
-            <p className="text-sm text-muted-foreground">Choose the same network you selected when copying the "Deposit address", and paste the copied address into your external wallet when sending or withdrawing cryptos there.</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step4SendCryptoFrom')}</h3>
+            <p className="text-sm text-muted-foreground">{t('walletModal.chooseTheSameNetworkYou')}</p>
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 5: Wait for Blockchain Confirmation</h3>
-            <p className="text-sm text-muted-foreground mb-2">Deposits will be credited after the required number of blockchain confirmations.</p>
-            <p className="text-sm text-emerald-400">Note: Most transactions are processed within a few minutes, but this can vary.</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step5WaitForBlockchain')}</h3>
+            <p className="text-sm text-muted-foreground mb-2">{t('walletModal.depositsWillBeCreditedAfter')}</p>
+            <p className="text-sm text-emerald-400">{t('walletModal.noteMostTransactionsAreProcessed')}</p>
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground mb-2">Step 6: Check Your Wallet Balance</h3>
-            <p className="text-sm text-muted-foreground">Once the transaction succeeded, the funds will appear in your wallet automatically — ready to play!</p>
+            <h3 className="text-base font-bold text-foreground mb-2">{t('walletModal.step6CheckYourWallet')}</h3>
+            <p className="text-sm text-muted-foreground">{t('walletModal.onceTheTransactionSucceededThe')}</p>
           </div>
         </div>
         <div className="sticky bottom-0 bg-background border-t border-border p-4">
           <Button onClick={() => setShowHelpModal(false)} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3">
-            Got it!
+            {t('walletModal.gotIt')}
           </Button>
         </div>
       </div>

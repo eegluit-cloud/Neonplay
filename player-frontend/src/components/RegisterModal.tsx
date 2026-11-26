@@ -5,13 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useIsMobile } from '@/hooks/use-mobile';
-import mascotImage from '@/assets/mascot.jpeg';
+import { MoroccanArchArt } from '@/components/MoroccanArchArt';
 import { NeonPlayLogo } from '@/components/NeonPlayLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 import { registerStepEmailSchema, registerStepUsernameSchema, registerStepPasswordSchema } from '@/lib/validations/auth';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
+import { LITERAL } from '@/i18n';
 type Step = 'email' | 'username' | 'password';
 
 const ALL_STEPS: Step[] = ['email', 'username', 'password'];
@@ -76,6 +78,7 @@ function FormContent({
   onAgreeTermsChange, onAgeVerifiedChange, onClearFieldErrors,
   onSubmit, onBack,
 }: FormContentProps) {
+  const { t } = useTranslation();
   const inputClass = variant === 'mobile'
     ? "h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
     : "h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm";
@@ -97,7 +100,7 @@ function FormContent({
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="email"
-              placeholder="Email Address"
+              placeholder={t('registerModal.emailAddress')}
               value={email}
               onChange={(e) => { onEmailChange(e.target.value); onClearFieldErrors(); }}
               disabled={isLoading}
@@ -106,7 +109,7 @@ function FormContent({
             />
           </div>
           {fieldErrors.email && (
-            <p className="text-xs text-red-400 mt-1">{fieldErrors.email}</p>
+            <p className="text-xs text-red-400 mt-1">{t(fieldErrors.email, LITERAL)}</p>
           )}
         </div>
       )}
@@ -117,7 +120,7 @@ function FormContent({
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Username"
+              placeholder={t('registerModal.username')}
               value={username}
               onChange={(e) => { onUsernameChange(e.target.value); onClearFieldErrors(); }}
               disabled={isLoading}
@@ -126,10 +129,10 @@ function FormContent({
             />
           </div>
           {fieldErrors.username && (
-            <p className="text-xs text-red-400 mt-1">{fieldErrors.username}</p>
+            <p className="text-xs text-red-400 mt-1">{t(fieldErrors.username, LITERAL)}</p>
           )}
           <p className="text-[10px] text-muted-foreground mt-1.5">
-            3-20 characters, starts with a letter, letters/numbers/underscores only
+            {t('registerModal.n320CharactersStartsWith')}
           </p>
         </div>
       )}
@@ -142,7 +145,7 @@ function FormContent({
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                placeholder={t('registerModal.password')}
                 value={password}
                 onChange={(e) => { onPasswordChange(e.target.value); onClearFieldErrors(); }}
                 disabled={isLoading}
@@ -158,7 +161,7 @@ function FormContent({
               </button>
             </div>
             {fieldErrors.password && (
-              <p className="text-xs text-red-400 mt-1">{fieldErrors.password}</p>
+              <p className="text-xs text-red-400 mt-1">{t(fieldErrors.password, LITERAL)}</p>
             )}
           </div>
 
@@ -171,7 +174,7 @@ function FormContent({
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm Password"
+                placeholder={t('registerModal.confirmPassword')}
                 value={confirmPassword}
                 onChange={(e) => { onConfirmPasswordChange(e.target.value); onClearFieldErrors(); }}
                 disabled={isLoading}
@@ -186,7 +189,7 @@ function FormContent({
               </button>
             </div>
             {fieldErrors.confirmPassword && (
-              <p className="text-xs text-red-400 mt-1">{fieldErrors.confirmPassword}</p>
+              <p className="text-xs text-red-400 mt-1">{t(fieldErrors.confirmPassword, LITERAL)}</p>
             )}
           </div>
 
@@ -199,7 +202,7 @@ function FormContent({
                 className="mt-0.5 border-border data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
               />
               <span className={cn("text-xs leading-relaxed", fieldErrors.agreeTerms ? "text-red-400" : "text-muted-foreground group-hover:text-foreground transition-colors")}>
-                I agree to the Terms & Conditions and Privacy Policy
+                {t('registerModal.iAgreeToTheTerms')}
               </span>
             </label>
             <label className="flex items-start gap-2.5 cursor-pointer group">
@@ -209,7 +212,7 @@ function FormContent({
                 className="mt-0.5 border-border data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
               />
               <span className={cn("text-xs leading-relaxed", fieldErrors.ageVerified ? "text-red-400" : "text-muted-foreground group-hover:text-foreground transition-colors")}>
-                I confirm that I am at least 18 years old
+                {t('registerModal.iConfirmThatIAm')}
               </span>
             </label>
           </div>
@@ -226,7 +229,7 @@ function FormContent({
             disabled={isLoading}
             className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold disabled:opacity-50"
           >
-            {step === 'email' ? 'Cancel' : 'Back'}
+            {step === 'email' ? t('registerModal.cancel') : t('registerModal.back')}
           </Button>
           <Button
             type="submit"
@@ -236,9 +239,9 @@ function FormContent({
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin" />
-                Creating...
+                {t('registerModal.creating')}
               </span>
-            ) : step === 'password' ? 'Create Account' : 'Continue'}
+            ) : step === 'password' ? t('registerModal.createAccount') : t('registerModal.continue')}
           </Button>
         </div>
       ) : (
@@ -251,7 +254,7 @@ function FormContent({
               disabled={isLoading}
               className="h-11 px-4 bg-[#2a3038] border-[#3a4048] hover:bg-[#3a4048] text-white text-sm"
             >
-              <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              <ChevronLeft className="w-4 h-4 mr-1" />{' '}{t('registerModal.back')}
             </Button>
           )}
           <Button
@@ -262,9 +265,9 @@ function FormContent({
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Creating...
+                {t('registerModal.creating')}
               </span>
-            ) : step === 'password' ? 'Create Account' : 'Continue'}
+            ) : step === 'password' ? t('registerModal.createAccount') : t('registerModal.continue')}
           </Button>
         </div>
       )}
@@ -283,6 +286,7 @@ interface RegisterModalProps {
 }
 
 export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistrationSuccess }: RegisterModalProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { register } = useAuth();
   const isMobile = useIsMobile();
@@ -415,7 +419,7 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
         onClose();
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setError(err.response?.data?.message || t('registerModal.registrationFailedPleaseTryAgain'));
     } finally {
       setIsLoading(false);
     }
@@ -458,7 +462,7 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Register</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('registerModal.register')}</h2>
             </div>
 
             <StepDots stepIndex={stepIndex} />
@@ -466,7 +470,7 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-4 w-fit">
               <div className="px-5 py-1.5 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                {STEP_LABELS[step]}
+                {t(STEP_LABELS[step], LITERAL)}
               </div>
             </div>
 
@@ -475,12 +479,12 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
             {/* Footer */}
             <div className="text-center mt-4 pb-2">
               <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
+                {t('registerModal.alreadyHaveAnAccount')}{' '}
                 <button
                   onClick={onSwitchToLogin}
                   className="text-primary hover:underline font-medium"
                 >
-                  Login
+                  {t('registerModal.login')}
                 </button>
               </p>
             </div>
@@ -511,8 +515,8 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.08),transparent_70%)] pointer-events-none" />
           <div className="relative flex items-center justify-center gap-2.5 [filter:drop-shadow(0_0_12px_rgba(245,158,11,0.35))]">
             <span className="text-lg font-bold tracking-wide [text-shadow:0_0_20px_rgba(245,158,11,0.4)]">
-              <span className="text-amber-300/90">Welcome To </span>
-              <span className="bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 bg-clip-text text-transparent">Neon Play</span>
+              <span className="text-amber-300/90">{t('registerModal.welcomeTo')}{' '}</span>
+              <span className="bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 bg-clip-text text-transparent">{t('registerModal.neonPlay')}</span>
             </span>
             {/* Logo removed - replaced with text above */}
             {/* <NeonPlayLogo size="sm" showText={false} /> */}
@@ -525,8 +529,8 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
             <div className="relative">
               <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
               <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-5">
-                <h2 className="text-2xl font-bold text-white mb-1">Register</h2>
-                <p className="text-muted-foreground text-sm mb-3">{STEP_LABELS[step]}</p>
+                <h2 className="text-2xl font-bold text-white mb-1">{t('registerModal.register')}</h2>
+                <p className="text-muted-foreground text-sm mb-3">{t(STEP_LABELS[step], LITERAL)}</p>
 
                 <StepDots stepIndex={stepIndex} />
 
@@ -534,31 +538,26 @@ export function RegisterModal({ isOpen, onClose, onSwitchToLogin, onRegistration
 
                 <div className="mt-4 text-center space-y-1">
                   <p className="text-muted-foreground text-xs">
-                    Already registered?{' '}
+                    {t('registerModal.alreadyRegistered')}{' '}
                     <button
                       onClick={onSwitchToLogin}
                       className="text-amber-400 underline hover:text-amber-300 transition-colors"
                     >
-                      Login
+                      {t('registerModal.login')}
                     </button>
                   </p>
                   <p className="text-muted-foreground text-[10px]">
-                    Need Help? <span className="mx-1">|</span>
-                    <button className="hover:text-white transition-colors">Terms & Conditions</button>
+                    {t('registerModal.needHelp')}{' '}<span className="mx-1">|</span>
+                    <button className="hover:text-white transition-colors">{t('registerModal.termsAndConditions')}</button>
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Side - Mascot */}
+          {/* Right Side - Moroccan arch art */}
           <div className="relative overflow-hidden min-h-[320px] order-1 md:order-2">
-            <img
-              src={mascotImage}
-              alt="Neon Play Mascot"
-              className="absolute inset-0 w-full h-full object-cover object-top select-none pointer-events-none"
-              loading="eager"
-            />
+            <MoroccanArchArt className="absolute inset-0 w-full h-full" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/20" />
           </div>
         </div>

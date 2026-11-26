@@ -522,6 +522,7 @@ export class JackpotService {
             userId,
             walletId: wallet.id,
             type: 'jackpot_win',
+            category: 'other',
             currency: 'USDC',
             amount: amountUsdc,
             usdcAmount: amountUsdc,

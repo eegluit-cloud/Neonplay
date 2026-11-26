@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_LANGUAGE } from '../i18n';
 
 const getSectionForPath = (path) => {
   if (path === '/dashboard') return 'overview';
@@ -18,7 +19,7 @@ const Layout = () => {
   const { t, i18n } = useTranslation();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState(localStorage.getItem('admin_language') || 'en');
+  const [currentLang, setCurrentLang] = useState(localStorage.getItem('admin_language') || DEFAULT_LANGUAGE);
 
   const [expandedSections, setExpandedSections] = useState(() => {
     try {
@@ -96,7 +97,7 @@ const Layout = () => {
       <aside className={`sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
-            <span style={{fontSize: '18px', fontWeight: 'bold', color: '#f59e0b', display: 'block', paddingTop: '4px'}}>Neon Play</span>
+            <span style={{fontSize: '18px', fontWeight: 'bold', color: '#f59e0b', display: 'block', paddingTop: '4px'}}>{t('layout.neonPlay')}</span>
           </div>
           <div className="sidebar-subtitle">{t('layout.adminBackoffice')}</div>
         </div>
@@ -208,6 +209,16 @@ const Layout = () => {
                 </span>
                 {t('layout.casinoManagement')}
               </NavLink>
+              <NavLink to="/sports-management" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} onClick={closeMobileSidebar}>
+                <span className="sidebar-link-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                </span>
+                {t('layout.sportsManagement')}
+              </NavLink>
               <NavLink to="/cms" className={({ isActive }) => `sidebar-link ${isActive || location.pathname.startsWith('/cms/') ? 'active' : ''}`} onClick={closeMobileSidebar}>
                 <span className="sidebar-link-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -297,6 +308,22 @@ const Layout = () => {
             {/* Language Switcher */}
             <div style={{ display: 'flex', gap: '4px', marginRight: '12px' }}>
               <button
+                onClick={() => handleLangChange('fr')}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  background: currentLang === 'fr' ? '#f59e0b' : 'transparent',
+                  borderColor: currentLang === 'fr' ? '#f59e0b' : 'rgba(255,255,255,0.2)',
+                  color: currentLang === 'fr' ? '#000' : 'inherit',
+                  fontWeight: currentLang === 'fr' ? '600' : '400',
+                }}
+              >
+                FR
+              </button>
+              <button
                 onClick={() => handleLangChange('en')}
                 style={{
                   padding: '4px 10px',
@@ -327,6 +354,22 @@ const Layout = () => {
                 }}
               >
                 한국어
+              </button>
+              <button
+                onClick={() => handleLangChange('ar')}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  background: currentLang === 'ar' ? '#f59e0b' : 'transparent',
+                  borderColor: currentLang === 'ar' ? '#f59e0b' : 'rgba(255,255,255,0.2)',
+                  color: currentLang === 'ar' ? '#000' : 'inherit',
+                  fontWeight: currentLang === 'ar' ? '600' : '400',
+                }}
+              >
+                العربية
               </button>
             </div>
             <div className="topbar-user-info">

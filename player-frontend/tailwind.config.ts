@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Orbitron', 'sans-serif'],
+        sans: ['Inter', 'Noto Kufi Arabic', 'sans-serif'],
+        display: ['Orbitron', 'Noto Kufi Arabic', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

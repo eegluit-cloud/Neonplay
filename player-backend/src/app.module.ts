@@ -46,6 +46,15 @@ import { MediaModule } from './modules/media/media.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { HuiduModule } from './modules/huidu/huidu.module';
 import { BonusModule } from './modules/bonus/bonus.module';
+import { MarketEngineModule } from './modules/market-engine/market-engine.module';
+import { RiskEngineModule } from './modules/risk-engine/risk-engine.module';
+import { CrashModule } from './modules/crash/crash.module';
+import { DiceModule } from './modules/dice/dice.module';
+import { RouletteModule } from './modules/roulette/roulette.module';
+import { BlackjackModule } from './modules/blackjack/blackjack.module';
+import { SlotsModule } from './modules/slots/slots.module';
+import { AnubisWrathModule } from './modules/anubis-wrath/anubis-wrath.module';
+import { BurningIceModule } from './modules/burning-ice/burning-ice.module';
 
 // WebSockets
 import { WebsocketsModule } from './websockets/websockets.module';
@@ -127,6 +136,15 @@ import { JobsModule } from './jobs/jobs.module';
     PaymentModule,
     HuiduModule,
     BonusModule,
+    MarketEngineModule,
+    RiskEngineModule,
+    CrashModule,
+    DiceModule,
+    RouletteModule,
+    BlackjackModule,
+    SlotsModule,
+    AnubisWrathModule,
+    BurningIceModule,
 
     // WebSockets
     WebsocketsModule,

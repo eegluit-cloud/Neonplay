@@ -25,105 +25,26 @@ import { useUserVIP } from '@/hooks/useUserVIP';
 import { useDragScroll } from '@/hooks/useDragScroll';
 import { useAppMode, useWallet } from '@/contexts/AppModeContext';
 import { CoinBalancePill } from '@/components/CoinBalancePill';
+import { activityApi, walletApi } from '@/lib/api';
+import { getSocket } from '@/lib/socket';
 
-// Mock betting history data (sports + casino)
-const gameHistoryData = [{
-  id: '#24563156',
-  date: '10/08/2025',
-  gameName: 'Real Madrid vs Barcelona',
-  amount: 1200,
-  currency: 'USD' as const,
-  status: 'WIN',
-  type: 'sports',
-  betType: 'Moneyline',
-  pick: 'Real Madrid',
-  odds: '+150',
-  result: '3-1',
-  sport: 'Soccer'
-}, {
-  id: '#24563157',
-  date: '10/08/2025',
-  gameName: 'Blackjack VIP',
-  amount: 800,
-  currency: 'USD' as const,
-  status: 'WIN',
-  type: 'casino',
-  provider: 'Evolution',
-  multiplier: 'x2.0',
-  roundId: '#R8847621'
-}, {
-  id: '#24563158',
-  date: '10/08/2025',
-  gameName: 'Lakers vs Warriors',
-  amount: 0.025,
-  currency: 'BTC' as const,
-  status: 'WIN',
-  type: 'sports',
-  betType: 'Spread',
-  pick: 'Lakers -4.5',
-  odds: '-110',
-  result: '118-112',
-  sport: 'Basketball'
-}, {
-  id: '#24563159',
-  date: '10/08/2025',
-  gameName: 'Book of Dead',
-  amount: 500,
-  currency: 'USD' as const,
-  status: 'LOSS',
-  type: 'casino',
-  provider: 'Play\'n GO',
-  multiplier: 'x0',
-  roundId: '#R9912445'
-}, {
-  id: '#24563160',
-  date: '10/08/2025',
-  gameName: 'Man United vs Liverpool',
-  amount: 0.03,
-  currency: 'BTC' as const,
-  status: 'LOSS',
-  type: 'sports',
-  betType: 'Over/Under',
-  pick: 'Over 2.5',
-  odds: '-105',
-  result: '1-1',
-  sport: 'Soccer'
-}, {
-  id: '#24563161',
-  date: '10/08/2025',
-  gameName: 'Lightning Roulette',
-  amount: 2000,
-  currency: 'USD' as const,
-  status: 'WIN',
-  type: 'casino',
-  provider: 'Evolution',
-  multiplier: 'x5.0',
-  roundId: '#R7654321'
-}, {
-  id: '#24563162',
-  date: '10/08/2025',
-  gameName: 'Chiefs vs Eagles',
-  amount: 1200,
-  currency: 'USD' as const,
-  status: 'WIN',
-  type: 'sports',
-  betType: 'Spread',
-  pick: 'Chiefs -3',
-  odds: '-115',
-  result: '31-24',
-  sport: 'Football'
-}, {
-  id: '#24563163',
-  date: '10/08/2025',
-  gameName: 'Crazy Time',
-  amount: 0.005,
-  currency: 'BTC' as const,
-  status: 'WIN',
-  type: 'casino',
-  provider: 'Evolution',
-  multiplier: 'x8.5',
-  roundId: '#R5544332'
-}];
+interface GameHistoryRow {
+  id: string;
+  date: string;
+  gameName: string;
+  amount: number;
+  currency: string;
+  status: 'WIN' | 'LOSS';
+  type: 'sports' | 'casino';
+  sport?: string;
+  pick?: string;
+  odds?: number;
+  result?: string;
+  provider?: string;
+  multiplier?: string;
+  roundId?: string;
+}
+
 const Profile = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -140,6 +61,20 @@ const Profile = () => {
   const { usdBalance, btcBalance } = useWallet();
   const [activeTab, setActiveTab] = useState('game-history');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Live push updates: the backend emits 'transaction:created' over the
+  // authenticated socket the instant any bet/win/deposit/bonus/etc. is
+  // recorded for this user. Bumping this tick re-runs whichever tab's fetch
+  // effect is active, so Game History / Transactions update without a
+  // manual refresh or tab switch.
+  const [liveUpdateTick, setLiveUpdateTick] = useState(0);
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+    const handler = () => setLiveUpdateTick(t => t + 1);
+    socket.on('transaction:created', handler);
+    return () => { socket.off('transaction:created', handler); };
+  }, []);
   const [expandedRows, setExpandedRows] = useState<number[]>([]);
   const [expandAll, setExpandAll] = useState(false);
   const [dateFilter, setDateFilter] = useState('7days');
@@ -212,6 +147,15 @@ const Profile = () => {
   const formatDisplayDate = (date: Date) => {
     return format(date, 'dd/MM/yyyy');
   };
+  // toDate/txToDate are captured once (at mount or filter-select time) and never
+  // tick forward on their own — sending that frozen instant as the query's upper
+  // bound would silently exclude anything played after that moment today.
+  // Widen to the end of that calendar day instead.
+  const endOfDay = (date: Date) => {
+    const d = new Date(date);
+    d.setHours(23, 59, 59, 999);
+    return d;
+  };
   const toggleRowExpand = (index: number) => {
     setExpandedRows(prev => prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]);
   };
@@ -225,6 +169,114 @@ const Profile = () => {
       setExpandedRows([]);
     }
   };
+
+  const [gameHistoryData, setGameHistoryData] = useState<GameHistoryRow[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyTotalPages, setHistoryTotalPages] = useState(1);
+
+  useEffect(() => {
+    if (activeTab !== 'game-history') return;
+    let cancelled = false;
+    setHistoryLoading(true);
+    activityApi.getMyGameHistory({
+      page: currentPage,
+      limit: 8,
+      dateFrom: fromDate.toISOString(),
+      dateTo: endOfDay(toDate).toISOString(),
+    }).then((res: any) => {
+      if (cancelled) return;
+      const body = res?.data ?? res;
+      const items = (body?.items || []) as any[];
+      const mapped: GameHistoryRow[] = items.map((row) => ({
+        id: `#${String(row.id).slice(-8).toUpperCase()}`,
+        date: format(new Date(row.createdAt), 'dd/MM/yyyy'),
+        gameName: row.gameName,
+        amount: row.status === 'WIN' ? row.payout : row.amount,
+        currency: row.currency,
+        status: row.status,
+        type: row.source,
+        sport: row.details?.sport,
+        pick: row.details?.pick,
+        odds: row.details?.odds,
+        result: row.details?.result,
+        provider: row.source === 'casino' ? 'Neonplay Originals' : undefined,
+        multiplier: row.details?.multiplier ? `x${row.details.multiplier}` : undefined,
+        roundId: row.id,
+      }));
+      setGameHistoryData(mapped);
+      setHistoryTotalPages(body?.meta?.totalPages || 1);
+    }).catch((err) => {
+      console.error('Failed to load game history:', err);
+      if (!cancelled) setGameHistoryData([]);
+    }).finally(() => {
+      if (!cancelled) setHistoryLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [activeTab, currentPage, fromDate, toDate, liveUpdateTick]);
+
+  useEffect(() => { setCurrentPage(1); }, [fromDate, toDate]);
+
+  interface WalletTransactionRow {
+    id: string;
+    date: string;
+    category: string;
+    type: string;
+    amount: number;
+    currency: string;
+    status: string;
+  }
+
+  const CATEGORY_LABELS: Record<string, string> = {
+    sportsbook: 'Sportsbook',
+    casino_originals: 'Casino — Originals',
+    casino_thirdparty: 'Casino',
+    bonus: 'Bonus',
+    payment: 'Payment',
+    other: 'Other',
+  };
+
+  const [transactions, setTransactions] = useState<WalletTransactionRow[]>([]);
+  const [txLoading, setTxLoading] = useState(false);
+  const [txCurrentPage, setTxCurrentPage] = useState(1);
+  const [txTotalPages, setTxTotalPages] = useState(1);
+  const [txCategoryFilter, setTxCategoryFilter] = useState('');
+
+  useEffect(() => {
+    if (activeTab !== 'transactions') return;
+    let cancelled = false;
+    setTxLoading(true);
+    walletApi.getTransactions({
+      page: txCurrentPage,
+      limit: 10,
+      startDate: txFromDate.toISOString(),
+      endDate: endOfDay(txToDate).toISOString(),
+      ...(txCategoryFilter ? { category: txCategoryFilter } : {}),
+    }).then((res: any) => {
+      if (cancelled) return;
+      const body = res?.data ?? res;
+      const items = (body?.items || []) as any[];
+      const mapped: WalletTransactionRow[] = items.map((tx) => ({
+        id: tx.id,
+        date: format(new Date(tx.createdAt), 'dd/MM/yyyy HH:mm'),
+        category: tx.category,
+        type: tx.type,
+        amount: Number(tx.amount),
+        currency: tx.currency,
+        status: tx.status,
+      }));
+      setTransactions(mapped);
+      setTxTotalPages(body?.meta?.totalPages || 1);
+    }).catch((err) => {
+      console.error('Failed to load transactions:', err);
+      if (!cancelled) setTransactions([]);
+    }).finally(() => {
+      if (!cancelled) setTxLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [activeTab, txCurrentPage, txFromDate, txToDate, txCategoryFilter, liveUpdateTick]);
+
+  useEffect(() => { setTxCurrentPage(1); }, [txFromDate, txToDate, txCategoryFilter]);
+
   return <div className="min-h-screen min-h-[100dvh] bg-background">
       <Header onOpenSignIn={() => setSignInOpen(true)} onOpenSignUp={() => setSignUpOpen(true)} onToggleSidebar={toggleSidebar} />
       
@@ -242,7 +294,7 @@ const Profile = () => {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
               {/* Avatar with online indicator and upload */}
               <div className="relative flex-shrink-0">
-                <img src={currentAvatar} alt="Profile" className="w-16 lg:w-20 h-16 lg:h-20 rounded-full object-cover border-2 border-border" />
+                <img src={currentAvatar} alt={t('profile.title')} className="w-16 lg:w-20 h-16 lg:h-20 rounded-full object-cover border-2 border-border" />
                 <div className="absolute bottom-1 right-1 w-5 lg:w-6 h-5 lg:h-6 bg-cyan-500 rounded-full border-2 border-card flex items-center justify-center">
                   <Camera className="w-2.5 lg:w-3 h-2.5 lg:h-3 text-white" />
                 </div>
@@ -250,7 +302,7 @@ const Profile = () => {
               
               {/* User Info */}
               <div className="flex flex-col gap-2 lg:gap-3 flex-1">
-                <h1 className="text-xl lg:text-2xl font-bold text-foreground">Hello, Dennis Callis</h1>
+                <h1 className="text-xl lg:text-2xl font-bold text-foreground">{t('profile.helloDennisCallis')}</h1>
                 <div className="flex flex-wrap items-center gap-2 lg:gap-3">
                   {/* Balance Pill - Toggle Style */}
                   <CoinBalancePill size="md" />
@@ -273,7 +325,7 @@ const Profile = () => {
                         <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-cyan-400 rounded-full border-2 border-card" />
                       </div>
                     </div>
-                    <span className="text-[10px] lg:text-xs text-muted-foreground whitespace-nowrap">{vip.xpToNext} XP to <span className="text-foreground font-medium">{vip.nextLevelLabel}</span></span>
+                    <span className="text-[10px] lg:text-xs text-muted-foreground whitespace-nowrap">{vip.xpToNext}{' '}{t('profile.xpTo')}{' '}<span className="text-foreground font-medium">{vip.nextLevelLabel}</span></span>
                   </div>
                 </div>
               </div>
@@ -287,15 +339,15 @@ const Profile = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="relative">
-                    <img src={currentAvatar} alt="Profile" className="w-10 h-10 rounded-full object-cover" />
+                    <img src={currentAvatar} alt={t('profile.title')} className="w-10 h-10 rounded-full object-cover" />
                     <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-cyan-500 rounded-full border-2 border-card flex items-center justify-center">
                       <Camera className="w-2.5 h-2.5 text-white" />
                     </div>
                   </div>
                   <div className="flex flex-col">
-                    <h1 className="text-sm font-bold text-foreground">Dennis Callis</h1>
+                    <h1 className="text-sm font-bold text-foreground">{t('profile.dennisCallis')}</h1>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span>ID: 32924801</span>
+                      <span>{t('profile.id32924801')}</span>
                       <button className="hover:text-foreground">
                         <Copy className="w-3 h-3" />
                       </button>
@@ -314,7 +366,7 @@ const Profile = () => {
                   <span className={`px-1.5 py-0.5 ${vip.tierBadgeClass} text-[10px] font-bold rounded`}>{vip.tierName.toUpperCase()}</span>
                 </div>
                 <button className="flex items-center gap-0.5 text-xs text-cyan-400 hover:text-cyan-300">
-                  VIP Club
+                  {t('profile.vipClub')}
                   <ChevronRightIcon className="w-3 h-3" />
                 </button>
               </div>
@@ -325,7 +377,7 @@ const Profile = () => {
                     style={{ width: `${vip.progressPercent}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-muted-foreground">{vip.xpToNext} XP to <span className="text-foreground font-medium">{vip.nextLevelLabel}</span></span>
+                <span className="text-[10px] text-muted-foreground">{vip.xpToNext}{' '}{t('profile.xpTo')}{' '}<span className="text-foreground font-medium">{vip.nextLevelLabel}</span></span>
               </div>
             </div>
 
@@ -353,15 +405,15 @@ const Profile = () => {
                 <TabsList className="bg-card border border-border rounded-full h-auto p-1 inline-flex gap-0 min-w-max">
                   <TabsTrigger value="game-history" className="border border-transparent data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-cyan-500/50 data-[state=inactive]:text-muted-foreground px-4 py-2.5 text-xs rounded-full whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0">
                     <History className="w-3.5 h-3.5" />
-                    Game History
+                    {t('profile.gameHistory')}
                   </TabsTrigger>
                   <TabsTrigger value="user-profile" className="border border-transparent data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-cyan-500/50 data-[state=inactive]:text-muted-foreground px-4 py-2.5 text-xs rounded-full whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0">
                     <User className="w-3.5 h-3.5" />
-                    User Profile
+                    {t('profile.userProfile')}
                   </TabsTrigger>
                   <TabsTrigger value="password" className="border border-transparent data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-cyan-500/50 data-[state=inactive]:text-muted-foreground px-4 py-2.5 text-xs rounded-full whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0">
                     <Lock className="w-3.5 h-3.5" />
-                    Password
+                    {t('profile.password')}
                   </TabsTrigger>
                   <TabsTrigger value="kyc" className="border border-transparent data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-cyan-500/50 data-[state=inactive]:text-muted-foreground px-4 py-2.5 text-xs rounded-full whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0">
                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -369,7 +421,7 @@ const Profile = () => {
                   </TabsTrigger>
                   <TabsTrigger value="transactions" className="border border-transparent data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-cyan-500/50 data-[state=inactive]:text-muted-foreground px-4 py-2.5 text-xs rounded-full whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0">
                     <Receipt className="w-3.5 h-3.5" />
-                    Transactions
+                    {t('profile.transactions')}
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -377,19 +429,19 @@ const Profile = () => {
               {/* Desktop Tabs */}
               <TabsList className="hidden md:flex bg-card border border-border h-auto p-1 w-fit">
                 <TabsTrigger value="game-history" className="data-[state=active]:bg-muted data-[state=active]:text-foreground px-4 py-2 text-sm">
-                  Game History
+                  {t('profile.gameHistory')}
                 </TabsTrigger>
                 <TabsTrigger value="user-profile" className="data-[state=active]:bg-muted data-[state=active]:text-foreground px-4 py-2 text-sm">
-                  User Profile
+                  {t('profile.userProfile')}
                 </TabsTrigger>
                 <TabsTrigger value="password" className="data-[state=active]:bg-muted data-[state=active]:text-foreground px-4 py-2 text-sm">
-                  Password
+                  {t('profile.password')}
                 </TabsTrigger>
                 <TabsTrigger value="kyc" className="data-[state=active]:bg-muted data-[state=active]:text-foreground px-4 py-2 text-sm">
                   KYC
                 </TabsTrigger>
                 <TabsTrigger value="transactions" className="data-[state=active]:bg-muted data-[state=active]:text-foreground px-4 py-2 text-sm">
-                  Transactions
+                  {t('profile.transactions')}
                 </TabsTrigger>
               </TabsList>
 
@@ -421,13 +473,13 @@ const Profile = () => {
                         <Calendar mode="single" selected={tempFromDate} onSelect={setTempFromDate} initialFocus className="pointer-events-auto" />
                         <div className="flex gap-2 p-3 border-t border-border">
                           <Button variant="outline" size="sm" className="flex-1" onClick={() => setFromCalendarOpen(false)}>
-                            Cancel
+                            {t('profile.cancel')}
                           </Button>
                           <Button size="sm" className="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white" onClick={() => {
                             if (tempFromDate) setFromDate(tempFromDate);
                             setFromCalendarOpen(false);
                           }}>
-                            Confirm
+                            {t('profile.confirm')}
                           </Button>
                         </div>
                       </PopoverContent>
@@ -447,13 +499,13 @@ const Profile = () => {
                         <Calendar mode="single" selected={tempToDate} onSelect={setTempToDate} initialFocus className="pointer-events-auto" />
                         <div className="flex gap-2 p-3 border-t border-border">
                           <Button variant="outline" size="sm" className="flex-1" onClick={() => setToCalendarOpen(false)}>
-                            Cancel
+                            {t('profile.cancel')}
                           </Button>
                           <Button size="sm" className="flex-1 bg-cyan-500 hover:bg-cyan-600 text-white" onClick={() => {
                             if (tempToDate) setToDate(tempToDate);
                             setToCalendarOpen(false);
                           }}>
-                            Confirm
+                            {t('profile.confirm')}
                           </Button>
                         </div>
                       </PopoverContent>
@@ -465,10 +517,10 @@ const Profile = () => {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="24hours">24 Hours</SelectItem>
-                        <SelectItem value="7days">7 Days</SelectItem>
-                        <SelectItem value="2weeks">2 Weeks</SelectItem>
-                        <SelectItem value="month">Month</SelectItem>
+                        <SelectItem value="24hours">{t('profile.filter24h')}</SelectItem>
+                        <SelectItem value="7days">{t('profile.filter7d')}</SelectItem>
+                        <SelectItem value="2weeks">{t('profile.filter2w')}</SelectItem>
+                        <SelectItem value="month">{t('profile.filterMonth')}</SelectItem>
                       </SelectContent>
                     </Select>
 
@@ -480,7 +532,7 @@ const Profile = () => {
                     >
                       <Switch id="expand-all" checked={expandAll} onCheckedChange={handleExpandAllToggle} className="data-[state=checked]:bg-cyan-500" />
                       <Label htmlFor="expand-all" className="text-xs md:text-sm text-muted-foreground cursor-pointer whitespace-nowrap">
-                        Details
+                        {t('profile.details')}
                       </Label>
                     </div>
                   </div>
@@ -490,6 +542,15 @@ const Profile = () => {
 
             {/* Game History Tab Content */}
             <TabsContent value="game-history" className="mt-6">
+              {historyLoading && (
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">{t('profile.loadingHistory')}</div>
+              )}
+              {!historyLoading && gameHistoryData.length === 0 && (
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground bg-card rounded-xl border border-border">
+                  {t('profile.noGameHistoryInThis')}
+                </div>
+              )}
+              {!historyLoading && gameHistoryData.length > 0 && <>
               {/* Table - Desktop */}
               <div className="hidden md:block bg-card rounded-xl border border-border overflow-hidden">
                 <table className="w-full">
@@ -509,7 +570,7 @@ const Profile = () => {
                           <td className="pl-6 pr-2 py-2 text-sm text-muted-foreground">{game.id}</td>
                           <td className="px-4 py-2 text-sm text-muted-foreground">{game.date}</td>
                           <td className="px-4 py-2 text-sm text-foreground font-medium">{game.gameName}</td>
-                          <td className={`px-4 py-2 text-sm text-right font-medium ${game.status === 'WIN' ? 'text-cyan-400' : 'text-red-400'}`}>{game.currency === 'USD' ? '$' : ''}{game.amount.toLocaleString()} {game.currency === 'BTC' ? 'BTC' : ''}</td>
+                          <td className={`px-4 py-2 text-sm text-right font-medium ${game.status === 'WIN' ? 'text-cyan-400' : 'text-red-400'}`}>{game.currency === 'USD' ? '$' : ''}{game.amount.toLocaleString()} {game.currency !== 'USD' ? game.currency : ''}</td>
                           <td className="px-4 pr-6 py-2 text-sm text-right">
                             <div className="flex items-center justify-end gap-2">
                               <span className={`inline-flex items-center px-2.5 py-1 rounded text-xs font-medium ${game.status === 'WIN' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-red-500/20 text-red-400'}`}>
@@ -525,15 +586,14 @@ const Profile = () => {
                             <td colSpan={5} className="pl-6 pr-6 py-0.5 bg-muted/10">
                               <div className="flex items-center gap-6 text-xs">
                                 {game.type === 'sports' ? <>
-                                    <span><span className="text-muted-foreground">Sport:</span> <span className="text-foreground">{game.sport}</span></span>
-                                    <span><span className="text-muted-foreground">Bet Type:</span> <span className="text-foreground">{game.betType}</span></span>
-                                    <span><span className="text-muted-foreground">Pick:</span> <span className="text-foreground">{game.pick}</span></span>
-                                    <span><span className="text-muted-foreground">Odds:</span> <span className="text-foreground">{game.odds}</span></span>
-                                    <span><span className="text-muted-foreground">Result:</span> <span className="text-foreground">{game.result}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.sport')}</span> <span className="text-foreground">{game.sport}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.pick')}</span> <span className="text-foreground">{game.pick}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.odds')}</span> <span className="text-foreground">{game.odds}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.result')}</span> <span className="text-foreground">{game.result}</span></span>
                                   </> : <>
-                                    <span><span className="text-muted-foreground">Provider:</span> <span className="text-foreground">{game.provider}</span></span>
-                                    <span><span className="text-muted-foreground">Round ID:</span> <span className="text-foreground">{game.roundId}</span></span>
-                                    <span><span className="text-muted-foreground">Multiplier:</span> <span className="text-foreground">{game.multiplier}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.provider')}</span> <span className="text-foreground">{game.provider}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.roundId')}</span> <span className="text-foreground">{game.roundId}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.multiplier')}</span> <span className="text-foreground">{game.multiplier}</span></span>
                                   </>}
                               </div>
                             </td>
@@ -560,12 +620,12 @@ const Profile = () => {
                         <tr key={index} className={`cursor-pointer hover:bg-muted/20 ${index !== gameHistoryData.length - 1 && !expandedRows.includes(index) ? 'border-b border-border/50' : ''}`} onClick={() => toggleRowExpand(index)}>
                           <td className="pl-3 pr-2 py-2">
                             <div className="text-xs text-muted-foreground leading-tight">{game.id.replace('#', '')}</div>
-                            <div className="text-xs text-muted-foreground leading-tight">10 Aug 2025</div>
+                            <div className="text-xs text-muted-foreground leading-tight">{game.date}</div>
                           </td>
                           <td className="px-2 py-2">
                             <span className="text-xs text-foreground font-medium">{game.gameName}</span>
                           </td>
-                          <td className={`px-2 py-2 text-xs text-right font-medium ${game.status === 'WIN' ? 'text-cyan-400' : 'text-red-400'}`}>{game.currency === 'USD' ? '$' : ''}{game.amount.toLocaleString()} {game.currency === 'BTC' ? 'BTC' : ''}</td>
+                          <td className={`px-2 py-2 text-xs text-right font-medium ${game.status === 'WIN' ? 'text-cyan-400' : 'text-red-400'}`}>{game.currency === 'USD' ? '$' : ''}{game.amount.toLocaleString()} {game.currency !== 'USD' ? game.currency : ''}</td>
                           <td className="pr-3 pl-2 py-2 text-xs text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <span className={game.status === 'WIN' ? 'text-cyan-400 font-medium' : 'text-red-500 font-medium'}>
@@ -581,14 +641,14 @@ const Profile = () => {
                             <td colSpan={4} className="px-3 py-0.5 bg-muted/10">
                               <div className="flex flex-wrap gap-x-3 text-[10px]">
                                 {game.type === 'sports' ? <>
-                                    <span><span className="text-muted-foreground">Sport:</span> <span className="text-foreground">{game.sport}</span></span>
-                                    <span><span className="text-muted-foreground">Pick:</span> <span className="text-foreground">{game.pick}</span></span>
-                                    <span><span className="text-muted-foreground">Odds:</span> <span className="text-foreground">{game.odds}</span></span>
-                                    <span><span className="text-muted-foreground">Result:</span> <span className="text-foreground">{game.result}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.sport')}</span> <span className="text-foreground">{game.sport}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.pick')}</span> <span className="text-foreground">{game.pick}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.odds')}</span> <span className="text-foreground">{game.odds}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.result')}</span> <span className="text-foreground">{game.result}</span></span>
                                   </> : <>
-                                    <span><span className="text-muted-foreground">Provider:</span> <span className="text-foreground">{game.provider}</span></span>
-                                    <span><span className="text-muted-foreground">Round:</span> <span className="text-foreground">{game.roundId}</span></span>
-                                    <span><span className="text-muted-foreground">Multi:</span> <span className="text-foreground">{game.multiplier}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.provider')}</span> <span className="text-foreground">{game.provider}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.round')}</span> <span className="text-foreground">{game.roundId}</span></span>
+                                    <span><span className="text-muted-foreground">{t('profile.multi')}</span> <span className="text-foreground">{game.multiplier}</span></span>
                                   </>}
                               </div>
                             </td>
@@ -599,56 +659,53 @@ const Profile = () => {
               </div>
 
               {/* Pagination */}
-              <div className="flex items-center justify-center gap-2 mt-6">
-                <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-colors" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}>
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                
-                {[1, 2, 3].map(page => (
-                  <button 
-                    key={page} 
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
-                      currentPage === page 
-                        ? 'bg-gradient-to-br from-cyan-500 to-blue-500 text-white' 
-                        : 'bg-card border border-border text-muted-foreground hover:text-foreground hover:border-cyan-500/50'
-                    }`}
-                  >
-                    {page}
+              {historyTotalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-6">
+                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-colors" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}>
+                    <ChevronLeft className="w-4 h-4" />
                   </button>
-                ))}
-                
-                <span className="text-muted-foreground px-1">...</span>
-                
-                <button className="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium bg-card border border-border text-muted-foreground hover:text-foreground hover:border-cyan-500/50 transition-all" onClick={() => setCurrentPage(8)}>
-                  8
-                </button>
-                
-                <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-colors" onClick={() => setCurrentPage(Math.min(8, currentPage + 1))}>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+
+                  {Array.from({ length: historyTotalPages }, (_, i) => i + 1).map(page => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
+                        currentPage === page
+                          ? 'bg-gradient-to-br from-cyan-500 to-blue-500 text-white'
+                          : 'bg-card border border-border text-muted-foreground hover:text-foreground hover:border-cyan-500/50'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-colors" onClick={() => setCurrentPage(Math.min(historyTotalPages, currentPage + 1))}>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              </>}
             </TabsContent>
 
             {/* User Profile Tab Content */}
             <TabsContent value="user-profile" className="mt-4 md:mt-6">
               <div className="space-y-4 md:space-y-6">
-                <h2 className="text-lg font-bold text-foreground">Profile</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('profile.title')}</h2>
                 
                 {/* Mobile Layout - Single Column */}
                 <div className="md:hidden space-y-3">
-                  <input type="text" placeholder="First Name" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
-                  <input type="text" placeholder="Last Name" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
-                  <input type="text" placeholder="Username" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
-                  <input type="email" placeholder="Email Address" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="text" placeholder={t('profile.firstName')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="text" placeholder={t('profile.lastName')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="text" placeholder={t('profile.username')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="email" placeholder={t('profile.emailAddress')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   
                   <div className="pt-2">
-                    <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Date of Birth</label>
+                    <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">{t('profile.dateOfBirth')}</label>
                     <Popover open={dobCalendarOpenMobile} onOpenChange={setDobCalendarOpenMobile}>
                       <PopoverTrigger asChild>
                         <button className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-left flex items-center justify-between focus:outline-none focus:border-primary">
                           <span className={dateOfBirth ? "text-foreground" : "text-muted-foreground"}>
-                            {dateOfBirth ? format(dateOfBirth, "dd/MM/yyyy") : "DD/MM/YYYY"}
+                            {dateOfBirth ? format(dateOfBirth, "dd/MM/yyyy") : t('profile.ddMmYyyy')}
                           </span>
                           <CalendarIcon className="w-4 h-4 text-muted-foreground" />
                         </button>
@@ -664,17 +721,17 @@ const Profile = () => {
                   
                   <Select>
                     <SelectTrigger className="w-full bg-card border-border rounded-xl h-12">
-                      <SelectValue placeholder="Gender" />
+                      <SelectValue placeholder={t('profile.gender')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="male">{t('profile.male')}</SelectItem>
+                      <SelectItem value="female">{t('profile.female')}</SelectItem>
+                      <SelectItem value="other">{t('profile.other')}</SelectItem>
                     </SelectContent>
                   </Select>
                   
                   <div className="pt-2">
-                    <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Contact Number</label>
+                    <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">{t('profile.contactNumber')}</label>
                     <div className="flex items-center gap-2">
                       <Select defaultValue="+91">
                         <SelectTrigger className="w-20 bg-card border-border rounded-xl h-12">
@@ -687,43 +744,43 @@ const Profile = () => {
                           <SelectItem value="+972">+972</SelectItem>
                         </SelectContent>
                       </Select>
-                      <input type="tel" placeholder="Phone Number" className="flex-1 bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <input type="tel" placeholder={t('profile.phoneNumber')} className="flex-1 bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                   </div>
                   
-                  <input type="text" placeholder="Address Line 1" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="text" placeholder={t('profile.addressLine1')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   
                   <Select>
                     <SelectTrigger className="w-full bg-card border-border rounded-xl h-12">
-                      <SelectValue placeholder="State" />
+                      <SelectValue placeholder={t('profile.state')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ca">California</SelectItem>
-                      <SelectItem value="ny">New York</SelectItem>
-                      <SelectItem value="tx">Texas</SelectItem>
+                      <SelectItem value="ca">{t('profile.california')}</SelectItem>
+                      <SelectItem value="ny">{t('profile.newYork')}</SelectItem>
+                      <SelectItem value="tx">{t('profile.texas')}</SelectItem>
                     </SelectContent>
                   </Select>
                   
                   <Select>
                     <SelectTrigger className="w-full bg-card border-border rounded-xl h-12">
-                      <SelectValue placeholder="City" />
+                      <SelectValue placeholder={t('profile.city')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="la">Los Angeles</SelectItem>
-                      <SelectItem value="sf">San Francisco</SelectItem>
-                      <SelectItem value="sd">San Diego</SelectItem>
+                      <SelectItem value="la">{t('profile.losAngeles')}</SelectItem>
+                      <SelectItem value="sf">{t('profile.sanFrancisco')}</SelectItem>
+                      <SelectItem value="sd">{t('profile.sanDiego')}</SelectItem>
                     </SelectContent>
                   </Select>
                   
-                  <input type="text" placeholder="Zip Code" className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                  <input type="text" placeholder={t('profile.zipCode')} className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   
                   {/* Mobile Buttons */}
                   <div className="flex flex-col gap-3 pt-4">
                     <Button className="w-full h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-400 hover:from-cyan-600 hover:to-blue-500 text-black font-bold text-base">
-                      Save & Continue
+                      {t('profile.saveAndContinue')}
                     </Button>
                     <Button variant="outline" className="w-full h-12 rounded-xl border-border text-foreground font-medium text-base">
-                      Cancel
+                      {t('profile.cancel')}
                     </Button>
                   </div>
                 </div>
@@ -733,32 +790,32 @@ const Profile = () => {
                   {/* Row 1 - 2 cols on tablet, 4 cols on desktop */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">First Name</label>
-                      <input type="text" placeholder="Enter First Name" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.firstName')}</label>
+                      <input type="text" placeholder={t('profile.enterFirstName')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Last Name</label>
-                      <input type="text" placeholder="Enter Last Name" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.lastName')}</label>
+                      <input type="text" placeholder={t('profile.enterLastName')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Username</label>
-                      <input type="text" placeholder="Enter Username" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.username')}</label>
+                      <input type="text" placeholder={t('profile.enterUsername')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Email Address</label>
-                      <input type="email" placeholder="Enter Mail Address" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.emailAddress')}</label>
+                      <input type="email" placeholder={t('profile.enterMailAddress')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                   </div>
 
                   {/* Row 2 - 2 cols on tablet, 4 cols on desktop */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Date of Birth</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.dateOfBirth')}</label>
                       <Popover open={dobCalendarOpenDesktop} onOpenChange={setDobCalendarOpenDesktop}>
                         <PopoverTrigger asChild>
                           <button className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-left flex items-center justify-between focus:outline-none focus:border-primary h-10 lg:h-11">
                             <span className={dateOfBirth ? "text-foreground" : "text-muted-foreground"}>
-                              {dateOfBirth ? format(dateOfBirth, "dd/MM/yyyy") : "DD/MM/YYYY"}
+                              {dateOfBirth ? format(dateOfBirth, "dd/MM/yyyy") : t('profile.ddMmYyyy')}
                             </span>
                             <CalendarIcon className="w-4 h-4 text-muted-foreground" />
                           </button>
@@ -772,32 +829,32 @@ const Profile = () => {
                       </Popover>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Gender</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.gender')}</label>
                       <Select>
                         <SelectTrigger className="w-full bg-card border-border h-10 lg:h-11">
-                          <SelectValue placeholder="Select" />
+                          <SelectValue placeholder={t('profile.select')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="male">{t('profile.male')}</SelectItem>
+                          <SelectItem value="female">{t('profile.female')}</SelectItem>
+                          <SelectItem value="other">{t('profile.other')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Address Line 1</label>
-                      <input type="text" placeholder="Address Line 1" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.addressLine1')}</label>
+                      <input type="text" placeholder={t('profile.addressLine1')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Address Line 2</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.addressLine2')}</label>
                       <Select>
                         <SelectTrigger className="w-full bg-card border-border h-10 lg:h-11">
-                          <SelectValue placeholder="Select" />
+                          <SelectValue placeholder={t('profile.select')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="apt">Apartment</SelectItem>
-                          <SelectItem value="suite">Suite</SelectItem>
-                          <SelectItem value="floor">Floor</SelectItem>
+                          <SelectItem value="apt">{t('profile.apartment')}</SelectItem>
+                          <SelectItem value="suite">{t('profile.suite')}</SelectItem>
+                          <SelectItem value="floor">{t('profile.floor')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -806,48 +863,48 @@ const Profile = () => {
                   {/* Row 3 - 2 cols on tablet, 4 cols on desktop */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Contact Number</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.contactNumber')}</label>
                       <input type="text" placeholder="+91" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">State</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.state')}</label>
                       <Select>
                         <SelectTrigger className="w-full bg-card border-border h-10 lg:h-11">
-                          <SelectValue placeholder="Select" />
+                          <SelectValue placeholder={t('profile.select')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="ca">California</SelectItem>
-                          <SelectItem value="ny">New York</SelectItem>
-                          <SelectItem value="tx">Texas</SelectItem>
+                          <SelectItem value="ca">{t('profile.california')}</SelectItem>
+                          <SelectItem value="ny">{t('profile.newYork')}</SelectItem>
+                          <SelectItem value="tx">{t('profile.texas')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">City</label>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.city')}</label>
                       <Select>
                         <SelectTrigger className="w-full bg-card border-border h-10 lg:h-11">
-                          <SelectValue placeholder="Select" />
+                          <SelectValue placeholder={t('profile.select')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="la">Los Angeles</SelectItem>
-                          <SelectItem value="sf">San Francisco</SelectItem>
-                          <SelectItem value="sd">San Diego</SelectItem>
+                          <SelectItem value="la">{t('profile.losAngeles')}</SelectItem>
+                          <SelectItem value="sf">{t('profile.sanFrancisco')}</SelectItem>
+                          <SelectItem value="sd">{t('profile.sanDiego')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs text-muted-foreground uppercase tracking-wider">Zip Code</label>
-                      <input type="text" placeholder="Code" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                      <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.zipCode')}</label>
+                      <input type="text" placeholder={t('profile.code')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                     </div>
                   </div>
 
                   {/* Desktop Buttons */}
                   <div className="flex justify-end gap-3 pt-4">
                     <Button variant="outline" className="px-6">
-                      Cancel
+                      {t('profile.cancel')}
                     </Button>
                     <Button className="px-6 bg-gradient-to-r from-cyan-500 to-blue-400 hover:from-cyan-600 hover:to-blue-500 text-white font-bold">
-                      Save & Continue
+                      {t('profile.saveAndContinue')}
                     </Button>
                   </div>
                 </div>
@@ -857,35 +914,35 @@ const Profile = () => {
             {/* Password Tab Content */}
             <TabsContent value="password" className="mt-4 md:mt-6">
               <div className="space-y-4 md:space-y-6">
-                <h2 className="text-lg font-bold text-foreground">Password Change</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('profile.passwordChange')}</h2>
                 
                 {/* Password fields - responsive grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs text-muted-foreground uppercase tracking-wider">Old Password</label>
-                    <input type="password" placeholder="Enter Old Password" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                    <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.oldPassword')}</label>
+                    <input type="password" placeholder={t('profile.enterOldPassword')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   </div>
                 </div>
 
                 {/* New Password & Confirm Password */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs text-muted-foreground uppercase tracking-wider">New Password</label>
-                    <input type="password" placeholder="Enter New Password" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                    <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.newPassword')}</label>
+                    <input type="password" placeholder={t('profile.enterNewPassword')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs text-muted-foreground uppercase tracking-wider">Confirm Password</label>
-                    <input type="password" placeholder="Enter Confirm Password" className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+                    <label className="text-xs text-muted-foreground uppercase tracking-wider">{t('profile.confirmPassword')}</label>
+                    <input type="password" placeholder={t('profile.enterConfirmPassword')} className="w-full bg-card border border-border rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
                   </div>
                 </div>
 
                 {/* Buttons - responsive */}
                 <div className="flex flex-col md:flex-row md:justify-end gap-3 pt-4">
                   <Button variant="outline" className="px-6 w-full md:w-auto order-2 md:order-1">
-                    Cancel
+                    {t('profile.cancel')}
                   </Button>
                   <Button className="px-6 w-full md:w-auto bg-gradient-to-r from-cyan-500 to-blue-400 hover:from-cyan-600 hover:to-blue-500 text-white font-bold order-1 md:order-2">
-                    Save & Continue
+                    {t('profile.saveAndContinue')}
                   </Button>
                 </div>
               </div>
@@ -894,7 +951,7 @@ const Profile = () => {
             {/* KYC Tab Content */}
             <TabsContent value="kyc" className="mt-6">
               <div className="bg-card rounded-xl border border-border p-6">
-                <p className="text-muted-foreground">KYC verification coming soon...</p>
+                <p className="text-muted-foreground">{t('profile.kycVerificationComingSoon')}</p>
               </div>
             </TabsContent>
 
@@ -935,15 +992,16 @@ const Profile = () => {
                     </PopoverContent>
                   </Popover>
                   
-                  {/* Currency Selector */}
-                  <Select defaultValue="usd">
-                    <SelectTrigger className="w-[140px] bg-card border-border">
-                      <SelectValue placeholder="USD" />
+                  {/* Category Filter */}
+                  <Select value={txCategoryFilter || 'all'} onValueChange={(v) => setTxCategoryFilter(v === 'all' ? '' : v)}>
+                    <SelectTrigger className="w-[180px] bg-card border-border">
+                      <SelectValue placeholder={t('profile.allCategories')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="usd">USD</SelectItem>
-                      <SelectItem value="btc">BTC</SelectItem>
-                      <SelectItem value="eth">ETH</SelectItem>
+                      <SelectItem value="all">{t('profile.allCategories')}</SelectItem>
+                      {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                        <SelectItem key={key} value={key}>{label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -955,48 +1013,71 @@ const Profile = () => {
                       <tr className="border-b border-border bg-muted/30">
                         <th className="text-left px-6 py-4 text-sm font-medium text-foreground">{t('profile.transactionId')}</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-foreground">{t('profile.dateTime')}</th>
-                        <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('profile.coins')}</th>
+                        <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('profile.category')}</th>
                         <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('common.status')}</th>
                         <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('common.amount')}</th>
                         <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('profile.method')}</th>
-                        <th className="text-center px-6 py-4 text-sm font-medium text-foreground">{t('profile.action')}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {/* Empty state - no transactions */}
+                      {txLoading && (
+                        <tr><td colSpan={6} className="text-center py-8 text-sm text-muted-foreground">{t('profile.loading')}</td></tr>
+                      )}
+                      {!txLoading && transactions.length === 0 && (
+                        <tr><td colSpan={6} className="text-center py-8 text-sm text-muted-foreground">{t('profile.noTransactionsInThisDate')}</td></tr>
+                      )}
+                      {!txLoading && transactions.map((tx) => (
+                        <tr key={tx.id} className="border-b border-border/50 last:border-b-0">
+                          <td className="px-6 py-3 text-sm text-muted-foreground">#{tx.id.slice(-8).toUpperCase()}</td>
+                          <td className="px-6 py-3 text-sm text-muted-foreground">{tx.date}</td>
+                          <td className="px-6 py-3 text-sm text-center">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-cyan-500/10 text-cyan-400">
+                              {CATEGORY_LABELS[tx.category] || tx.category}
+                            </span>
+                          </td>
+                          <td className="px-6 py-3 text-sm text-center capitalize">{tx.status}</td>
+                          <td className={`px-6 py-3 text-sm text-center font-medium ${tx.amount >= 0 ? 'text-cyan-400' : 'text-red-400'}`}>
+                            {tx.amount >= 0 ? '+' : ''}{tx.amount.toLocaleString()} {tx.currency}
+                          </td>
+                          <td className="px-6 py-3 text-sm text-center capitalize">{tx.type.replace('_', ' ')}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
 
                 {/* Pagination */}
-                <div className="flex items-center justify-center gap-2 mt-6">
-                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-[#2a2a2a] transition-colors">
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  
-                  {[1, 2, 3].map(page => (
-                    <button 
-                      key={page} 
-                      className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
-                        page === 1 
-                          ? 'bg-gradient-to-br from-cyan-500 to-blue-500 text-white' 
-                          : 'bg-card border border-border text-muted-foreground hover:text-foreground hover:border-foreground/50'
-                      }`}
+                {txTotalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 mt-6">
+                    <button
+                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-[#2a2a2a] transition-colors"
+                      onClick={() => setTxCurrentPage(p => Math.max(1, p - 1))}
                     >
-                      {page}
+                      <ChevronLeft className="w-4 h-4" />
                     </button>
-                  ))}
-                  
-                  <span className="text-muted-foreground px-1">...</span>
-                  
-                  <button className="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium bg-card border border-border text-muted-foreground hover:text-foreground hover:border-foreground/50 transition-all">
-                    8
-                  </button>
-                  
-                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-[#2a2a2a] transition-colors">
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+
+                    {Array.from({ length: txTotalPages }, (_, i) => i + 1).map(page => (
+                      <button
+                        key={page}
+                        onClick={() => setTxCurrentPage(page)}
+                        className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
+                          page === txCurrentPage
+                            ? 'bg-gradient-to-br from-cyan-500 to-blue-500 text-white'
+                            : 'bg-card border border-border text-muted-foreground hover:text-foreground hover:border-foreground/50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                    <button
+                      className="w-8 h-8 flex items-center justify-center rounded-lg bg-card border border-border text-muted-foreground hover:bg-[#2a2a2a] transition-colors"
+                      onClick={() => setTxCurrentPage(p => Math.min(txTotalPages, p + 1))}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
 
               </div>
             </TabsContent>

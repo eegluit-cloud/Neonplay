@@ -93,7 +93,7 @@ const Slots = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    <SelectValue placeholder="Providers" />
+                    <SelectValue placeholder={t('slots.providers')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
@@ -108,7 +108,7 @@ const Slots = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <LayoutGrid className="w-4 h-4" />
-                    <SelectValue placeholder="Volatility" />
+                    <SelectValue placeholder={t('slots.volatility')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>

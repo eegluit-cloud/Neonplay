@@ -237,7 +237,7 @@ const Promotions = () => {
                     <p className="text-cyan-400 font-semibold text-xs sm:text-sm">{t('promotions.available')}</p>
                   </div>
                   <div>
-                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">Frequency</p>
+                    <p className="text-red-500/60 text-[8px] sm:text-[10px]">{t('promotions.frequency')}</p>
                     <p className="text-white font-semibold text-xs sm:text-sm">{t('promotions.every24h')}</p>
                   </div>
                 </div>
@@ -285,14 +285,14 @@ const Promotions = () => {
 
                 <div className="flex items-center gap-2">
                   <button onClick={() => openBonusModal("Mega Jackpot", "Try your luck at the Mega Jackpot")} className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10 rounded-lg text-gray-300 hover:text-white transition-colors text-[10px] sm:text-xs font-medium">
-                    Details
+                    {t('promotions.details')}
                     <ChevronRight className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => { window.scrollTo(0, 0); navigate('/slots'); }}
                     className="px-3 sm:px-5 py-1.5 sm:py-2 bg-gradient-to-r from-rose-500 to-pink-400 hover:from-rose-600 hover:to-pink-500 text-white font-semibold rounded-lg text-[10px] sm:text-sm transition-all shadow-lg shadow-rose-500/20"
                   >
-                    Play Now
+                    {t('promotions.playNow')}
                   </button>
                 </div>
               </div>
@@ -406,26 +406,26 @@ const Promotions = () => {
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-3">
               <h4 className="text-sm font-semibold text-green-400 flex items-center gap-2">
                 <Coins className="w-4 h-4" />
-                Bonus Details
+                {t('promotions.bonusDetails')}
               </h4>
               <ul className="space-y-2.5 text-xs text-muted-foreground">
                 <li className="flex justify-between items-center">
-                  <span>Bonus Amount:</span>
+                  <span>{t('promotions.bonusAmount')}</span>
                   <span className="text-foreground font-medium flex items-center gap-1">
                     <span className="text-green-400">$10</span>
                   </span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Claim Frequency:</span>
-                  <span className="text-foreground font-medium">Every 24 Hours</span>
+                  <span>{t('promotions.claimFrequency')}</span>
+                  <span className="text-foreground font-medium">{t('promotions.every24Hours')}</span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Play Requirement:</span>
+                  <span>{t('promotions.playRequirement')}</span>
                   <span className="text-foreground font-medium">1x</span>
                 </li>
                 <li className="flex justify-between items-center">
-                  <span>Expires After:</span>
-                  <span className="text-foreground font-medium">7 Days</span>
+                  <span>{t('promotions.expiresAfter')}</span>
+                  <span className="text-foreground font-medium">{t('promotions.sevenDays')}</span>
                 </li>
               </ul>
             </div>
@@ -433,16 +433,16 @@ const Promotions = () => {
             <div className="bg-muted/30 border border-border rounded-xl p-4 space-y-3">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <Info className="w-4 h-4 text-muted-foreground" />
-                Terms & Conditions
+                {t('promotions.termsAndConditions')}
               </h4>
               <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc list-inside">
-                <li>This bonus is available once every 24 hours per registered user.</li>
-                <li>Bonus must be played through 1x before claiming the next daily bonus.</li>
-                <li>Unclaimed bonuses expire after 7 days.</li>
-                <li>All games are eligible for bonus play.</li>
-                <li>Winnings are added to your balance.</li>
-                <li>Management reserves the right to modify or cancel this promotion.</li>
-                <li>Standard terms and conditions apply.</li>
+                <li>{t('promotions.thisBonusIsAvailableOnce')}</li>
+                <li>{t('promotions.bonusMustBePlayedThrough')}</li>
+                <li>{t('promotions.unclaimedBonusesExpireAfter7')}</li>
+                <li>{t('promotions.allGamesAreEligibleFor')}</li>
+                <li>{t('promotions.winningsAreAddedToYour')}</li>
+                <li>{t('promotions.managementReservesTheRightTo')}</li>
+                <li>{t('promotions.standardTermsAndConditionsApply')}</li>
               </ul>
             </div>
 
@@ -450,7 +450,7 @@ const Promotions = () => {
               onClick={() => setBonusModalOpen(false)}
               className="w-full py-3.5 bg-gradient-to-r from-green-500 to-emerald-400 text-white font-bold rounded-xl hover:from-green-600 hover:to-emerald-500 transition-all shadow-lg shadow-green-500/20 text-sm"
             >
-              Claim $10 Bonus
+              {t('promotions.claim10Bonus')}
             </button>
           </div>
         </DialogContent>

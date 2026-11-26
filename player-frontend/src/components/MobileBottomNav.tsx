@@ -2,31 +2,33 @@ import { Menu, Heart, List, Volleyball } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { prefetchRoute } from '@/hooks/useRoutePrefetch';
 
+import { useTranslation } from 'react-i18next';
 interface MobileBottomNavProps {
   onMenuClick: () => void;
 }
 
 export function MobileBottomNav({ onMenuClick }: MobileBottomNavProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   
   const navItems = [
     { 
       id: 'menu', 
-      label: 'Menu', 
+      label: t('mobileBottomNav.menu'), 
       icon: Menu, 
       action: 'menu',
       isActive: false 
     },
     {
       id: 'sports',
-      label: 'Sports',
+      label: t('mobileBottomNav.sports'),
       icon: Volleyball,
       href: '/sports',
       isActive: location.pathname === '/sports'
     },
 {
   id: 'casino',
-  label: 'Casino',
+  label: t('mobileBottomNav.casino'),
   icon: ({ isActive }: { isActive?: boolean }) => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       {/* Back dice */}
@@ -52,7 +54,7 @@ export function MobileBottomNav({ onMenuClick }: MobileBottomNavProps) {
         rx="2" 
         stroke={isActive ? "#f59e0b" : "currentColor"} 
         strokeWidth="2"
-        fill={isActive ? "rgba(34, 211, 238, 0.1)" : "rgba(0,0,0,0.3)"}
+        fill={isActive ? 'rgba(34, 211, 238, 0.1)' : 'rgba(0,0,0,0.3)'}
       />
       <circle cx="6" cy="12" r="1" fill={isActive ? "#f59e0b" : "currentColor"}/>
       <circle cx="9" cy="15" r="1" fill={isActive ? "#f59e0b" : "currentColor"}/>
@@ -64,14 +66,14 @@ export function MobileBottomNav({ onMenuClick }: MobileBottomNavProps) {
     },
     { 
       id: 'bets', 
-      label: 'Bets', 
+      label: t('mobileBottomNav.bets'), 
       icon: List,
       href: '/profile',
       isActive: location.pathname === '/profile'
     },
     { 
       id: 'favorites', 
-      label: 'Favorites', 
+      label: t('mobileBottomNav.favorites'), 
       icon: Heart,
       href: '/favorites',
       isActive: location.pathname === '/favorites'
@@ -79,7 +81,7 @@ export function MobileBottomNav({ onMenuClick }: MobileBottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border safe-bottom md:hidden" role="navigation" aria-label="Mobile navigation">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border safe-bottom md:hidden" role="navigation" aria-label={t('mobileBottomNav.mobileNavigation')}>
       <div className="flex items-center justify-around h-16 px-1">
         {navItems.map((item) => {
           const isMenu = item.action === 'menu';
@@ -112,7 +114,7 @@ export function MobileBottomNav({ onMenuClick }: MobileBottomNavProps) {
                 key={item.id}
                 onClick={onMenuClick}
                 className="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] rounded-lg tap-feedback nav-item-press"
-                aria-label="Open menu"
+                aria-label={t('mobileBottomNav.openMenu')}
               >
                 {content}
               </button>

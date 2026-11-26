@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -196,7 +196,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     overflow-x: hidden;
     min-height: 100vh;
     min-height: 100dvh;
@@ -265,28 +265,28 @@
   /* Based on Home page design - consistent across all pages */
 
   h1 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     font-weight: 700;
     line-height: 1.2;
     @apply text-xl sm:text-2xl md:text-3xl;
   }
 
   h2 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     font-weight: 700;
     line-height: 1.25;
     @apply text-lg sm:text-xl md:text-2xl;
   }
 
   h3 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     font-weight: 600;
     line-height: 1.3;
     @apply text-base sm:text-lg md:text-xl;
   }
 
   h4 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     font-weight: 600;
     line-height: 1.35;
     @apply text-sm sm:text-base md:text-lg;
@@ -294,7 +294,7 @@
 
   h5,
   h6 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Noto Kufi Arabic', sans-serif;
     font-weight: 600;
     line-height: 1.4;
     @apply text-sm md:text-base;
@@ -1654,4 +1654,102 @@ img {
 .social-hover:hover {
   transform: scale(1.1);
   transition: transform 0.2s ease;
+}
+
+/* ========== RTL SUPPORT (best-effort) ========== */
+/* Scope: app shell (header, primary nav/sidebar, form inputs). Not a full
+   systematic audit — deeper/game-specific UI may still look off in RTL. */
+
+[dir="rtl"] body {
+  text-align: right;
+}
+
+/* Form inputs: align typed text to the reading start (right) in Arabic */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+[dir="rtl"] input::placeholder,
+[dir="rtl"] textarea::placeholder {
+  text-align: right;
+}
+
+/* ---- Header bar ---- */
+/* The right-side action cluster is pushed to the end via ml-auto; in RTL
+   the "end" side is the left, so flip the push direction. */
+[dir="rtl"] .header-bar .ml-auto {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+/* Balance dropdown (mobile anchors left-2, desktop anchors md:right-4) */
+[dir="rtl"] .header-bar .left-2 {
+  left: auto;
+  right: 0.5rem;
+}
+
+[dir="rtl"] .header-bar .right-auto {
+  right: auto;
+  left: 0;
+}
+
+@media (min-width: 768px) {
+  [dir="rtl"] .header-bar .md\:left-auto {
+    left: auto;
+    right: 0;
+  }
+
+  [dir="rtl"] .header-bar .md\:right-4 {
+    right: auto;
+    left: 1rem;
+  }
+}
+
+/* Language dropdown menu (anchored right-0 under its trigger) */
+[dir="rtl"] .header-bar .right-0 {
+  right: auto;
+  left: 0;
+}
+
+/* ---- Primary nav sidebar ---- */
+/* The sidebar is fixed to the left edge on all breakpoints; mirror it to
+   the right edge so it sits on the reading-start side in RTL. */
+[dir="rtl"] aside[aria-label="Main navigation"] {
+  left: auto;
+  right: 0;
+}
+
+/* Content offset that compensates for the desktop sidebar width
+   (md:ml-56 when expanded, md:ml-16 when collapsed) — mirror to the right. */
+@media (min-width: 768px) {
+  [dir="rtl"] .md\:ml-56 {
+    margin-left: 0;
+    margin-right: 14rem;
+  }
+
+  [dir="rtl"] .md\:ml-16 {
+    margin-left: 0;
+    margin-right: 4rem;
+  }
+}
+
+/* ================================================
+   Moroccan zellige-tile motif (brand-colored)
+   Classic 8-pointed star: two overlapping squares,
+   one rotated 45deg, rendered in the site's own
+   cyan/gold accent colors so it reads as part of
+   the existing Neon Play identity rather than a
+   clashing add-on.
+   ================================================ */
+.moroccan-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect x='15' y='15' width='30' height='30' fill='none' stroke='%2321d5ed' stroke-opacity='0.16' stroke-width='1'/%3E%3Crect x='15' y='15' width='30' height='30' fill='none' stroke='%23ffb300' stroke-opacity='0.14' stroke-width='1' transform='rotate(45 30 30)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.moroccan-border {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='16'%3E%3Cpath d='M0 8 L10 0 L20 8 L10 16 Z M20 8 L30 0 L40 8 L30 16 Z' fill='none' stroke='%2321d5ed' stroke-opacity='0.4' stroke-width='1'/%3E%3Ccircle cx='10' cy='8' r='1.5' fill='%23ffb300' fill-opacity='0.5'/%3E%3Ccircle cx='30' cy='8' r='1.5' fill='%23ffb300' fill-opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  height: 16px;
 }

@@ -6,6 +6,8 @@ import { useWallet } from '@/contexts/AppModeContext';
 import confetti from 'canvas-confetti';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
+import { LITERAL } from '@/i18n';
 interface RedeemPrizesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -48,6 +50,7 @@ const categories = [
 ];
 
 export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesModalProps) {
+  const { t } = useTranslation();
   const { balances, updateBalance, addActivity, formatCurrency } = useWallet();
 
   const [step, setStep] = useState<Step>('select-prize');
@@ -141,9 +144,9 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
             )}
             <Trophy className="w-6 h-6 text-amber-400" />
             <div>
-              <h2 className="text-lg font-bold text-foreground">Redeem Prizes</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('redeemPrizesModal.redeemPrizes')}</h2>
               <p className="text-xs text-muted-foreground">
-                Your USDC Balance: <span className="text-amber-400 font-semibold">{formatUSDC(usdcBalance)}</span>
+                {t('redeemPrizesModal.yourUsdcBalance')}{' '}<span className="text-amber-400 font-semibold">{formatUSDC(usdcBalance)}</span>
               </p>
             </div>
           </div>
@@ -169,7 +172,7 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
                         : "bg-muted text-muted-foreground hover:bg-muted/80"
                     )}
                   >
-                    {cat.label}
+                    {t(cat.label, LITERAL)}
                   </button>
                 ))}
               </div>
@@ -193,14 +196,14 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
                       {prize.popular && (
                         <div className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                           <Star className="w-3 h-3" />
-                          Popular
+                          {t('redeemPrizesModal.popular')}
                         </div>
                       )}
                       <div className="flex items-start gap-3">
                         <div className="text-3xl">{prize.image}</div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-foreground truncate">{prize.name}</h3>
-                          <p className="text-xs text-muted-foreground truncate">{prize.description}</p>
+                          <h3 className="font-semibold text-foreground truncate">{t(prize.name, LITERAL)}</h3>
+                          <p className="text-xs text-muted-foreground truncate">{t(prize.description, LITERAL)}</p>
                           <div className="flex items-center gap-1 mt-2">
                             <Coins className="w-4 h-4 text-amber-400" />
                             <span className={cn(
@@ -223,7 +226,7 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
 
               {filteredPrizes.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
-                  No prizes available in this category.
+                  {t('redeemPrizesModal.noPrizesAvailableInThis')}
                 </div>
               )}
             </div>
@@ -245,23 +248,22 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
               {/* Balance Summary */}
               <div className="bg-muted/50 rounded-xl p-4 space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Current Balance</span>
+                  <span className="text-muted-foreground">{t('redeemPrizesModal.currentBalance')}</span>
                   <span className="font-semibold text-foreground">{formatUSDC(usdcBalance)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Prize Cost</span>
+                  <span className="text-muted-foreground">{t('redeemPrizesModal.prizeCost')}</span>
                   <span className="font-semibold text-red-400">-{formatUSDC(selectedPrize.usdcCost)}</span>
                 </div>
                 <div className="border-t border-border pt-3 flex justify-between">
-                  <span className="font-medium text-foreground">Remaining Balance</span>
+                  <span className="font-medium text-foreground">{t('redeemPrizesModal.remainingBalance')}</span>
                   <span className="font-bold text-foreground">{formatUSDC(usdcBalance - selectedPrize.usdcCost)}</span>
                 </div>
               </div>
 
               {/* Terms */}
               <p className="text-xs text-muted-foreground text-center">
-                By confirming, you agree to the prize redemption terms. Prizes are typically delivered within 3-5 business days. 
-                Gift cards will be sent to your registered email.
+                {t('redeemPrizesModal.byConfirmingYouAgreeTo')}
               </p>
 
               {/* Confirm Button */}
@@ -270,7 +272,7 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
                 className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold"
               >
                 <Gift className="w-5 h-5 mr-2" />
-                Confirm Redemption
+                {t('redeemPrizesModal.confirmRedemption')}
               </Button>
             </div>
           )}
@@ -278,8 +280,8 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
           {step === 'processing' && (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-12 h-12 text-amber-400 animate-spin mb-4" />
-              <p className="text-lg font-semibold text-foreground">Processing your redemption...</p>
-              <p className="text-sm text-muted-foreground">Please wait while we confirm your prize.</p>
+              <p className="text-lg font-semibold text-foreground">{t('redeemPrizesModal.processingYourRedemption')}</p>
+              <p className="text-sm text-muted-foreground">{t('redeemPrizesModal.pleaseWaitWhileWeConfirm')}</p>
             </div>
           )}
 
@@ -289,23 +291,22 @@ export function RedeemPrizesModal({ isOpen, onClose, onSuccess }: RedeemPrizesMo
                 <Check className="w-8 h-8 text-white" />
               </div>
               <Sparkles className="w-8 h-8 text-amber-400 mb-2" />
-              <h3 className="text-2xl font-bold text-foreground mb-2">Prize Redeemed!</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-2">{t('redeemPrizesModal.prizeRedeemed')}</h3>
               <p className="text-muted-foreground mb-4 max-w-sm">
-                Your <span className="text-foreground font-semibold">{selectedPrize.name}</span> redemption has been confirmed. 
-                Check your email for delivery details.
+                {t('redeemPrizesModal.your')}{' '}<span className="text-foreground font-semibold">{selectedPrize.name}</span>{' '}{t('redeemPrizesModal.redemptionHasBeenConfirmedCheck')}
               </p>
               <div className="bg-muted/50 rounded-xl p-4 w-full max-w-xs mb-6">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">USDC Spent</span>
+                  <span className="text-muted-foreground">{t('redeemPrizesModal.usdcSpent')}</span>
                   <span className="font-semibold text-foreground">{formatUSDC(selectedPrize.usdcCost)}</span>
                 </div>
                 <div className="flex justify-between text-sm mt-2">
-                  <span className="text-muted-foreground">New Balance</span>
+                  <span className="text-muted-foreground">{t('redeemPrizesModal.newBalance')}</span>
                   <span className="font-bold text-amber-400">{formatUSDC(usdcBalance)}</span>
                 </div>
               </div>
               <Button onClick={onClose} className="bg-primary hover:bg-primary/90">
-                Done
+                {t('redeemPrizesModal.done')}
               </Button>
             </div>
           )}

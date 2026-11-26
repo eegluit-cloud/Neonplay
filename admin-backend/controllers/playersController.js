@@ -298,6 +298,7 @@ const adjustBalance = async (req, res) => {
         userId: playerId,
         walletId: user.wallet.id,
         type: 'adjustment',
+        category: 'other',
         currency: currency,
         amount: parseFloat(amount),
         usdcAmount: parseFloat(amount), // TODO: Apply proper exchange rate

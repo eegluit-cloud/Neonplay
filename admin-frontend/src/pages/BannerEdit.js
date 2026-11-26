@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LITERAL } from '../i18n';
 import { getBanner, createBanner, updateBanner, uploadImage } from '../services/api';
 
 const hint = { fontSize: '0.72rem', color: 'var(--gray)', marginTop: '3px', lineHeight: 1.4 };
@@ -91,7 +92,7 @@ const BannerEdit = () => {
           setCustomCtaLink(b.ctaLink);
         }
       } catch {
-        alert('Failed to load banner');
+        alert(t('bannerEdit.failedToLoadBanner'));
         navigate('/banners');
       } finally {
         setLoading(false);
@@ -113,7 +114,7 @@ const BannerEdit = () => {
       // Relative paths (local disk) need the full admin-backend base URL
       const imageUrl = r.imageUrl?.startsWith('/') ? `${API_BASE}${r.imageUrl}` : r.imageUrl;
       set('imageUrl', imageUrl);
-    } catch { alert('Failed to upload image'); }
+    } catch { alert(t('bannerEdit.failedToUploadImage')); }
     finally { setUploading(false); }
   };
 
@@ -145,7 +146,7 @@ const BannerEdit = () => {
         await updateBanner(bannerId, payload);
       }
     } catch (err) {
-      alert('Failed to save: ' + (err.message || 'Unknown error'));
+      alert('Failed to save: ' + (err.message || t('bannerEdit.unknownError')));
     } finally {
       setSaving(false);
     }
@@ -185,14 +186,14 @@ const BannerEdit = () => {
                 <div className="form-group">
                   <label className="form-label">{t('banners.titleLabel')} *</label>
                   <input className="form-input" value={form.title} onChange={e => set('title', e.target.value)}
-                    required placeholder="e.g. Welcome Bonus — Up to $500" />
-                  <div style={hint}>Main heading shown on the banner (bold, large text).</div>
+                    required placeholder={t('bannerEdit.eGWelcomeBonusUp')} />
+                  <div style={hint}>{t('bannerEdit.mainHeadingShownOnThe')}</div>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('banners.subtitleEyebrow')}</label>
                   <input className="form-input" value={form.subtitle} onChange={e => set('subtitle', e.target.value)}
-                    placeholder="e.g. LIMITED TIME OFFER" />
-                  <div style={hint}>Small text shown above the title (e.g. uppercase label).</div>
+                    placeholder={t('bannerEdit.eGLimitedTimeOffer')} />
+                  <div style={hint}>{t('bannerEdit.smallTextShownAboveThe')}</div>
                 </div>
               </div>
 
@@ -200,8 +201,8 @@ const BannerEdit = () => {
                 <div className="form-group">
                   <label className="form-label">{t('banners.ctaButtonText')}</label>
                   <input className="form-input" value={form.ctaText} onChange={e => set('ctaText', e.target.value)}
-                    placeholder="e.g. Claim Now" />
-                  <div style={hint}>Text for the call-to-action button. Leave blank to hide the button.</div>
+                    placeholder={t('bannerEdit.eGClaimNow')} />
+                  <div style={hint}>{t('bannerEdit.textForTheCallTo')}</div>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('banners.targetPage')}</label>
@@ -210,14 +211,14 @@ const BannerEdit = () => {
                       if (e.target.value === '__custom__') { setCtaLinkMode('custom'); }
                       else { setCtaLinkMode('preset'); set('ctaLink', e.target.value); }
                     }}>
-                    <option value="">No redirect</option>
-                    {TARGET_PAGES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                    <option value="">{t('bannerEdit.noRedirect')}</option>
+                    {TARGET_PAGES.map(p => <option key={p.value} value={p.value}>{t(p.label, LITERAL)}</option>)}
                   </select>
                   {ctaLinkMode === 'custom' && (
                     <input className="form-input" style={{ marginTop: '6px' }} value={customCtaLink}
-                      onChange={e => setCustomCtaLink(e.target.value)} placeholder="/page/my-page or https://..." />
+                      onChange={e => setCustomCtaLink(e.target.value)} placeholder={t('bannerEdit.pageMyPageOrHttps')} />
                   )}
-                  <div style={hint}>Where the user goes when they click the banner.</div>
+                  <div style={hint}>{t('bannerEdit.whereTheUserGoesWhen')}</div>
                 </div>
               </div>
             </div>
@@ -230,14 +231,14 @@ const BannerEdit = () => {
                 <label className="form-label">{t('banners.uploadImage')}</label>
                 <input type="file" className="form-input" accept="image/jpeg,image/png,image/webp,image/gif"
                   onChange={handleImageUpload} disabled={uploading} />
-                <div style={hint}>Recommended: 1200×500px or 16:5 ratio. Max 5MB. JPG/PNG/WebP.</div>
-                {uploading && <div style={{ ...hint, color: 'var(--primary)' }}>Uploading…</div>}
+                <div style={hint}>{t('bannerEdit.recommended1200500pxOr16')}</div>
+                {uploading && <div style={{ ...hint, color: 'var(--primary)' }}>{t('bannerEdit.uploading')}</div>}
                 {form.imageUrl && (
                   <div style={{ marginTop: '8px' }}>
-                    <div style={{ ...hint, marginBottom: '4px' }}>Current URL: <code style={{ background: '#f3f4f6', padding: '1px 5px', borderRadius: '3px' }}>{form.imageUrl}</code></div>
+                    <div style={{ ...hint, marginBottom: '4px' }}>{t('bannerEdit.currentUrl')}{' '}<code style={{ background: '#f3f4f6', padding: '1px 5px', borderRadius: '3px' }}>{form.imageUrl}</code></div>
                     <button type="button" onClick={() => set('imageUrl', '')}
                       style={{ fontSize: '0.75rem', color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-                      ✕ Remove image
+                      {t('bannerEdit.removeImage')}
                     </button>
                   </div>
                 )}
@@ -247,15 +248,15 @@ const BannerEdit = () => {
                 <label className="form-label">{t('banners.orImageUrl')}</label>
                 <input className="form-input" value={form.imageUrl} onChange={e => set('imageUrl', e.target.value)}
                   placeholder="https://cdn.example.com/banner.jpg" />
-                <div style={hint}>Paste an external image URL instead of uploading.</div>
+                <div style={hint}>{t('bannerEdit.pasteAnExternalImageUrl')}</div>
               </div>
 
               <div className="form-group">
                 <label className="form-label">{t('banners.backgroundGradient')}</label>
                 <input className="form-input" value={form.backgroundGradient}
                   onChange={e => set('backgroundGradient', e.target.value)}
-                  placeholder="linear-gradient(135deg, #6366f1, #8b5cf6)" />
-                <div style={hint}>Used as banner background when there's no image. Any valid CSS gradient.</div>
+                  placeholder={t('bannerEdit.linearGradient135deg6366f18b5cf6')} />
+                <div style={hint}>{t('bannerEdit.usedAsBannerBackgroundWhen')}</div>
               </div>
             </div>
 
@@ -267,18 +268,18 @@ const BannerEdit = () => {
                 <div className="form-group">
                   <label className="form-label">{t('banners.displayPage')}</label>
                   <select className="form-select" value={form.displayPage} onChange={e => set('displayPage', e.target.value)}>
-                    {DISPLAY_PAGES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                    {DISPLAY_PAGES.map(p => <option key={p.value} value={p.value}>{t(p.label, LITERAL)}</option>)}
                   </select>
-                  <div style={hint}>Which page in the player app shows this banner.</div>
+                  <div style={hint}>{t('bannerEdit.whichPageInThePlayer')}</div>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('banners.targetAudience')}</label>
                   <select className="form-select" value={form.targetAudience} onChange={e => set('targetAudience', e.target.value)}>
-                    <option value="all">Everyone</option>
-                    <option value="authenticated">Logged-in only</option>
-                    <option value="guest">Guests only</option>
+                    <option value="all">{t('bannerEdit.everyone')}</option>
+                    <option value="authenticated">{t('bannerEdit.loggedInOnly')}</option>
+                    <option value="guest">{t('bannerEdit.guestsOnly')}</option>
                   </select>
-                  <div style={hint}>Who sees this banner.</div>
+                  <div style={hint}>{t('bannerEdit.whoSeesThisBanner')}</div>
                 </div>
               </div>
 
@@ -286,18 +287,18 @@ const BannerEdit = () => {
                 <div className="form-group">
                   <label className="form-label">{t('banners.platform')}</label>
                   <select className="form-select" value={form.platform} onChange={e => set('platform', e.target.value)}>
-                    <option value="all">All Devices</option>
-                    <option value="desktop">Desktop only</option>
-                    <option value="mobile">Mobile only</option>
-                    <option value="tablet">Tablet only</option>
+                    <option value="all">{t('bannerEdit.allDevices')}</option>
+                    <option value="desktop">{t('bannerEdit.desktopOnly')}</option>
+                    <option value="mobile">{t('bannerEdit.mobileOnly')}</option>
+                    <option value="tablet">{t('bannerEdit.tabletOnly')}</option>
                   </select>
-                  <div style={hint}>Which device sizes show this banner.</div>
+                  <div style={hint}>{t('bannerEdit.whichDeviceSizesShowThis')}</div>
                 </div>
                 <div className="form-group" style={{ gridColumn: 'span 2' }}>
                   <label className="form-label">{t('banners.sortOrderLabel')}</label>
                   <input type="number" className="form-input" value={form.sortOrder}
                     onChange={e => set('sortOrder', e.target.value)} min="0" />
-                  <div style={hint}>Lower = shown first. Drag to reorder on list page.</div>
+                  <div style={hint}>{t('bannerEdit.lowerShownFirstDragTo')}</div>
                 </div>
               </div>
 
@@ -306,13 +307,13 @@ const BannerEdit = () => {
                   <label className="form-label">{t('banners.activeFrom')}</label>
                   <input type="datetime-local" className="form-input" value={form.startsAt}
                     onChange={e => set('startsAt', e.target.value)} />
-                  <div style={hint}>Leave blank to show immediately.</div>
+                  <div style={hint}>{t('bannerEdit.leaveBlankToShowImmediately')}</div>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('banners.activeUntil')}</label>
                   <input type="datetime-local" className="form-input" value={form.endsAt}
                     onChange={e => set('endsAt', e.target.value)} />
-                  <div style={hint}>Leave blank to show indefinitely.</div>
+                  <div style={hint}>{t('bannerEdit.leaveBlankToShowIndefinitely')}</div>
                 </div>
               </div>
             </div>
@@ -365,16 +366,16 @@ const BannerEdit = () => {
 
               {/* Target URL display */}
               <div style={{ marginTop: '12px', fontSize: '0.78rem', color: 'var(--gray)' }}>
-                <strong>Clicks to:</strong>{' '}
+                <strong>{t('bannerEdit.clicksTo')}</strong>{' '}
                 {resolvedCtaLink
                   ? <code style={{ background: '#f3f4f6', padding: '1px 6px', borderRadius: '4px' }}>{resolvedCtaLink}</code>
-                  : <em>No redirect</em>
+                  : <em>{t('bannerEdit.noRedirect')}</em>
                 }
               </div>
               <div style={{ marginTop: '6px', fontSize: '0.78rem', color: 'var(--gray)' }}>
-                <strong>Page:</strong> {DISPLAY_PAGES.find(p => p.value === form.displayPage)?.label || form.displayPage}
-                &nbsp;·&nbsp; <strong>Platform:</strong> {form.platform}
-                &nbsp;·&nbsp; <strong>Audience:</strong> {form.targetAudience}
+                <strong>{t('bannerEdit.page')}</strong> {t(DISPLAY_PAGES.find(p => p.value === form.displayPage)?.label || form.displayPage, LITERAL)}
+                &nbsp;·&nbsp; <strong>{t('bannerEdit.platform')}</strong> {form.platform}
+                &nbsp;·&nbsp; <strong>{t('bannerEdit.audience')}</strong> {form.targetAudience}
               </div>
             </div>
 

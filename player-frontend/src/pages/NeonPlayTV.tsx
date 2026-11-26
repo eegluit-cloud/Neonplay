@@ -9,7 +9,9 @@ import { Play, Calendar, Clock, Eye, ChevronRight, ChevronLeft, Radio, Loader2 }
 import neonplayTvIcon from '@/assets/neonplay-tv-icon.png';
 import { useContentVideos, useContentCategories, useLiveVideos } from '@/hooks/useContent';
 
+import { useTranslation } from 'react-i18next';
 const NeonPlayTV = () => {
+  const { t } = useTranslation();
   const { sidebarOpen, toggleSidebar } = useSidebar();
   const [signInOpen, setSignInOpen] = useState(false);
   const [signUpOpen, setSignUpOpen] = useState(false);
@@ -98,7 +100,7 @@ const NeonPlayTV = () => {
       
       <div className={`transition-all duration-300 pt-14 md:pt-16 pb-20 md:pb-0 ${sidebarOpen ? 'md:ml-56' : 'md:ml-16'}`}>
         <main className="p-3 md:p-4 lg:p-6 space-y-4 md:space-y-6 overflow-x-hidden page-transition-enter max-w-full">
-          <MobilePageHeader title="NeonPlay TV" />
+          <MobilePageHeader title={t('neonPlayTV.neonplayTv')} />
 
           {/* Loading State */}
           {isLoading && (
@@ -113,10 +115,10 @@ const NeonPlayTV = () => {
           <div className="relative rounded-xl md:rounded-2xl overflow-hidden bg-gradient-to-br from-rose-950/50 via-card to-card border border-rose-500/20">
             {/* NeonPlay TV Header */}
             <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4 border-b border-border/50">
-              <img src={neonplayTvIcon} alt="NeonPlay TV" className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl" />
+              <img src={neonplayTvIcon} alt={t('neonPlayTV.neonplayTv')} className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl" />
               <div className="flex-1 min-w-0">
-                <h1 className="text-base md:text-xl font-bold text-foreground">NeonPlay TV</h1>
-                <p className="text-xs md:text-sm text-muted-foreground truncate">Watch Live & On-Demand</p>
+                <h1 className="text-base md:text-xl font-bold text-foreground">{t('neonPlayTV.neonplayTv')}</h1>
+                <p className="text-xs md:text-sm text-muted-foreground truncate">{t('neonPlayTV.watchLiveAndOnDemand')}</p>
               </div>
               {isLiveStreamActive && (
                 <div className="flex items-center gap-1.5 md:gap-2 bg-rose-500/20 text-rose-400 px-2 md:px-3 py-1 md:py-1.5 rounded-full shrink-0">
@@ -131,7 +133,7 @@ const NeonPlayTV = () => {
               <div className="absolute inset-0 flex items-center justify-center">
                 <img 
                   src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&h=675&fit=crop" 
-                  alt="Live Stream" 
+                  alt={t('neonPlayTV.liveStream')} 
                   className="w-full h-full object-cover opacity-60"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
@@ -152,7 +154,7 @@ const NeonPlayTV = () => {
                     </div>
                     <div className="bg-black/60 backdrop-blur-sm text-white px-2 md:px-3 py-0.5 md:py-1 rounded text-xs md:text-sm">
                       <Eye className="w-3 h-3 md:w-4 md:h-4 inline mr-1" />
-                      <span className="hidden sm:inline">2,847 watching</span>
+                      <span className="hidden sm:inline">{t('neonPlayTV.n2847Watching')}</span>
                       <span className="sm:hidden">2.8K</span>
                     </div>
                   </div>
@@ -161,10 +163,10 @@ const NeonPlayTV = () => {
                 {/* Stream Info */}
                 <div className="absolute bottom-2 md:bottom-4 left-2 md:left-4 right-2 md:right-4">
                   <h2 className="text-white text-sm md:text-xl font-bold mb-0.5 md:mb-1 line-clamp-1">
-                    {activeLiveStream ? `🔴 ${activeLiveStream.title}` : '🔴 Weekly Tournament - Grand Finals'}
+                    {activeLiveStream ? `🔴 ${activeLiveStream.title}` : t('neonPlayTV.weeklyTournamentGrandFinals')}
                   </h2>
                   <p className="text-white/70 text-xs md:text-sm line-clamp-1 md:line-clamp-none">
-                    {activeLiveStream?.description || 'Watch our top players compete for the championship!'}
+                    {activeLiveStream?.description || t('neonPlayTV.watchOurTopPlayersCompete')}
                   </p>
                 </div>
               </div>
@@ -191,9 +193,9 @@ const NeonPlayTV = () => {
           {/* Episodes Grid */}
           <div>
             <div className="flex items-center justify-between mb-3 md:mb-4">
-              <h2 className="text-base md:text-lg font-bold text-foreground">Past Episodes</h2>
+              <h2 className="text-base md:text-lg font-bold text-foreground">{t('neonPlayTV.pastEpisodes')}</h2>
               <button className="text-rose-400 text-xs md:text-sm font-medium flex items-center gap-0.5 md:gap-1 hover:text-rose-300 transition-colors">
-                View All <ChevronRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                {t('neonPlayTV.viewAll')}{' '}<ChevronRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
               </button>
             </div>
             

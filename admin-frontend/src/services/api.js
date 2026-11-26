@@ -41,7 +41,7 @@ class ApiService {
       if (!response.ok) {
         if (response.status === 401) {
           this.removeToken();
-          window.location.href = '/login';
+          window.location.href = `${process.env.PUBLIC_URL || ''}/login`;
         }
         throw new Error(data.error || 'Request failed');
       }
@@ -92,6 +92,7 @@ export const getActivityLogs = (params) => api.get(`/auth/activity-logs?${new UR
 
 // Dashboard / Reports
 export const getDashboardSummary = () => api.get('/reports/dashboard');
+export const getDashboardMetrics = (params) => api.get(`/reports/dashboard-metrics?${new URLSearchParams(params || {})}`);
 export const getTransactionReport = (params) => api.get(`/reports/transactions?${new URLSearchParams(params)}`);
 export const getBankingReport = (params) => api.get(`/reports/banking?${new URLSearchParams(params)}`);
 export const getBonusReport = (params) => api.get(`/reports/bonuses?${new URLSearchParams(params)}`);
@@ -232,6 +233,45 @@ export const deleteVipTier = (tierId) => api.delete(`/vip/tiers/${tierId}`);
 export const getVipStats = () => api.get('/vip/stats');
 export const getVipPageContent = () => api.get('/vip/page-content');
 export const updateVipPageContent = (content) => api.put('/vip/page-content', { content });
+
+// Sports Management
+export const getSportsList = () => api.get('/sports/sports');
+export const createSport = (data) => api.post('/sports/sports', data);
+export const updateSportEntry = (sportId, data) => api.put(`/sports/sports/${sportId}`, data);
+export const deleteSportEntry = (sportId) => api.delete(`/sports/sports/${sportId}`);
+
+export const getLeaguesList = (params) => api.get(`/sports/leagues?${new URLSearchParams(params || {})}`);
+export const createLeagueEntry = (data) => api.post('/sports/leagues', data);
+export const updateLeagueEntry = (leagueId, data) => api.put(`/sports/leagues/${leagueId}`, data);
+export const deleteLeagueEntry = (leagueId) => api.delete(`/sports/leagues/${leagueId}`);
+
+export const getTeamsList = (params) => api.get(`/sports/teams?${new URLSearchParams(params || {})}`);
+export const createTeamEntry = (data) => api.post('/sports/teams', data);
+export const updateTeamEntry = (teamId, data) => api.put(`/sports/teams/${teamId}`, data);
+export const deleteTeamEntry = (teamId) => api.delete(`/sports/teams/${teamId}`);
+
+export const getMatchesList = (params) => api.get(`/sports/matches?${new URLSearchParams(params || {})}`);
+export const getMatchDetail = (matchId) => api.get(`/sports/matches/${matchId}`);
+export const createMatchEntry = (data) => api.post('/sports/matches', data);
+export const updateMatchEntry = (matchId, data) => api.put(`/sports/matches/${matchId}`, data);
+export const deleteMatchEntry = (matchId) => api.delete(`/sports/matches/${matchId}`);
+export const settleMatchEntry = (matchId, data) => api.post(`/sports/matches/${matchId}/settle`, data);
+export const voidMatchEntry = (matchId) => api.post(`/sports/matches/${matchId}/void`, {});
+
+export const createMarketEntry = (matchId, data) => api.post(`/sports/matches/${matchId}/markets`, data);
+export const updateMarketEntry = (marketId, data) => api.put(`/sports/markets/${marketId}`, data);
+export const deleteMarketEntry = (marketId) => api.delete(`/sports/markets/${marketId}`);
+export const createOddEntry = (marketId, data) => api.post(`/sports/markets/${marketId}/odds`, data);
+export const updateOddEntry = (oddId, data) => api.put(`/sports/odds/${oddId}`, data);
+export const deleteOddEntry = (oddId) => api.delete(`/sports/odds/${oddId}`);
+
+export const getSportsBets = (params) => api.get(`/sports/bets?${new URLSearchParams(params || {})}`);
+export const overrideSettleSportsBet = (betId, data) => api.post(`/sports/bets/${betId}/settle`, data);
+
+// Originals Games (round history + fairness audit)
+export const getOriginalsGameKeys = () => api.get('/originals/games');
+export const getOriginalsRounds = (gameKey, params) => api.get(`/originals/${gameKey}/rounds?${new URLSearchParams(params || {})}`);
+export const getOriginalsRoundDetail = (gameKey, roundId) => api.get(`/originals/${gameKey}/rounds/${roundId}`);
 
 export { api };
 export default api;

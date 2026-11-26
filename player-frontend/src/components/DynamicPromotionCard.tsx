@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { promotionsApi, bonusApi } from '@/lib/api';
 import { toast } from 'sonner';
 
+import { useTranslation } from 'react-i18next';
 export interface WageringProgress {
     wagered: number;           // USDC wagered so far
     target: number;            // USDC required (bonusAmountUsdc × wageringRequirement)
@@ -32,6 +33,7 @@ interface EligibleGame {
 }
 
 export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wageringProgress }: DynamicPromotionCardProps) {
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const [isClaiming, setIsClaiming] = useState(false);
     const [showGames, setShowGames] = useState(false);
@@ -46,13 +48,13 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
         try {
             const res = await promotionsApi.claim(promotion.slug);
             if (res.data?.wagerFirst) {
-                toast.success('Bonus activated! Wager to unlock your reward.');
+                toast.success(t('dynamicPromotionCard.bonusActivatedWagerToUnlock'));
             } else {
-                toast.success('Bonus claimed! Funds added to your wallet.');
+                toast.success(t('dynamicPromotionCard.bonusClaimedFundsAddedTo'));
             }
             if (onClaim) onClaim();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Failed to claim promotion');
+            toast.error(error.response?.data?.message || t('dynamicPromotionCard.failedToClaimPromotion'));
         } finally {
             setIsClaiming(false);
         }
@@ -63,10 +65,10 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
         setIsClaiming(true);
         try {
             await bonusApi.claimUserBonus(wageringProgress.userPromotionId);
-            toast.success('Bonus claimed! Funds added to your wallet.');
+            toast.success(t('dynamicPromotionCard.bonusClaimedFundsAddedTo'));
             if (onClaim) onClaim();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Failed to claim bonus');
+            toast.error(error.response?.data?.message || t('dynamicPromotionCard.failedToClaimBonus'));
         } finally {
             setIsClaiming(false);
         }
@@ -171,7 +173,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                     </div>
                     {promotion.isActive && (
                         <span className="px-2 py-1 bg-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider rounded-md border border-green-500/20">
-                            Active
+                            {t('dynamicPromotionCard.active')}
                         </span>
                     )}
                 </div>
@@ -182,18 +184,18 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                         {promotion.name}
                     </h3>
                     <p className="text-white/70 text-sm mb-4 line-clamp-2">
-                        {promotion.description || "Limited time offer! Claim your bonus now."}
+                        {promotion.description || t('dynamicPromotionCard.limitedTimeOfferClaimYour')}
                     </p>
 
                     {/* Stats Bar */}
                     <div className="grid grid-cols-2 gap-2 mb-4">
                         <div className="bg-black/20 rounded-lg p-2 backdrop-blur-sm">
-                            <p className="text-white/50 text-[10px] uppercase tracking-wider">Bonus</p>
+                            <p className="text-white/50 text-[10px] uppercase tracking-wider">{t('dynamicPromotionCard.bonus')}</p>
                             <p className="text-white font-bold">{getAmountDisplay()}</p>
                         </div>
                         {promotion.wageringRequirement && (
                             <div className="bg-black/20 rounded-lg p-2 backdrop-blur-sm">
-                                <p className="text-white/50 text-[10px] uppercase tracking-wider">Wager</p>
+                                <p className="text-white/50 text-[10px] uppercase tracking-wider">{t('dynamicPromotionCard.wager')}</p>
                                 <p className="text-white font-bold">{promotion.wageringRequirement}x</p>
                             </div>
                         )}
@@ -203,7 +205,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                     {wageringIncomplete && (
                         <div className="mb-3">
                             <div className="flex justify-between items-center mb-1">
-                                <p className="text-white/60 text-[10px] uppercase tracking-wider">Wagering Progress</p>
+                                <p className="text-white/60 text-[10px] uppercase tracking-wider">{t('dynamicPromotionCard.wageringProgress')}</p>
                                 <p className="text-white/80 text-[10px] font-semibold">{progressPct.toFixed(0)}%</p>
                             </div>
                             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
@@ -213,7 +215,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                                 />
                             </div>
                             <p className="text-white/50 text-[10px] mt-1">
-                                {Number(wageringProgress!.wagered).toFixed(2)} / {Number(wageringProgress!.target).toFixed(2)} USDC wagered
+                                {Number(wageringProgress!.wagered).toFixed(2)} / {Number(wageringProgress!.target).toFixed(2)}{' '}{t('dynamicPromotionCard.usdcWagered')}
                                 {Number(remaining) > 0 && ` · ${remaining} USDC remaining`}
                             </p>
                             {wageringProgress?.userPromotionId && (
@@ -222,7 +224,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                                     className="flex items-center gap-1 mt-2 text-amber-400/80 hover:text-amber-400 text-[10px] font-semibold transition-colors"
                                 >
                                     <GamepadIcon className="w-3 h-3" />
-                                    View eligible games
+                                    {t('dynamicPromotionCard.viewEligibleGames')}
                                     <ChevronRight className="w-3 h-3" />
                                 </button>
                             )}
@@ -235,7 +237,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                     {promotion.endsAt && (
                         <div className="flex items-center gap-1.5 text-xs text-white/60">
                             <Calendar className="w-3.5 h-3.5" />
-                            <span>Expires {new Date(promotion.endsAt).toLocaleDateString()}</span>
+                            <span>{t('dynamicPromotionCard.expires')}{' '}{new Date(promotion.endsAt).toLocaleDateString()}</span>
                         </div>
                     )}
 
@@ -243,7 +245,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                         // Wagering still in progress — show remaining wager
                         <div className="ml-auto text-right">
                             <span className="px-3 py-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold rounded-md">
-                                Wager {remaining} USDC to unlock
+                                {t('dynamicPromotionCard.wager')}{' '}{remaining}{' '}{t('dynamicPromotionCard.usdcToUnlock')}
                             </span>
                         </div>
                     ) : wageringDoneAwaitingClaim ? (
@@ -257,10 +259,10 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                             {isClaiming ? (
                                 <>
                                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></span>
-                                    Claiming...
+                                    {t('dynamicPromotionCard.claiming')}
                                 </>
                             ) : (
-                                '🎉 Claim Bonus'
+                                t('dynamicPromotionCard.claimBonus')
                             )}
                         </Button>
                     ) : isClaimed ? (
@@ -270,7 +272,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                             size="sm"
                             className="ml-auto bg-green-500/20 text-green-400 border border-green-500/30 font-bold cursor-default"
                         >
-                            ✓ Claimed
+                            {t('dynamicPromotionCard.claimed')}
                         </Button>
                     ) : (
                         <Button
@@ -282,12 +284,12 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                             {isClaiming ? (
                                 <>
                                     <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin mr-2"></span>
-                                    Activating...
+                                    {t('dynamicPromotionCard.activating')}
                                 </>
                             ) : promotion.wageringRequirement ? (
-                                'Activate Bonus'
+                                t('dynamicPromotionCard.activateBonus')
                             ) : (
-                                'Claim Now'
+                                t('dynamicPromotionCard.claimNow')
                             )}
                         </Button>
                     )}
@@ -301,12 +303,12 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                 <SheetHeader className="mb-4">
                     <SheetTitle className="text-white flex items-center gap-2">
                         <GamepadIcon className="w-5 h-5 text-amber-400" />
-                        Eligible Games for Wagering
+                        {t('dynamicPromotionCard.eligibleGamesForWagering')}
                     </SheetTitle>
                     <p className="text-zinc-400 text-sm">
                         {!hasWhitelist
-                            ? 'All games count toward your wagering requirement at 100%.'
-                            : 'Only these games count toward your wagering requirement.'}
+                            ? t('dynamicPromotionCard.allGamesCountTowardYour')
+                            : t('dynamicPromotionCard.onlyTheseGamesCountToward')}
                     </p>
                 </SheetHeader>
 
@@ -317,12 +319,12 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                 ) : !hasWhitelist ? (
                     <div className="text-center py-10">
                         <GamepadIcon className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
-                        <p className="text-zinc-300 font-semibold">All games are eligible</p>
-                        <p className="text-zinc-500 text-sm mt-1">Play any game to contribute 100% toward your wagering.</p>
+                        <p className="text-zinc-300 font-semibold">{t('dynamicPromotionCard.allGamesAreEligible')}</p>
+                        <p className="text-zinc-500 text-sm mt-1">{t('dynamicPromotionCard.playAnyGameToContribute')}</p>
                     </div>
                 ) : eligibleGames && eligibleGames.length === 0 ? (
                     <div className="text-center py-10">
-                        <p className="text-zinc-400">No eligible games configured. Contact support.</p>
+                        <p className="text-zinc-400">{t('dynamicPromotionCard.noEligibleGamesConfiguredContact')}</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-6">
@@ -344,7 +346,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                                         <div className="w-full aspect-video bg-zinc-700 rounded-lg flex items-center justify-center text-2xl">🎮</div>
                                     )}
                                     <div className="absolute inset-0 bg-black/50 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <span className="text-white text-xs font-bold flex items-center gap-1"><GamepadIcon className="w-3.5 h-3.5" /> Play</span>
+                                        <span className="text-white text-xs font-bold flex items-center gap-1"><GamepadIcon className="w-3.5 h-3.5" />{' '}{t('dynamicPromotionCard.play')}</span>
                                     </div>
                                 </div>
                                 <div className="w-full text-center">
@@ -353,7 +355,7 @@ export function DynamicPromotionCard({ promotion, onClaim, isClaimed = false, wa
                                         <p className="text-zinc-500 text-[10px] truncate">{game.providerName}</p>
                                     )}
                                     <span className="inline-block mt-1 px-2 py-0.5 bg-amber-500/15 text-amber-400 text-[10px] font-bold rounded-full border border-amber-500/25">
-                                        {game.contributionPercent}% contribution
+                                        {game.contributionPercent}{t('dynamicPromotionCard.contribution')}
                                     </span>
                                 </div>
                             </button>

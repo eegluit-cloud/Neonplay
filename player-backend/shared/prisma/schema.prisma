@@ -78,6 +78,19 @@ model User {
   liveBets           LiveBet[]
   socialProofEvents  SocialProofEvent[]
   dailyStats         UserDailyStats[]
+  crashBets          CrashBet[]
+  diceSeeds          DiceSeed[]
+  diceBets           DiceBet[]
+  rouletteSeeds      RouletteSeed[]
+  rouletteSpins      RouletteSpin[]
+  blackjackShoes     BlackjackShoe[]
+  blackjackRounds    BlackjackRound[]
+  slotsSeeds         SlotsSeed[]
+  slotsSpins         SlotsSpin[]
+  anubisSeeds        AnubisSeed[]
+  anubisSpins        AnubisSpin[]
+  burningIceSeeds    BurningIceSeed[]
+  burningIceSpins    BurningIceSpin[]
 
   @@map("users")
 }
@@ -145,37 +158,38 @@ model LoginAttempt {
 // ============================================
 
 model Wallet {
-  id                    String   @id @default(uuid())
-  userId                String   @unique @map("user_id")
+  id                String   @id @default(uuid())
+  userId            String   @unique @map("user_id")
   // Fiat currency balances
-  usdBalance            Decimal  @default(0) @map("usd_balance") @db.Decimal(18, 2)
-  eurBalance            Decimal  @default(0) @map("eur_balance") @db.Decimal(18, 2)
-  gbpBalance            Decimal  @default(0) @map("gbp_balance") @db.Decimal(18, 2)
-  cadBalance            Decimal  @default(0) @map("cad_balance") @db.Decimal(18, 2)
-  audBalance            Decimal  @default(0) @map("aud_balance") @db.Decimal(18, 2)
-  phpBalance            Decimal  @default(0) @map("php_balance") @db.Decimal(18, 2)
-  inrBalance            Decimal  @default(0) @map("inr_balance") @db.Decimal(18, 2)
-  thbBalance            Decimal  @default(0) @map("thb_balance") @db.Decimal(18, 2)
-  cnyBalance            Decimal  @default(0) @map("cny_balance") @db.Decimal(18, 2)
-  jpyBalance            Decimal  @default(0) @map("jpy_balance") @db.Decimal(18, 2)
+  usdBalance        Decimal  @default(0) @map("usd_balance") @db.Decimal(18, 2)
+  eurBalance        Decimal  @default(0) @map("eur_balance") @db.Decimal(18, 2)
+  gbpBalance        Decimal  @default(0) @map("gbp_balance") @db.Decimal(18, 2)
+  cadBalance        Decimal  @default(0) @map("cad_balance") @db.Decimal(18, 2)
+  audBalance        Decimal  @default(0) @map("aud_balance") @db.Decimal(18, 2)
+  phpBalance        Decimal  @default(0) @map("php_balance") @db.Decimal(18, 2)
+  inrBalance        Decimal  @default(0) @map("inr_balance") @db.Decimal(18, 2)
+  thbBalance        Decimal  @default(0) @map("thb_balance") @db.Decimal(18, 2)
+  cnyBalance        Decimal  @default(0) @map("cny_balance") @db.Decimal(18, 2)
+  jpyBalance        Decimal  @default(0) @map("jpy_balance") @db.Decimal(18, 2)
+  madBalance        Decimal  @default(0) @map("mad_balance") @db.Decimal(18, 2)
   // Crypto currency balances
-  usdcBalance           Decimal  @default(0) @map("usdc_balance") @db.Decimal(18, 6)
-  usdtBalance           Decimal  @default(0) @map("usdt_balance") @db.Decimal(18, 6)
-  btcBalance            Decimal  @default(0) @map("btc_balance") @db.Decimal(18, 8)
-  ethBalance            Decimal  @default(0) @map("eth_balance") @db.Decimal(18, 8)
-  solBalance            Decimal  @default(0) @map("sol_balance") @db.Decimal(18, 8)
-  dogeBalance           Decimal  @default(0) @map("doge_balance") @db.Decimal(18, 8)
+  usdcBalance       Decimal  @default(0) @map("usdc_balance") @db.Decimal(18, 6)
+  usdtBalance       Decimal  @default(0) @map("usdt_balance") @db.Decimal(18, 6)
+  btcBalance        Decimal  @default(0) @map("btc_balance") @db.Decimal(18, 8)
+  ethBalance        Decimal  @default(0) @map("eth_balance") @db.Decimal(18, 8)
+  solBalance        Decimal  @default(0) @map("sol_balance") @db.Decimal(18, 8)
+  dogeBalance       Decimal  @default(0) @map("doge_balance") @db.Decimal(18, 8)
   // Primary currency preference for user
-  primaryCurrency       String   @default("USD") @map("primary_currency")
+  primaryCurrency   String   @default("USD") @map("primary_currency")
   // Lifetime stats - stored in USDC equivalent for consistency
-  lifetimeDeposited     Decimal  @default(0) @map("lifetime_deposited") @db.Decimal(18, 6)
-  lifetimeWithdrawn     Decimal  @default(0) @map("lifetime_withdrawn") @db.Decimal(18, 6)
-  lifetimeWagered       Decimal  @default(0) @map("lifetime_wagered") @db.Decimal(18, 6)
-  lifetimeWon           Decimal  @default(0) @map("lifetime_won") @db.Decimal(18, 6)
-  lifetimeBonuses       Decimal  @default(0) @map("lifetime_bonuses") @db.Decimal(18, 6)
-  version               Int      @default(0) // optimistic locking
-  createdAt             DateTime @default(now()) @map("created_at")
-  updatedAt             DateTime @updatedAt @map("updated_at")
+  lifetimeDeposited Decimal  @default(0) @map("lifetime_deposited") @db.Decimal(18, 6)
+  lifetimeWithdrawn Decimal  @default(0) @map("lifetime_withdrawn") @db.Decimal(18, 6)
+  lifetimeWagered   Decimal  @default(0) @map("lifetime_wagered") @db.Decimal(18, 6)
+  lifetimeWon       Decimal  @default(0) @map("lifetime_won") @db.Decimal(18, 6)
+  lifetimeBonuses   Decimal  @default(0) @map("lifetime_bonuses") @db.Decimal(18, 6)
+  version           Int      @default(0) // optimistic locking
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
@@ -188,6 +202,7 @@ model Transaction {
   userId        String   @map("user_id")
   walletId      String   @map("wallet_id")
   type          String // deposit, withdrawal, bonus, game_win, game_loss, stake, refund, adjustment, transfer, conversion
+  category      String   @default("other") // sportsbook, casino_originals, casino_thirdparty, bonus, payment, other
   // Original transaction currency and amount
   currency      String // USD, EUR, GBP, CAD, AUD, USDC, USDT, BTC, ETH, SOL, DOGE
   amount        Decimal  @db.Decimal(18, 8) // Amount in the transaction currency
@@ -205,8 +220,8 @@ model Transaction {
   networkFee    Decimal? @map("network_fee") @db.Decimal(18, 8) // Network/gas fee for crypto transactions
   fromAddress   String?  @map("from_address") // Source wallet address
   toAddress     String?  @map("to_address") // Destination wallet address
-  network       String?  // Blockchain network (e.g., Ethereum, Polygon, Solana)
-  confirmations Int?     // Number of blockchain confirmations
+  network       String? // Blockchain network (e.g., Ethereum, Polygon, Solana)
+  confirmations Int? // Number of blockchain confirmations
   metadata      Json?
   ipAddress     String?  @map("ip_address")
   createdAt     DateTime @default(now()) @map("created_at")
@@ -332,18 +347,18 @@ model Withdrawal {
 }
 
 model BonusClaim {
-  id            String    @id @default(uuid())
-  userId        String    @map("user_id")
-  bonusType     String    @map("bonus_type") // daily, weekly, monthly, welcome, referral, promo
-  bonusId       String?   @map("bonus_id") // FK to promotions
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  bonusType    String    @map("bonus_type") // daily, weekly, monthly, welcome, referral, promo
+  bonusId      String?   @map("bonus_id") // FK to promotions
   // Bonus amount in currency
-  currency      String    @default("USDC") // Currency bonus is awarded in
-  amount        Decimal   @db.Decimal(18, 8)
+  currency     String    @default("USDC") // Currency bonus is awarded in
+  amount       Decimal   @db.Decimal(18, 8)
   // USDC equivalent for tracking
-  usdcAmount    Decimal   @map("usdc_amount") @db.Decimal(18, 6)
-  exchangeRate  Decimal   @default(1) @map("exchange_rate") @db.Decimal(18, 8)
-  claimedAt     DateTime  @default(now()) @map("claimed_at")
-  expiresAt     DateTime? @map("expires_at")
+  usdcAmount   Decimal   @map("usdc_amount") @db.Decimal(18, 6)
+  exchangeRate Decimal   @default(1) @map("exchange_rate") @db.Decimal(18, 8)
+  claimedAt    DateTime  @default(now()) @map("claimed_at")
+  expiresAt    DateTime? @map("expires_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -473,14 +488,14 @@ model Game {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  provider      GameProvider       @relation(fields: [providerId], references: [id])
-  category      GameCategory       @relation(fields: [categoryId], references: [id])
-  favoriteUsers UserFavoriteGame[]
-  recentUsers   UserRecentGame[]
-  sessions      GameSession[]
-  rounds        GameRound[]
-  jackpotWins   JackpotWin[]
-  publicWins    PublicWin[]
+  provider           GameProvider            @relation(fields: [providerId], references: [id])
+  category           GameCategory            @relation(fields: [categoryId], references: [id])
+  favoriteUsers      UserFavoriteGame[]
+  recentUsers        UserRecentGame[]
+  sessions           GameSession[]
+  rounds             GameRound[]
+  jackpotWins        JackpotWin[]
+  publicWins         PublicWin[]
   liveBets           LiveBet[]
   dailyStats         GameDailyStats[]
   bonusContributions BonusGameContribution[]
@@ -574,18 +589,18 @@ model GameRound {
 // ============================================
 
 model Leaderboard {
-  id              String   @id @default(uuid())
-  type            String // biggest_win, most_wagered, most_played
-  period          String // daily, weekly, monthly
-  periodStart     DateTime @map("period_start")
-  periodEnd       DateTime @map("period_end")
+  id                String   @id @default(uuid())
+  type              String // biggest_win, most_wagered, most_played
+  period            String // daily, weekly, monthly
+  periodStart       DateTime @map("period_start")
+  periodEnd         DateTime @map("period_end")
   // Prize pool in USDC
-  prizePoolUsdc   Decimal  @map("prize_pool_usdc") @db.Decimal(18, 6)
+  prizePoolUsdc     Decimal  @map("prize_pool_usdc") @db.Decimal(18, 6)
   // Alternative: prize pool in specific currency
-  prizePoolCurrency String? @map("prize_pool_currency")
-  prizePoolAmount Decimal? @map("prize_pool_amount") @db.Decimal(18, 8)
-  status          String   @default("active") // active, completed, paid_out
-  createdAt       DateTime @default(now()) @map("created_at")
+  prizePoolCurrency String?  @map("prize_pool_currency")
+  prizePoolAmount   Decimal? @map("prize_pool_amount") @db.Decimal(18, 8)
+  status            String   @default("active") // active, completed, paid_out
+  createdAt         DateTime @default(now()) @map("created_at")
 
   entries   LeaderboardEntry[]
   snapshots LeaderboardSnapshot[]
@@ -644,15 +659,17 @@ model Sport {
 }
 
 model League {
-  id          String  @id @default(uuid())
-  sportId     String  @map("sport_id")
-  name        String
-  slug        String  @unique
-  country     String?
-  countryFlag String? @map("country_flag")
-  logoUrl     String? @map("logo_url")
-  isActive    Boolean @default(true) @map("is_active")
-  sortOrder   Int     @default(0) @map("sort_order")
+  id            String  @id @default(uuid())
+  sportId       String  @map("sport_id")
+  name          String
+  slug          String  @unique
+  country       String?
+  countryFlag   String? @map("country_flag")
+  logoUrl       String? @map("logo_url")
+  isActive      Boolean @default(true) @map("is_active")
+  sortOrder     Int     @default(0) @map("sort_order")
+  apiFootballId Int?    @unique @map("api_football_id")
+  season        Int?
 
   sport   Sport   @relation(fields: [sportId], references: [id])
   matches Match[]
@@ -669,6 +686,8 @@ model Team {
   logoUrl   String? @map("logo_url")
   country   String?
 
+  apiFootballId Int? @unique @map("api_football_id")
+
   sport       Sport   @relation(fields: [sportId], references: [id])
   homeMatches Match[] @relation("HomeTeam")
   awayMatches Match[] @relation("AwayTeam")
@@ -682,7 +701,7 @@ model Match {
   leagueId        String    @map("league_id")
   homeTeamId      String    @map("home_team_id")
   awayTeamId      String    @map("away_team_id")
-  externalMatchId String?   @map("external_match_id")
+  externalMatchId String?   @unique @map("external_match_id")
   scheduledAt     DateTime  @map("scheduled_at")
   startedAt       DateTime? @map("started_at")
   endedAt         DateTime? @map("ended_at")
@@ -693,18 +712,37 @@ model Match {
   livePeriod      String?   @map("live_period")
   result          String? // home, draw, away
   isFeatured      Boolean   @default(false) @map("is_featured")
+  apiFootballId   Int?      @unique @map("api_football_id")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
-  sport         Sport          @relation(fields: [sportId], references: [id])
-  league        League         @relation(fields: [leagueId], references: [id])
-  homeTeam      Team           @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeam      Team           @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  sport         Sport            @relation(fields: [sportId], references: [id])
+  league        League           @relation(fields: [leagueId], references: [id])
+  homeTeam      Team             @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam      Team             @relation("AwayTeam", fields: [awayTeamId], references: [id])
   markets       Market[]
   betSelections BetSelection[]
+  oddsSnapshots OddsSnapshot[]
+  events        MatchEvent[]
+  lineups       MatchLineup[]
+  prediction    MatchPrediction?
 
   @@index([status, scheduledAt])
   @@map("matches")
+}
+
+model OddsSnapshot {
+  id         String   @id @default(uuid())
+  matchId    String   @map("match_id")
+  snapshotAt DateTime @map("snapshot_at")
+  homeOdds   Decimal  @map("home_odds") @db.Decimal(6, 2)
+  drawOdds   Decimal? @map("draw_odds") @db.Decimal(6, 2)
+  awayOdds   Decimal  @map("away_odds") @db.Decimal(6, 2)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, snapshotAt])
+  @@map("odds_snapshots")
 }
 
 model Market {
@@ -713,6 +751,7 @@ model Market {
   type        String // 1x2, over_under, handicap, both_score, etc
   name        String
   line        Decimal? @db.Decimal(5, 2) // for over/under, handicap
+  source      String   @default("odds_api") @map("source") // odds_api | api_football
   isActive    Boolean  @default(true) @map("is_active")
   isSuspended Boolean  @default(false) @map("is_suspended")
   createdAt   DateTime @default(now()) @map("created_at")
@@ -738,26 +777,76 @@ model Odd {
   @@map("odds")
 }
 
+model MatchEvent {
+  id          String  @id @default(uuid())
+  matchId     String  @map("match_id")
+  type        String // goal | yellow_card | red_card | substitution | var | missed_penalty
+  minute      Int
+  extraMinute Int?    @map("extra_minute")
+  teamSide    String  @map("team_side") // home | away
+  playerName  String? @map("player_name")
+  assistName  String? @map("assist_name")
+  detail      String?
+  comments    String?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, minute])
+  @@map("match_events")
+}
+
+model MatchLineup {
+  id          String  @id @default(uuid())
+  matchId     String  @map("match_id")
+  teamSide    String  @map("team_side") // home | away
+  formation   String?
+  coach       String?
+  startingXI  Json    @map("starting_xi")
+  substitutes Json
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, teamSide])
+  @@map("match_lineups")
+}
+
+model MatchPrediction {
+  id          String   @id @default(uuid())
+  matchId     String   @unique @map("match_id")
+  winner      String?
+  winPercent  Int?     @map("win_percent")
+  drawPercent Int?     @map("draw_percent")
+  losePercent Int?     @map("lose_percent")
+  advice      String?
+  goalsHome   Decimal? @map("goals_home") @db.Decimal(4, 2)
+  goalsAway   Decimal? @map("goals_away") @db.Decimal(4, 2)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@map("match_predictions")
+}
+
 model Bet {
-  id             String    @id @default(uuid())
-  userId         String    @map("user_id")
-  type           String // single, combo, system
-  currency       String // USD, EUR, USDC, BTC, ETH, etc.
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  type             String // single, combo, system
+  currency         String // USD, EUR, USDC, BTC, ETH, etc.
   // Stake in bet currency
-  stake          Decimal   @db.Decimal(18, 8)
+  stake            Decimal   @db.Decimal(18, 8)
   // USDC equivalent
-  stakeUsdc      Decimal   @map("stake_usdc") @db.Decimal(18, 6)
-  exchangeRate   Decimal   @map("exchange_rate") @db.Decimal(18, 8)
+  stakeUsdc        Decimal   @map("stake_usdc") @db.Decimal(18, 6)
+  exchangeRate     Decimal   @map("exchange_rate") @db.Decimal(18, 8)
   // Potential and actual win in bet currency
-  potentialWin   Decimal   @map("potential_win") @db.Decimal(18, 8)
-  actualWin      Decimal?  @map("actual_win") @db.Decimal(18, 8)
+  potentialWin     Decimal   @map("potential_win") @db.Decimal(18, 8)
+  actualWin        Decimal?  @map("actual_win") @db.Decimal(18, 8)
   // USDC equivalent for wins
-  potentialWinUsdc Decimal @map("potential_win_usdc") @db.Decimal(18, 6)
-  actualWinUsdc  Decimal?  @map("actual_win_usdc") @db.Decimal(18, 6)
-  totalOdds      Decimal   @map("total_odds") @db.Decimal(10, 4)
-  status         String    @default("pending") // pending, won, lost, void, cashout
-  placedAt       DateTime  @default(now()) @map("placed_at")
-  settledAt      DateTime? @map("settled_at")
+  potentialWinUsdc Decimal   @map("potential_win_usdc") @db.Decimal(18, 6)
+  actualWinUsdc    Decimal?  @map("actual_win_usdc") @db.Decimal(18, 6)
+  totalOdds        Decimal   @map("total_odds") @db.Decimal(10, 4)
+  status           String    @default("pending") // pending, won, lost, void, cashout
+  placedAt         DateTime  @default(now()) @map("placed_at")
+  settledAt        DateTime? @map("settled_at")
 
   user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   selections BetSelection[]
@@ -790,38 +879,38 @@ model BetSelection {
 // ============================================
 
 model Promotion {
-  id                  String    @id @default(uuid())
-  name                String
-  slug                String    @unique
-  description         String?
-  type                String // welcome, deposit, daily, weekly, monthly, spin_wheel, code, joining, birthday
+  id                   String    @id @default(uuid())
+  name                 String
+  slug                 String    @unique
+  description          String?
+  type                 String // welcome, deposit, daily, weekly, monthly, spin_wheel, code, joining, birthday
   // Bonus in specific currency
-  bonusCurrency       String?   @map("bonus_currency") // USD, USDC, BTC, etc. - null means USDC default
-  bonusAmount         Decimal?  @map("bonus_amount") @db.Decimal(18, 8)
+  bonusCurrency        String?   @map("bonus_currency") // USD, USDC, BTC, etc. - null means USDC default
+  bonusAmount          Decimal?  @map("bonus_amount") @db.Decimal(18, 8)
   // USDC equivalent for tracking
-  bonusAmountUsdc     Decimal?  @map("bonus_amount_usdc") @db.Decimal(18, 6)
-  bonusValueType      String?   @map("bonus_value_type") // 'fixed' or 'percentage'
-  percentageBonus     Int?      @map("percentage_bonus") // for deposit match
-  maxBonusUsdc        Decimal?  @map("max_bonus_usdc") @db.Decimal(18, 6)
-  maxBonusCap         Decimal?  @map("max_bonus_cap") @db.Decimal(18, 6) // max bonus cap in USDC
-  wageringRequirement Int?      @map("wagering_requirement") // multiplier
-  minDepositUsdc      Decimal?  @map("min_deposit_usdc") @db.Decimal(18, 6)
-  code                String? // for promo codes
-  imageUrl            String?   @map("image_url")
-  terms               String?
-  maxClaims           Int?      @map("max_claims") // total
-  maxClaimsPerUser    Int?      @map("max_claims_per_user")
-  expiryDaysAfterClaim Int?     @map("expiry_days_after_claim") // bonus expires N days after claim
-  isAutoCredit        Boolean   @default(false) @map("is_auto_credit") // auto-credit or claim-based
-  isStackable         Boolean   @default(false) @map("is_stackable") // can stack with other bonuses
-  countryRestrictions Json?     @map("country_restrictions") // array of allowed country codes
-  userSegment         String?   @map("user_segment") // 'new', 'vip', 'all'
-  isActive            Boolean   @default(true) @map("is_active")
-  startsAt            DateTime? @map("starts_at")
-  endsAt              DateTime? @map("ends_at")
-  version             Int       @default(1)
-  createdAt           DateTime  @default(now()) @map("created_at")
-  updatedAt           DateTime  @updatedAt @map("updated_at")
+  bonusAmountUsdc      Decimal?  @map("bonus_amount_usdc") @db.Decimal(18, 6)
+  bonusValueType       String?   @map("bonus_value_type") // 'fixed' or 'percentage'
+  percentageBonus      Int?      @map("percentage_bonus") // for deposit match
+  maxBonusUsdc         Decimal?  @map("max_bonus_usdc") @db.Decimal(18, 6)
+  maxBonusCap          Decimal?  @map("max_bonus_cap") @db.Decimal(18, 6) // max bonus cap in USDC
+  wageringRequirement  Int?      @map("wagering_requirement") // multiplier
+  minDepositUsdc       Decimal?  @map("min_deposit_usdc") @db.Decimal(18, 6)
+  code                 String? // for promo codes
+  imageUrl             String?   @map("image_url")
+  terms                String?
+  maxClaims            Int?      @map("max_claims") // total
+  maxClaimsPerUser     Int?      @map("max_claims_per_user")
+  expiryDaysAfterClaim Int?      @map("expiry_days_after_claim") // bonus expires N days after claim
+  isAutoCredit         Boolean   @default(false) @map("is_auto_credit") // auto-credit or claim-based
+  isStackable          Boolean   @default(false) @map("is_stackable") // can stack with other bonuses
+  countryRestrictions  Json?     @map("country_restrictions") // array of allowed country codes
+  userSegment          String?   @map("user_segment") // 'new', 'vip', 'all'
+  isActive             Boolean   @default(true) @map("is_active")
+  startsAt             DateTime? @map("starts_at")
+  endsAt               DateTime? @map("ends_at")
+  version              Int       @default(1)
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
 
   userPromotions    UserPromotion[]
   gameContributions BonusGameContribution[]
@@ -830,17 +919,17 @@ model Promotion {
 }
 
 model SpinWheelSegment {
-  id            String  @id @default(uuid())
-  label         String
+  id          String  @id @default(uuid())
+  label       String
   // Bonus in specific currency
-  currency      String  @default("USDC")
-  amount        Decimal @db.Decimal(18, 8)
+  currency    String  @default("USDC")
+  amount      Decimal @db.Decimal(18, 8)
   // USDC equivalent for tracking
-  amountUsdc    Decimal @map("amount_usdc") @db.Decimal(18, 6)
-  probability   Decimal @db.Decimal(5, 4)
-  color         String
-  sortOrder     Int     @default(0) @map("sort_order")
-  isActive      Boolean @default(true) @map("is_active")
+  amountUsdc  Decimal @map("amount_usdc") @db.Decimal(18, 6)
+  probability Decimal @db.Decimal(5, 4)
+  color       String
+  sortOrder   Int     @default(0) @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
 
   @@map("spin_wheel_segments")
 }
@@ -851,7 +940,7 @@ model UserPromotion {
   promotionId     String    @map("promotion_id")
   status          String    @default("available") // available, claimed, completed, expired, cancelled
   bonusAmount     Decimal?  @map("bonus_amount") @db.Decimal(18, 4)
-  currency        String?   // Currency the bonus was awarded in
+  currency        String? // Currency the bonus was awarded in
   wageredAmount   Decimal   @default(0) @map("wagered_amount") @db.Decimal(18, 4)
   wageringTarget  Decimal?  @map("wagering_target") @db.Decimal(18, 4)
   depositProgress Decimal   @default(0) @map("deposit_progress") @db.Decimal(18, 6) // cumulative deposits toward this bonus
@@ -859,8 +948,8 @@ model UserPromotion {
   completedAt     DateTime? @map("completed_at")
   expiresAt       DateTime? @map("expires_at")
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  promotion Promotion @relation(fields: [promotionId], references: [id])
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promotion Promotion           @relation(fields: [promotionId], references: [id])
   wagerLogs UserBonusWagerLog[]
 
   @@index([userId, status])
@@ -1187,15 +1276,15 @@ model AmoeEntry {
 }
 
 model AmoeConfig {
-  id                   String   @id @default(uuid())
-  dailyLimitPerUser    Int      @map("daily_limit_per_user")
-  weeklyLimitPerUser   Int      @map("weekly_limit_per_user")
+  id                 String   @id @default(uuid())
+  dailyLimitPerUser  Int      @map("daily_limit_per_user")
+  weeklyLimitPerUser Int      @map("weekly_limit_per_user")
   // Amount per entry in USDC
-  amountUsdcPerEntry   Decimal  @map("amount_usdc_per_entry") @db.Decimal(18, 6)
-  isActive             Boolean  @default(true) @map("is_active")
-  termsText            String?  @map("terms_text")
-  mailingAddress       Json?    @map("mailing_address")
-  updatedAt            DateTime @updatedAt @map("updated_at")
+  amountUsdcPerEntry Decimal  @map("amount_usdc_per_entry") @db.Decimal(18, 6)
+  isActive           Boolean  @default(true) @map("is_active")
+  termsText          String?  @map("terms_text")
+  mailingAddress     Json?    @map("mailing_address")
+  updatedAt          DateTime @updatedAt @map("updated_at")
 
   @@map("amoe_config")
 }
@@ -1258,18 +1347,18 @@ model ContentView {
 // ============================================
 
 model PublicWin {
-  id           String   @id @default(uuid())
-  userId       String   @map("user_id")
-  gameId       String   @map("game_id")
-  gameRoundId  String   @map("game_round_id")
-  displayName  String   @map("display_name")
-  avatarUrl    String?  @map("avatar_url")
-  currency     String // USD, EUR, USDC, BTC, etc.
-  amount       Decimal  @db.Decimal(18, 8)
-  amountUsdc   Decimal  @map("amount_usdc") @db.Decimal(18, 6)
-  multiplier   Decimal? @db.Decimal(10, 4)
-  isFeatured   Boolean  @default(false) @map("is_featured")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  gameId      String   @map("game_id")
+  gameRoundId String   @map("game_round_id")
+  displayName String   @map("display_name")
+  avatarUrl   String?  @map("avatar_url")
+  currency    String // USD, EUR, USDC, BTC, etc.
+  amount      Decimal  @db.Decimal(18, 8)
+  amountUsdc  Decimal  @map("amount_usdc") @db.Decimal(18, 6)
+  multiplier  Decimal? @db.Decimal(10, 4)
+  isFeatured  Boolean  @default(false) @map("is_featured")
+  createdAt   DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   game Game @relation(fields: [gameId], references: [id])
@@ -1290,20 +1379,20 @@ model WinDisplayConfig {
 }
 
 model LiveBet {
-  id           String   @id @default(uuid())
-  userId       String   @map("user_id")
-  gameId       String   @map("game_id")
-  gameRoundId  String   @map("game_round_id")
-  displayName  String   @map("display_name")
-  gameName     String   @map("game_name")
-  currency     String // USD, EUR, USDC, BTC, etc.
-  betAmount    Decimal  @map("bet_amount") @db.Decimal(18, 8)
-  betAmountUsdc Decimal @map("bet_amount_usdc") @db.Decimal(18, 6)
-  multiplier   Decimal? @db.Decimal(10, 4)
-  profit       Decimal  @db.Decimal(18, 8)
-  profitUsdc   Decimal  @map("profit_usdc") @db.Decimal(18, 6)
-  isWin        Boolean  @map("is_win")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  gameId        String   @map("game_id")
+  gameRoundId   String   @map("game_round_id")
+  displayName   String   @map("display_name")
+  gameName      String   @map("game_name")
+  currency      String // USD, EUR, USDC, BTC, etc.
+  betAmount     Decimal  @map("bet_amount") @db.Decimal(18, 8)
+  betAmountUsdc Decimal  @map("bet_amount_usdc") @db.Decimal(18, 6)
+  multiplier    Decimal? @db.Decimal(10, 4)
+  profit        Decimal  @db.Decimal(18, 8)
+  profitUsdc    Decimal  @map("profit_usdc") @db.Decimal(18, 6)
+  isWin         Boolean  @map("is_win")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   game Game @relation(fields: [gameId], references: [id])
@@ -1790,22 +1879,22 @@ model GameDailyStats {
 
 // Platform-wide daily statistics for admin dashboard (all in USDC equivalent)
 model PlatformDailyStats {
-  id                   String   @id @default(uuid())
-  date                 DateTime @unique @db.Date
-  newUsers             Int      @default(0) @map("new_users")
-  activeUsers          Int      @default(0) @map("active_users")
+  id                    String   @id @default(uuid())
+  date                  DateTime @unique @db.Date
+  newUsers              Int      @default(0) @map("new_users")
+  activeUsers           Int      @default(0) @map("active_users")
   // All financial stats in USDC equivalent
-  totalDepositsUsdc    Decimal  @default(0) @map("total_deposits_usdc") @db.Decimal(18, 6)
-  totalWithdrawalsUsdc Decimal  @default(0) @map("total_withdrawals_usdc") @db.Decimal(18, 6)
-  totalWageredUsdc     Decimal  @default(0) @map("total_wagered_usdc") @db.Decimal(18, 6)
-  totalPayoutUsdc      Decimal  @default(0) @map("total_payout_usdc") @db.Decimal(18, 6)
-  totalBonusesPaidUsdc Decimal  @default(0) @map("total_bonuses_paid_usdc") @db.Decimal(18, 6)
+  totalDepositsUsdc     Decimal  @default(0) @map("total_deposits_usdc") @db.Decimal(18, 6)
+  totalWithdrawalsUsdc  Decimal  @default(0) @map("total_withdrawals_usdc") @db.Decimal(18, 6)
+  totalWageredUsdc      Decimal  @default(0) @map("total_wagered_usdc") @db.Decimal(18, 6)
+  totalPayoutUsdc       Decimal  @default(0) @map("total_payout_usdc") @db.Decimal(18, 6)
+  totalBonusesPaidUsdc  Decimal  @default(0) @map("total_bonuses_paid_usdc") @db.Decimal(18, 6)
   // Breakdown by major currencies (optional - JSON for flexibility)
-  depositsByCurrency   Json?    @map("deposits_by_currency") // { "USD": 1000, "BTC": 0.5 }
-  withdrawalsByCurrency Json?   @map("withdrawals_by_currency")
-  newVipMembers        Int      @default(0) @map("new_vip_members")
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
+  depositsByCurrency    Json?    @map("deposits_by_currency") // { "USD": 1000, "BTC": 0.5 }
+  withdrawalsByCurrency Json?    @map("withdrawals_by_currency")
+  newVipMembers         Int      @default(0) @map("new_vip_members")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
 
   @@index([date])
   @@map("platform_daily_stats")
@@ -1839,23 +1928,23 @@ model Pay247WebhookLog {
 }
 
 model UserPaymentStats {
-  id        String @id @default(uuid())
-  userId    String @unique @map("user_id")
+  id                        String    @id @default(uuid())
+  userId                    String    @unique @map("user_id")
   // Pay247 Deposit Statistics
-  pay247DepositCount       Int      @default(0) @map("pay247_deposit_count")
-  pay247DepositTotalUSDC   Decimal  @default(0) @map("pay247_deposit_total_usdc") @db.Decimal(18, 6)
-  pay247LastDepositAt      DateTime? @map("pay247_last_deposit_at")
+  pay247DepositCount        Int       @default(0) @map("pay247_deposit_count")
+  pay247DepositTotalUSDC    Decimal   @default(0) @map("pay247_deposit_total_usdc") @db.Decimal(18, 6)
+  pay247LastDepositAt       DateTime? @map("pay247_last_deposit_at")
   // Pay247 Withdrawal Statistics
-  pay247WithdrawalCount    Int      @default(0) @map("pay247_withdrawal_count")
-  pay247WithdrawalTotalUSDC Decimal @default(0) @map("pay247_withdrawal_total_usdc") @db.Decimal(18, 6)
-  pay247LastWithdrawalAt   DateTime? @map("pay247_last_withdrawal_at")
+  pay247WithdrawalCount     Int       @default(0) @map("pay247_withdrawal_count")
+  pay247WithdrawalTotalUSDC Decimal   @default(0) @map("pay247_withdrawal_total_usdc") @db.Decimal(18, 6)
+  pay247LastWithdrawalAt    DateTime? @map("pay247_last_withdrawal_at")
   // By Currency (JSON for flexibility)
-  depositsByCurrency       Json?    @map("deposits_by_currency") // { "USDT": { count: 5, total: 1000 }, "INR": {...} }
-  withdrawalsByCurrency    Json?    @map("withdrawals_by_currency")
+  depositsByCurrency        Json?     @map("deposits_by_currency") // { "USDT": { count: 5, total: 1000 }, "INR": {...} }
+  withdrawalsByCurrency     Json?     @map("withdrawals_by_currency")
   // By Payment Method
-  depositsByMethod         Json?    @map("deposits_by_method") // { "TRC20": { count: 3, total: 500 }, "UPI": {...} }
-  withdrawalsByMethod      Json?    @map("withdrawals_by_method")
-  updatedAt                DateTime @updatedAt @map("updated_at")
+  depositsByMethod          Json?     @map("deposits_by_method") // { "TRC20": { count: 3, total: 500 }, "UPI": {...} }
+  withdrawalsByMethod       Json?     @map("withdrawals_by_method")
+  updatedAt                 DateTime  @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1864,42 +1953,328 @@ model UserPaymentStats {
 }
 
 model DailyPaymentStats {
-  id     String   @id @default(uuid())
-  date   DateTime @unique @map("date") @db.Date
+  id                           String   @id @default(uuid())
+  date                         DateTime @unique @map("date") @db.Date
   // Pay247 Deposits
-  pay247DepositCount       Int      @default(0) @map("pay247_deposit_count")
-  pay247DepositTotalUSDC   Decimal  @default(0) @map("pay247_deposit_total_usdc") @db.Decimal(18, 6)
-  pay247DepositSuccessCount Int     @default(0) @map("pay247_deposit_success_count")
-  pay247DepositFailedCount Int      @default(0) @map("pay247_deposit_failed_count")
+  pay247DepositCount           Int      @default(0) @map("pay247_deposit_count")
+  pay247DepositTotalUSDC       Decimal  @default(0) @map("pay247_deposit_total_usdc") @db.Decimal(18, 6)
+  pay247DepositSuccessCount    Int      @default(0) @map("pay247_deposit_success_count")
+  pay247DepositFailedCount     Int      @default(0) @map("pay247_deposit_failed_count")
   // Pay247 Withdrawals
-  pay247WithdrawalCount       Int      @default(0) @map("pay247_withdrawal_count")
-  pay247WithdrawalTotalUSDC   Decimal  @default(0) @map("pay247_withdrawal_total_usdc") @db.Decimal(18, 6)
-  pay247WithdrawalSuccessCount Int     @default(0) @map("pay247_withdrawal_success_count")
-  pay247WithdrawalFailedCount Int      @default(0) @map("pay247_withdrawal_failed_count")
+  pay247WithdrawalCount        Int      @default(0) @map("pay247_withdrawal_count")
+  pay247WithdrawalTotalUSDC    Decimal  @default(0) @map("pay247_withdrawal_total_usdc") @db.Decimal(18, 6)
+  pay247WithdrawalSuccessCount Int      @default(0) @map("pay247_withdrawal_success_count")
+  pay247WithdrawalFailedCount  Int      @default(0) @map("pay247_withdrawal_failed_count")
   // Breakdown by currency
-  statsByCurrency  Json?    @map("stats_by_currency")
+  statsByCurrency              Json?    @map("stats_by_currency")
   // Breakdown by payment method
-  statsByMethod    Json?    @map("stats_by_method")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  statsByMethod                Json?    @map("stats_by_method")
+  createdAt                    DateTime @default(now()) @map("created_at")
+  updatedAt                    DateTime @updatedAt @map("updated_at")
 
   @@index([date])
   @@map("daily_payment_stats")
 }
 
 model GlobalPaymentStats {
-  id String @id @default("singleton") // Only one row
+  id                           String   @id @default("singleton") // Only one row
   // All-Time Totals
-  pay247DepositCountTotal       BigInt  @default(0) @map("pay247_deposit_count_total")
-  pay247DepositAmountTotal      Decimal @default(0) @map("pay247_deposit_amount_total") @db.Decimal(18, 6)
-  pay247WithdrawalCountTotal    BigInt  @default(0) @map("pay247_withdrawal_count_total")
-  pay247WithdrawalAmountTotal   Decimal @default(0) @map("pay247_withdrawal_amount_total") @db.Decimal(18, 6)
+  pay247DepositCountTotal      BigInt   @default(0) @map("pay247_deposit_count_total")
+  pay247DepositAmountTotal     Decimal  @default(0) @map("pay247_deposit_amount_total") @db.Decimal(18, 6)
+  pay247WithdrawalCountTotal   BigInt   @default(0) @map("pay247_withdrawal_count_total")
+  pay247WithdrawalAmountTotal  Decimal  @default(0) @map("pay247_withdrawal_amount_total") @db.Decimal(18, 6)
   // Success/Failure Rates
-  pay247DepositSuccessTotal     BigInt  @default(0) @map("pay247_deposit_success_total")
-  pay247DepositFailedTotal      BigInt  @default(0) @map("pay247_deposit_failed_total")
-  pay247WithdrawalSuccessTotal  BigInt  @default(0) @map("pay247_withdrawal_success_total")
-  pay247WithdrawalFailedTotal   BigInt  @default(0) @map("pay247_withdrawal_failed_total")
-  updatedAt                     DateTime @updatedAt @map("updated_at")
+  pay247DepositSuccessTotal    BigInt   @default(0) @map("pay247_deposit_success_total")
+  pay247DepositFailedTotal     BigInt   @default(0) @map("pay247_deposit_failed_total")
+  pay247WithdrawalSuccessTotal BigInt   @default(0) @map("pay247_withdrawal_success_total")
+  pay247WithdrawalFailedTotal  BigInt   @default(0) @map("pay247_withdrawal_failed_total")
+  updatedAt                    DateTime @updatedAt @map("updated_at")
 
   @@map("global_payment_stats")
+}
+
+// ============================================
+// CRASH GAME
+// ============================================
+
+enum CrashRoundStatus {
+  WAITING
+  RUNNING
+  CRASHED
+}
+
+enum CrashBetStatus {
+  PENDING
+  CASHED_OUT
+  LOST
+}
+
+model CrashRound {
+  id             String           @id @default(cuid())
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  nonce          Int
+  crashPoint     Float            @map("crash_point")
+  status         CrashRoundStatus @default(WAITING)
+  startedAt      DateTime?        @map("started_at")
+  crashedAt      DateTime?        @map("crashed_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  bets           CrashBet[]
+
+  @@map("crash_rounds")
+}
+
+model CrashBet {
+  id          String         @id @default(cuid())
+  roundId     String         @map("round_id")
+  round       CrashRound     @relation(fields: [roundId], references: [id])
+  userId      String         @map("user_id")
+  user        User           @relation(fields: [userId], references: [id])
+  currency    String
+  amount      Float
+  cashoutAt   Float?         @map("cashout_at")
+  payout      Float?
+  autoCashout Float?         @map("auto_cashout")
+  status      CrashBetStatus @default(PENDING)
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@map("crash_bets")
+}
+
+// ============================================
+// DICE GAME
+// ============================================
+
+model DiceSeed {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  user           User      @relation(fields: [userId], references: [id])
+  serverSeed     String    @map("server_seed")
+  serverSeedHash String    @map("server_seed_hash")
+  clientSeed     String    @map("client_seed")
+  nonce          Int       @default(0)
+  active         Boolean   @default(true)
+  rotatedAt      DateTime? @map("rotated_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  bets           DiceBet[]
+
+  @@index([userId, active])
+  @@map("dice_seeds")
+}
+
+model DiceBet {
+  id         String   @id @default(cuid())
+  seedId     String   @map("seed_id")
+  seed       DiceSeed @relation(fields: [seedId], references: [id])
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  nonce      Int
+  currency   String
+  amount     Float
+  target     Int
+  die1       Int
+  die2       Int
+  sum        Int
+  multiplier Float
+  payout     Float
+  won        Boolean
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("dice_bets")
+}
+
+// ============================================
+// ROULETTE (European, single zero)
+// ============================================
+
+model RouletteSeed {
+  id             String         @id @default(cuid())
+  userId         String         @map("user_id")
+  user           User           @relation(fields: [userId], references: [id])
+  serverSeed     String         @map("server_seed")
+  serverSeedHash String         @map("server_seed_hash")
+  clientSeed     String         @map("client_seed")
+  nonce          Int            @default(0)
+  active         Boolean        @default(true)
+  rotatedAt      DateTime?      @map("rotated_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  spins          RouletteSpin[]
+
+  @@index([userId, active])
+  @@map("roulette_seeds")
+}
+
+model RouletteSpin {
+  id          String       @id @default(cuid())
+  seedId      String       @map("seed_id")
+  seed        RouletteSeed @relation(fields: [seedId], references: [id])
+  userId      String       @map("user_id")
+  user        User         @relation(fields: [userId], references: [id])
+  nonce       Int
+  currency    String
+  result      Int
+  totalStake  Float        @map("total_stake")
+  totalPayout Float        @map("total_payout")
+  bets        Json
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@map("roulette_spins")
+}
+
+// ============================================
+// BLACKJACK (continuous 6-deck shoe)
+// ============================================
+
+model BlackjackShoe {
+  id             String           @id @default(cuid())
+  userId         String           @map("user_id")
+  user           User             @relation(fields: [userId], references: [id])
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  shoeNonce      Int              @map("shoe_nonce")
+  cardOrder      Int[]            @map("card_order")
+  cursor         Int              @default(0)
+  active         Boolean          @default(true)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  revealedAt     DateTime?        @map("revealed_at")
+  rounds         BlackjackRound[]
+
+  @@index([userId, active])
+  @@map("blackjack_shoes")
+}
+
+model BlackjackRound {
+  id          String        @id @default(cuid())
+  shoeId      String        @map("shoe_id")
+  shoe        BlackjackShoe @relation(fields: [shoeId], references: [id])
+  userId      String        @map("user_id")
+  user        User          @relation(fields: [userId], references: [id])
+  currency    String
+  status      String        @default("active")
+  dealerCards Int[]         @map("dealer_cards")
+  hands       Json
+  totalPayout Float?        @map("total_payout")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  settledAt   DateTime?     @map("settled_at")
+
+  @@index([userId, status])
+  @@map("blackjack_rounds")
+}
+
+// ============================================
+// SLOTS (5x3, 20 paylines, wild + scatter free spins)
+// ============================================
+
+model SlotsSeed {
+  id             String      @id @default(cuid())
+  userId         String      @map("user_id")
+  user           User        @relation(fields: [userId], references: [id])
+  serverSeed     String      @map("server_seed")
+  serverSeedHash String      @map("server_seed_hash")
+  clientSeed     String      @map("client_seed")
+  nonce          Int         @default(0)
+  active         Boolean     @default(true)
+  rotatedAt      DateTime?   @map("rotated_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  spins          SlotsSpin[]
+
+  @@index([userId, active])
+  @@map("slots_seeds")
+}
+
+model SlotsSpin {
+  id               String    @id @default(cuid())
+  seedId           String    @map("seed_id")
+  seed             SlotsSeed @relation(fields: [seedId], references: [id])
+  userId           String    @map("user_id")
+  user             User      @relation(fields: [userId], references: [id])
+  nonce            Int
+  currency         String
+  betPerLine       Float     @map("bet_per_line")
+  totalBet         Float     @map("total_bet")
+  totalPayout      Float     @map("total_payout")
+  freeSpinsAwarded Int       @default(0) @map("free_spins_awarded")
+  spins            Json
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@map("slots_spins")
+}
+
+// ============================================
+// ANUBIS WRATH (ways-to-win, variable reel heights)
+// ============================================
+
+model AnubisSeed {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  user           User         @relation(fields: [userId], references: [id])
+  serverSeed     String       @map("server_seed")
+  serverSeedHash String       @map("server_seed_hash")
+  clientSeed     String       @map("client_seed")
+  nonce          Int          @default(0)
+  active         Boolean      @default(true)
+  rotatedAt      DateTime?    @map("rotated_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  spins          AnubisSpin[]
+
+  @@index([userId, active])
+  @@map("anubis_seeds")
+}
+
+model AnubisSpin {
+  id               String     @id @default(cuid())
+  seedId           String     @map("seed_id")
+  seed             AnubisSeed @relation(fields: [seedId], references: [id])
+  userId           String     @map("user_id")
+  user             User       @relation(fields: [userId], references: [id])
+  nonce            Int
+  currency         String
+  betAmount        Float      @map("bet_amount")
+  totalPayout      Float      @map("total_payout")
+  freeSpinsAwarded Int        @default(0) @map("free_spins_awarded")
+  spins            Json
+  createdAt        DateTime   @default(now()) @map("created_at")
+
+  @@map("anubis_spins")
+}
+
+// ============================================
+// BURNING ICE (hold-and-win coin collector)
+// ============================================
+
+model BurningIceSeed {
+  id             String           @id @default(cuid())
+  userId         String           @map("user_id")
+  user           User             @relation(fields: [userId], references: [id])
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  nonce          Int              @default(0)
+  active         Boolean          @default(true)
+  rotatedAt      DateTime?        @map("rotated_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  spins          BurningIceSpin[]
+
+  @@index([userId, active])
+  @@map("burning_ice_seeds")
+}
+
+model BurningIceSpin {
+  id             String         @id @default(cuid())
+  seedId         String         @map("seed_id")
+  seed           BurningIceSeed @relation(fields: [seedId], references: [id])
+  userId         String         @map("user_id")
+  user           User           @relation(fields: [userId], references: [id])
+  nonce          Int
+  currency       String
+  betAmount      Float          @map("bet_amount")
+  totalPayout    Float          @map("total_payout")
+  bonusTriggered Boolean        @default(false) @map("bonus_triggered")
+  grid           Json
+  bonusSteps     Json?          @map("bonus_steps")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@map("burning_ice_spins")
 }

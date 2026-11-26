@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import resendDealer from '@/assets/resend-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface ResendVerificationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -11,6 +12,7 @@ interface ResendVerificationModalProps {
 }
 
 export function ResendVerificationModal({ isOpen, onClose, onResend, email }: ResendVerificationModalProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   if (!isOpen) return null;
@@ -39,13 +41,13 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Verify Email</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('resendVerificationModal.verifyEmail')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                Almost There!
+                {t('resendVerificationModal.almostThere')}
               </div>
             </div>
 
@@ -56,9 +58,9 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
                   <Mail className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground font-medium mb-1">300% Joining Bonus is almost yours</p>
+                  <p className="text-sm text-foreground font-medium mb-1">{t('resendVerificationModal.n300JoiningBonusIsAlmost')}</p>
                   <p className="text-xs text-muted-foreground">
-                    We have sent a verification email to your email address. Please check both your inbox and spam folders.
+                    {t('resendVerificationModal.weHaveSentAVerification')}
                   </p>
                 </div>
               </div>
@@ -66,7 +68,7 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
 
             {email && (
               <div className="p-3 bg-secondary/30 rounded-xl mb-6 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Sent to:</p>
+                <p className="text-xs text-muted-foreground mb-1">{t('resendVerificationModal.sentTo')}</p>
                 <p className="text-sm font-medium text-primary">{email}</p>
               </div>
             )}
@@ -76,7 +78,7 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
                 onClick={handleResend}
                 className="w-full h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
               >
-                Resend Verification Email
+                {t('resendVerificationModal.resendVerificationEmail')}
               </Button>
 
               <Button
@@ -84,7 +86,7 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
                 onClick={onClose}
                 className="w-full h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
               >
-                Done
+                {t('resendVerificationModal.done')}
               </Button>
             </div>
           </div>
@@ -114,7 +116,7 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
             <div className="relative flex items-center justify-center p-6 order-1">
               <img
                 src={resendDealer}
-                alt="Casino Dealer"
+                alt={t('resendVerificationModal.casinoDealer')}
                 className="w-full max-w-[300px] h-auto object-contain select-none pointer-events-none"
                 loading="eager"
               />
@@ -126,20 +128,20 @@ export function ResendVerificationModal({ isOpen, onClose, onResend, email }: Re
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
                 <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-6 text-center">
                   <h2 className="text-2xl font-bold text-white mb-2">
-                    Verify Your Email
+                    {t('resendVerificationModal.verifyYourEmail')}
                   </h2>
                   <p className="text-white font-semibold mb-4">
-                    300% Joining Bonus is almost yours.
+                    {t('resendVerificationModal.n300JoiningBonusIsAlmost2')}
                   </p>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                    We have sent a verification email to your email address. Please check both your inbox and spam folders.
+                    {t('resendVerificationModal.weHaveSentAVerification')}
                   </p>
 
                   <Button 
                     onClick={handleResend}
                     className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                   >
-                    Resend Verification Email
+                    {t('resendVerificationModal.resendVerificationEmail')}
                   </Button>
                 </div>
             </div>

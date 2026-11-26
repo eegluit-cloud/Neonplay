@@ -77,6 +77,19 @@ model User {
   liveBets           LiveBet[]
   socialProofEvents  SocialProofEvent[]
   dailyStats         UserDailyStats[]
+  crashBets          CrashBet[]
+  diceSeeds          DiceSeed[]
+  diceBets           DiceBet[]
+  rouletteSeeds      RouletteSeed[]
+  rouletteSpins      RouletteSpin[]
+  blackjackShoes     BlackjackShoe[]
+  blackjackRounds    BlackjackRound[]
+  slotsSeeds         SlotsSeed[]
+  slotsSpins         SlotsSpin[]
+  anubisSeeds        AnubisSeed[]
+  anubisSpins        AnubisSpin[]
+  burningIceSeeds    BurningIceSeed[]
+  burningIceSpins    BurningIceSpin[]
 
   @@map("users")
 }
@@ -152,6 +165,12 @@ model Wallet {
   gbpBalance            Decimal  @default(0) @map("gbp_balance") @db.Decimal(18, 2)
   cadBalance            Decimal  @default(0) @map("cad_balance") @db.Decimal(18, 2)
   audBalance            Decimal  @default(0) @map("aud_balance") @db.Decimal(18, 2)
+  phpBalance            Decimal  @default(0) @map("php_balance") @db.Decimal(18, 2)
+  inrBalance            Decimal  @default(0) @map("inr_balance") @db.Decimal(18, 2)
+  thbBalance            Decimal  @default(0) @map("thb_balance") @db.Decimal(18, 2)
+  cnyBalance            Decimal  @default(0) @map("cny_balance") @db.Decimal(18, 2)
+  jpyBalance            Decimal  @default(0) @map("jpy_balance") @db.Decimal(18, 2)
+  madBalance            Decimal  @default(0) @map("mad_balance") @db.Decimal(18, 2)
   // Crypto currency balances
   usdcBalance           Decimal  @default(0) @map("usdc_balance") @db.Decimal(18, 6)
   usdtBalance           Decimal  @default(0) @map("usdt_balance") @db.Decimal(18, 6)
@@ -182,6 +201,7 @@ model Transaction {
   userId        String   @map("user_id")
   walletId      String   @map("wallet_id")
   type          String // deposit, withdrawal, bonus, game_win, game_loss, stake, refund, adjustment, transfer, conversion
+  category      String   @default("other") // sportsbook, casino_originals, casino_thirdparty, bonus, payment, other
   // Original transaction currency and amount
   currency      String // USD, EUR, GBP, CAD, AUD, USDC, USDT, BTC, ETH, SOL, DOGE
   amount        Decimal  @db.Decimal(18, 8) // Amount in the transaction currency
@@ -1780,4 +1800,267 @@ model PlatformDailyStats {
 
   @@index([date])
   @@map("platform_daily_stats")
+}
+
+// ============================================
+// ORIGINALS GAMES (in-house provably-fair games)
+// Synced from player-backend/shared/prisma/schema.prisma
+// ============================================
+
+enum CrashRoundStatus {
+  WAITING
+  RUNNING
+  CRASHED
+}
+
+enum CrashBetStatus {
+  PENDING
+  CASHED_OUT
+  LOST
+}
+
+model CrashRound {
+  id             String           @id @default(cuid())
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  nonce          Int
+  crashPoint     Float            @map("crash_point")
+  status         CrashRoundStatus @default(WAITING)
+  startedAt      DateTime?        @map("started_at")
+  crashedAt      DateTime?        @map("crashed_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  bets           CrashBet[]
+
+  @@map("crash_rounds")
+}
+
+model CrashBet {
+  id          String         @id @default(cuid())
+  roundId     String         @map("round_id")
+  round       CrashRound     @relation(fields: [roundId], references: [id])
+  userId      String         @map("user_id")
+  user        User           @relation(fields: [userId], references: [id])
+  currency    String
+  amount      Float
+  cashoutAt   Float?         @map("cashout_at")
+  payout      Float?
+  autoCashout Float?         @map("auto_cashout")
+  status      CrashBetStatus @default(PENDING)
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@map("crash_bets")
+}
+
+model DiceSeed {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  user           User      @relation(fields: [userId], references: [id])
+  serverSeed     String    @map("server_seed")
+  serverSeedHash String    @map("server_seed_hash")
+  clientSeed     String    @map("client_seed")
+  nonce          Int       @default(0)
+  active         Boolean   @default(true)
+  rotatedAt      DateTime? @map("rotated_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  bets           DiceBet[]
+
+  @@index([userId, active])
+  @@map("dice_seeds")
+}
+
+model DiceBet {
+  id         String   @id @default(cuid())
+  seedId     String   @map("seed_id")
+  seed       DiceSeed @relation(fields: [seedId], references: [id])
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  nonce      Int
+  currency   String
+  amount     Float
+  target     Int
+  die1       Int
+  die2       Int
+  sum        Int
+  multiplier Float
+  payout     Float
+  won        Boolean
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("dice_bets")
+}
+
+model RouletteSeed {
+  id             String         @id @default(cuid())
+  userId         String         @map("user_id")
+  user           User           @relation(fields: [userId], references: [id])
+  serverSeed     String         @map("server_seed")
+  serverSeedHash String         @map("server_seed_hash")
+  clientSeed     String         @map("client_seed")
+  nonce          Int            @default(0)
+  active         Boolean        @default(true)
+  rotatedAt      DateTime?      @map("rotated_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  spins          RouletteSpin[]
+
+  @@index([userId, active])
+  @@map("roulette_seeds")
+}
+
+model RouletteSpin {
+  id          String       @id @default(cuid())
+  seedId      String       @map("seed_id")
+  seed        RouletteSeed @relation(fields: [seedId], references: [id])
+  userId      String       @map("user_id")
+  user        User         @relation(fields: [userId], references: [id])
+  nonce       Int
+  currency    String
+  result      Int
+  totalStake  Float        @map("total_stake")
+  totalPayout Float        @map("total_payout")
+  bets        Json
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@map("roulette_spins")
+}
+
+model BlackjackShoe {
+  id             String           @id @default(cuid())
+  userId         String           @map("user_id")
+  user           User             @relation(fields: [userId], references: [id])
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  shoeNonce      Int              @map("shoe_nonce")
+  cardOrder      Int[]            @map("card_order")
+  cursor         Int              @default(0)
+  active         Boolean          @default(true)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  revealedAt     DateTime?        @map("revealed_at")
+  rounds         BlackjackRound[]
+
+  @@index([userId, active])
+  @@map("blackjack_shoes")
+}
+
+model BlackjackRound {
+  id          String        @id @default(cuid())
+  shoeId      String        @map("shoe_id")
+  shoe        BlackjackShoe @relation(fields: [shoeId], references: [id])
+  userId      String        @map("user_id")
+  user        User          @relation(fields: [userId], references: [id])
+  currency    String
+  status      String        @default("active")
+  dealerCards Int[]         @map("dealer_cards")
+  hands       Json
+  totalPayout Float?        @map("total_payout")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  settledAt   DateTime?     @map("settled_at")
+
+  @@index([userId, status])
+  @@map("blackjack_rounds")
+}
+
+model SlotsSeed {
+  id             String      @id @default(cuid())
+  userId         String      @map("user_id")
+  user           User        @relation(fields: [userId], references: [id])
+  serverSeed     String      @map("server_seed")
+  serverSeedHash String      @map("server_seed_hash")
+  clientSeed     String      @map("client_seed")
+  nonce          Int         @default(0)
+  active         Boolean     @default(true)
+  rotatedAt      DateTime?   @map("rotated_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  spins          SlotsSpin[]
+
+  @@index([userId, active])
+  @@map("slots_seeds")
+}
+
+model SlotsSpin {
+  id               String    @id @default(cuid())
+  seedId           String    @map("seed_id")
+  seed             SlotsSeed @relation(fields: [seedId], references: [id])
+  userId           String    @map("user_id")
+  user             User      @relation(fields: [userId], references: [id])
+  nonce            Int
+  currency         String
+  betPerLine       Float     @map("bet_per_line")
+  totalBet         Float     @map("total_bet")
+  totalPayout      Float     @map("total_payout")
+  freeSpinsAwarded Int       @default(0) @map("free_spins_awarded")
+  spins            Json
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@map("slots_spins")
+}
+
+model AnubisSeed {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  user           User         @relation(fields: [userId], references: [id])
+  serverSeed     String       @map("server_seed")
+  serverSeedHash String       @map("server_seed_hash")
+  clientSeed     String       @map("client_seed")
+  nonce          Int          @default(0)
+  active         Boolean      @default(true)
+  rotatedAt      DateTime?    @map("rotated_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  spins          AnubisSpin[]
+
+  @@index([userId, active])
+  @@map("anubis_seeds")
+}
+
+model AnubisSpin {
+  id               String     @id @default(cuid())
+  seedId           String     @map("seed_id")
+  seed             AnubisSeed @relation(fields: [seedId], references: [id])
+  userId           String     @map("user_id")
+  user             User       @relation(fields: [userId], references: [id])
+  nonce            Int
+  currency         String
+  betAmount        Float      @map("bet_amount")
+  totalPayout      Float      @map("total_payout")
+  freeSpinsAwarded Int        @default(0) @map("free_spins_awarded")
+  spins            Json
+  createdAt        DateTime   @default(now()) @map("created_at")
+
+  @@map("anubis_spins")
+}
+
+model BurningIceSeed {
+  id             String           @id @default(cuid())
+  userId         String           @map("user_id")
+  user           User             @relation(fields: [userId], references: [id])
+  serverSeed     String           @map("server_seed")
+  serverSeedHash String           @map("server_seed_hash")
+  clientSeed     String           @map("client_seed")
+  nonce          Int              @default(0)
+  active         Boolean          @default(true)
+  rotatedAt      DateTime?        @map("rotated_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  spins          BurningIceSpin[]
+
+  @@index([userId, active])
+  @@map("burning_ice_seeds")
+}
+
+model BurningIceSpin {
+  id             String         @id @default(cuid())
+  seedId         String         @map("seed_id")
+  seed           BurningIceSeed @relation(fields: [seedId], references: [id])
+  userId         String         @map("user_id")
+  user           User           @relation(fields: [userId], references: [id])
+  nonce          Int
+  currency       String
+  betAmount      Float          @map("bet_amount")
+  totalPayout    Float          @map("total_payout")
+  bonusTriggered Boolean        @default(false) @map("bonus_triggered")
+  grid           Json
+  bonusSteps     Json?          @map("bonus_steps")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@map("burning_ice_spins")
 }

@@ -10,6 +10,7 @@ import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobilePageHeader } from '@/components/MobilePageHeader';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
+import { useTranslation } from 'react-i18next';
 interface ContentSection {
   title: string;
   content: ReactNode;
@@ -22,6 +23,7 @@ interface StaticContentPageProps {
 }
 
 export function StaticContentPage({ title, lastUpdated, sections }: StaticContentPageProps) {
+  const { t } = useTranslation();
   const { sidebarOpen, toggleSidebar } = useSidebar();
   const [signInOpen, setSignInOpen] = useState(false);
   const [signUpOpen, setSignUpOpen] = useState(false);
@@ -51,7 +53,7 @@ export function StaticContentPage({ title, lastUpdated, sections }: StaticConten
             <div className="hidden md:block">
               <h1 className="text-2xl font-bold text-foreground">{title}</h1>
               {lastUpdated && (
-                <p className="text-sm text-muted-foreground mt-1">Last updated: {lastUpdated}</p>
+                <p className="text-sm text-muted-foreground mt-1">{t('staticContentPage.lastUpdated')}{' '}{lastUpdated}</p>
               )}
             </div>
 

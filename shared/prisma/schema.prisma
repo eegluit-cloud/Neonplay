@@ -158,6 +158,7 @@ model Wallet {
   thbBalance            Decimal  @default(0) @map("thb_balance") @db.Decimal(18, 2)
   cnyBalance            Decimal  @default(0) @map("cny_balance") @db.Decimal(18, 2)
   jpyBalance            Decimal  @default(0) @map("jpy_balance") @db.Decimal(18, 2)
+  madBalance            Decimal  @default(0) @map("mad_balance") @db.Decimal(18, 2)
   // Crypto currency balances
   usdcBalance           Decimal  @default(0) @map("usdc_balance") @db.Decimal(18, 6)
   usdtBalance           Decimal  @default(0) @map("usdt_balance") @db.Decimal(18, 6)
@@ -188,6 +189,7 @@ model Transaction {
   userId        String   @map("user_id")
   walletId      String   @map("wallet_id")
   type          String // deposit, withdrawal, bonus, game_win, game_loss, stake, refund, adjustment, transfer, conversion
+  category      String   @default("other") // sportsbook, casino_originals, casino_thirdparty, bonus, payment, other
   // Original transaction currency and amount
   currency      String // USD, EUR, GBP, CAD, AUD, USDC, USDT, BTC, ETH, SOL, DOGE
   amount        Decimal  @db.Decimal(18, 8) // Amount in the transaction currency

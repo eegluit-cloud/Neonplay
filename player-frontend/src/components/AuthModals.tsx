@@ -3,6 +3,7 @@ import { ChevronLeft, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+import { useTranslation } from 'react-i18next';
 interface AuthModalsProps {
   isSignInOpen: boolean;
   isSignUpOpen: boolean;
@@ -22,6 +23,7 @@ export function AuthModals({
   onSwitchToSignUp,
   onSwitchToSignIn 
 }: AuthModalsProps) {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState<'email' | 'phone'>('email');
 
@@ -35,13 +37,14 @@ export function AuthModals({
       
       <div className="relative w-full sm:max-w-2xl bg-card rounded-t-2xl sm:rounded-2xl overflow-hidden animate-slide-up sm:animate-scale-in flex max-h-[90vh] sm:max-h-none overflow-y-auto scrollbar-hide">
         {/* Left Side - Image */}
-        <div className="hidden md:flex flex-col items-center justify-center w-1/2 bg-gradient-to-br from-card to-background p-8">
-          <div className="text-center space-y-4">
+        <div className="relative hidden md:flex flex-col items-center justify-center w-1/2 bg-gradient-to-br from-card to-background p-8 overflow-hidden">
+          <div className="moroccan-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
+          <div className="relative text-center space-y-4">
             <div className="flex justify-center gap-4">
               <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center">🦁</div>
               <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary font-display font-bold text-xl">B</div>
             </div>
-            <p className="text-sm text-muted-foreground">OFFICIAL PARTNER</p>
+            <p className="text-sm text-muted-foreground">{t('authModals.officialPartner')}</p>
           </div>
         </div>
 
@@ -51,7 +54,7 @@ export function AuthModals({
             <button onClick={isSignIn ? onCloseSignIn : onCloseSignUp} className="w-8 h-8 flex items-center justify-center bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg transition-colors">
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             </button>
-            <h2 className="font-display text-2xl font-bold text-foreground">{isSignIn ? 'Sign In' : 'Sign Up'}</h2>
+            <h2 className="font-display text-2xl font-bold text-foreground">{isSignIn ? t('authModals.signIn') : t('authModals.signUp')}</h2>
           </div>
 
           {!isSignIn && (
@@ -60,22 +63,22 @@ export function AuthModals({
                 onClick={() => setActiveTab('email')}
                 className={`flex-1 py-2 text-sm rounded-md transition-colors ${activeTab === 'email' ? 'bg-card' : ''}`}
               >
-                Email
+                {t('authModals.email')}
               </button>
               <button 
                 onClick={() => setActiveTab('phone')}
                 className={`flex-1 py-2 text-sm rounded-md transition-colors ${activeTab === 'phone' ? 'bg-card' : ''}`}
               >
-                Phone Number
+                {t('authModals.phoneNumber')}
               </button>
             </div>
           )}
 
           <form className="space-y-4">
-            <Input type="email" placeholder={isSignIn ? "Email/Phone number" : "Email"} />
+            <Input type="email" placeholder={isSignIn ? t('authModals.emailPhoneNumber') : t('authModals.email')} />
             
             <div className="relative">
-              <Input type={showPassword ? "text" : "password"} placeholder="Password" />
+              <Input type={showPassword ? "text" : "password"} placeholder={t('authModals.password')} />
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
@@ -87,27 +90,27 @@ export function AuthModals({
 
             {isSignIn && (
               <div className="text-right">
-                <a href="#" className="text-sm text-primary hover:underline">Forgot your password?</a>
+                <a href="#" className="text-sm text-primary hover:underline">{t('authModals.forgotYourPassword')}</a>
               </div>
             )}
 
             <Button type="submit" className="w-full shadow-[0_0_20px_hsl(var(--primary)/0.3),0_0_8px_hsl(var(--primary)/0.2)]" size="lg">
-              {isSignIn ? 'Log in' : 'Sign Up'}
+              {isSignIn ? t('authModals.logIn') : t('authModals.signUp')}
             </Button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground mb-4">
-              {isSignIn ? 'New to betr.game? ' : 'Already have an account? '}
+              {isSignIn ? t('authModals.newToBetrGame') : t('authModals.alreadyHaveAnAccount')}
               <button 
                 onClick={isSignIn ? onSwitchToSignUp : onSwitchToSignIn}
                 className="text-primary hover:underline"
               >
-                {isSignIn ? 'Create account' : 'Log in'}
+                {isSignIn ? t('authModals.createAccount') : t('authModals.logIn')}
               </button>
             </p>
             
-            <p className="text-sm text-muted-foreground mb-3">Or log in with</p>
+            <p className="text-sm text-muted-foreground mb-3">{t('authModals.orLogInWith')}</p>
             <div className="flex justify-center gap-2">
               {socialLogins.map((icon, i) => (
                 <button key={i} className="w-9 h-9 rounded-full bg-secondary hover:bg-secondary/80 flex items-center justify-center text-sm">

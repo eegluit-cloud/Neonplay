@@ -181,7 +181,7 @@ const Leaderboard = () => {
               <AvatarImage src={userAvatar} />
               <AvatarFallback className="text-xs">ME</AvatarFallback>
             </Avatar>
-            <span className="text-foreground font-medium text-sm">Peter Jack</span>
+            <span className="text-foreground font-medium text-sm">{t('leaderboard.peterJack')}</span>
           </div>
           
           <div className="h-5 w-px bg-border" />

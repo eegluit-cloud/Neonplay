@@ -3,6 +3,7 @@ import { DollarSign, Bitcoin, Coins, Banknote, ChevronDown } from 'lucide-react'
 import { useWallet, type Currency } from '@/contexts/AppModeContext';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
 interface CoinBalancePillProps {
   onClick?: () => void;
   className?: string;
@@ -14,6 +15,7 @@ export function CoinBalancePill({
   className,
   size = 'md'
 }: CoinBalancePillProps) {
+  const { t } = useTranslation();
   const { balances, setPrimaryCurrency, primaryCurrency } = useWallet();
   const [activeWalletIndex, setActiveWalletIndex] = useState<number>(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -105,6 +107,13 @@ export function CoinBalancePill({
       icon: Banknote,
       gradient: "from-rose-400 to-rose-600",
       formatBalance: (bal: number) => `¥${bal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+    },
+    {
+      balance: balances.MAD || 0,
+      currency: "MAD" as Currency,
+      icon: Banknote,
+      gradient: "from-emerald-500 to-emerald-700",
+      formatBalance: (bal: number) => `د.م. ${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
       balance: balances.USDC || 0,
@@ -263,7 +272,7 @@ export function CoinBalancePill({
         <div className="absolute top-full mt-2 right-0 bg-card/95 backdrop-blur-xl border border-border rounded-xl shadow-2xl overflow-hidden z-50 min-w-[280px]">
           <div className="p-2">
             <div className="text-xs text-muted-foreground font-semibold px-3 py-2 border-b border-border">
-              All Currencies
+              {t('coinBalancePill.allCurrencies')}
             </div>
             <div className="max-h-[400px] overflow-y-auto">
               {wallets.map((wallet, index) => (

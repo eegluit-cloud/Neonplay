@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import lowCoinCharacter from '@/assets/low-coin-character.png';
 
+import { useTranslation } from 'react-i18next';
 interface LowCoinModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -9,6 +10,7 @@ interface LowCoinModalProps {
 }
 
 export function LowCoinModal({ isOpen, onClose, onBuyCoins }: LowCoinModalProps) {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -45,7 +47,7 @@ export function LowCoinModal({ isOpen, onClose, onBuyCoins }: LowCoinModalProps)
                   <div className="flex-shrink-0">
                     <img
                       src={lowCoinCharacter}
-                      alt="Low Coin Alert"
+                      alt={t('lowCoinModal.lowCoinAlert')}
                       className="w-28 sm:w-36 h-auto object-contain"
                     />
                   </div>
@@ -54,14 +56,14 @@ export function LowCoinModal({ isOpen, onClose, onBuyCoins }: LowCoinModalProps)
                   <div className="flex-1 min-w-0 text-left space-y-3">
                     {/* Title */}
                     <h2 className="text-xl font-bold text-white">
-                      Low Balance
+                      {t('lowCoinModal.lowBalance')}
                     </h2>
 
                     {/* Description */}
                     <p className="text-muted-foreground text-xs">
-                      Your balance is running low
+                      {t('lowCoinModal.yourBalanceIsRunningLow')}
                       <br />
-                      Top up now to keep playing
+                      {t('lowCoinModal.topUpNowToKeep')}
                     </p>
 
                     {/* Progress bar - low indicator */}
@@ -85,7 +87,7 @@ export function LowCoinModal({ isOpen, onClose, onBuyCoins }: LowCoinModalProps)
                         onClick={onBuyCoins}
                         className="w-full h-10 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                       >
-                        Deposit Now
+                        {t('lowCoinModal.depositNow')}
                       </Button>
 
                       {/* Later Button - Outlined */}
@@ -94,7 +96,7 @@ export function LowCoinModal({ isOpen, onClose, onBuyCoins }: LowCoinModalProps)
                         onClick={onClose}
                         className="w-full h-10 border-[#3a4048] bg-transparent hover:bg-white/5 text-white font-medium text-sm"
                       >
-                        Later
+                        {t('lowCoinModal.later')}
                       </Button>
                     </div>
                   </div>

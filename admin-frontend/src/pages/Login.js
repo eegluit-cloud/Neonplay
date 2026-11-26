@@ -37,7 +37,7 @@ const Login = () => {
         <div className="auth-logo">
           {/* Logo removed - replaced with text below */}
           {/* <img src={phibetLogo} alt="Neon Play" className="auth-logo-img" /> */}
-          <span className="auth-logo-text" style={{fontSize: '24px', fontWeight: 'bold', color: '#f59e0b', paddingTop: '10px'}}>Neon Play</span>
+          <span className="auth-logo-text" style={{fontSize: '24px', fontWeight: 'bold', color: '#f59e0b', paddingTop: '10px'}}>{t('login.neonPlay')}</span>
           <span className="auth-logo-text">{t('login.adminBackoffice')}</span>
         </div>
 
@@ -99,15 +99,15 @@ const Login = () => {
         <div className="auth-stats">
           <div className="auth-stat">
             <div className="auth-stat-value">99.9%</div>
-            <div className="auth-stat-label">Uptime SLA</div>
+            <div className="auth-stat-label">{t('login.uptimeSla')}</div>
           </div>
           <div className="auth-stat">
             <div className="auth-stat-value">24/7</div>
-            <div className="auth-stat-label">Support</div>
+            <div className="auth-stat-label">{t('login.support')}</div>
           </div>
           <div className="auth-stat">
             <div className="auth-stat-value">100+</div>
-            <div className="auth-stat-label">Integrations</div>
+            <div className="auth-stat-label">{t('login.integrations')}</div>
           </div>
         </div>
       </div>
@@ -120,10 +120,10 @@ const Login = () => {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
               </svg>
-              WELCOME BACK
+              {t('login.welcomeBack')}
             </div>
-            <h2 className="auth-card-title">Sign in to your account</h2>
-            <p className="auth-card-subtitle">Enter your credentials to access the admin dashboard</p>
+            <h2 className="auth-card-title">{t('login.signInToYourAccount')}</h2>
+            <p className="auth-card-subtitle">{t('login.enterYourCredentialsToAccess')}</p>
           </div>
 
           {error && (
@@ -168,7 +168,7 @@ const Login = () => {
                   className="form-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t('login.enterYourPassword')}
                   required
                 />
                 <button
@@ -190,7 +190,7 @@ const Login = () => {
                 </button>
               </div>
               <div className="forgot-password">
-                <a href="#forgot">Forgot password?</a>
+                <a href="#forgot">{t('login.forgotPassword')}</a>
               </div>
             </div>
 
@@ -208,12 +208,12 @@ const Login = () => {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              Protected by 2FA and IP allowlisting
+              {t('login.protectedBy2faAndIp')}
             </div>
           </form>
 
           <div className="auth-form-footer">
-            By signing in, you agree to our <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>
+            {t('login.bySigningInYouAgree')}{' '}<a href="#terms">{t('login.termsOfService')}</a> {t('login.and')} <a href="#privacy">{t('login.privacyPolicy')}</a>
           </div>
         </div>
       </div>

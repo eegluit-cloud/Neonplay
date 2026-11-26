@@ -314,6 +314,7 @@ export class PrizesService {
           userId,
           walletId: wallet.id,
           type: 'prize_redemption',
+          category: 'other',
           currency: 'USDC',
           amount: prize.costUsdc!.negated(),
           usdcAmount: prize.costUsdc!.negated(),

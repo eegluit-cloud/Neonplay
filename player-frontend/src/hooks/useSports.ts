@@ -14,12 +14,13 @@ export interface League {
   id: string;
   name: string;
   slug: string;
-  sportId: string;
+  sportId?: string;
   sport?: Sport;
   country?: string;
   countryFlag?: string;
   logoUrl?: string;
-  isActive: boolean;
+  isActive?: boolean;
+  matchCount?: number;
 }
 
 export interface Team {
@@ -34,7 +35,7 @@ export interface Team {
 export interface Odd {
   id: string;
   selection: string;
-  odds: number;
+  value: string | number; // API returns string decimal e.g. "1.91"
   isActive: boolean;
 }
 
@@ -42,35 +43,55 @@ export interface Market {
   id: string;
   name: string;
   type: string;
-  status: string;
+  line?: string | null;
+  isSuspended?: boolean;
   odds: Odd[];
+}
+
+export function getLiveMinute(match: { liveMinute?: number | null; startedAt?: string | null; status: string }): number | null {
+  if (match.status !== 'live') return null;
+  if (match.liveMinute != null) return match.liveMinute;
+  if (!match.startedAt) return null;
+  const elapsed = Math.floor((Date.now() - new Date(match.startedAt).getTime()) / 60000);
+  return Math.min(Math.max(elapsed, 1), 90);
 }
 
 export interface Match {
   id: string;
-  leagueId: string;
+  leagueId?: string;
+  sport?: Sport;
   league?: League;
   homeTeam: Team;
   awayTeam: Team;
-  startTime: string;
-  status: 'scheduled' | 'live' | 'finished' | 'cancelled' | 'postponed';
-  homeScore?: number;
-  awayScore?: number;
+  scheduledAt: string;
+  startedAt?: string | null;
+  status: 'upcoming' | 'live' | 'finished' | 'cancelled' | 'postponed';
+  homeScore?: number | null;
+  awayScore?: number | null;
+  liveMinute?: number | null;
+  result?: string | null;
+  isFeatured?: boolean;
   markets?: Market[];
+}
+
+export interface BetSelection {
+  id: string;
+  selection: string;
+  oddsAtPlacement: string | number;
+  status: string;
+  match?: Match;
 }
 
 export interface Bet {
   id: string;
-  matchId: string;
-  match: Match;
-  oddId: string;
-  selection: string;
-  odds: number;
-  amount: number;
-  coinType: 'gc' | 'sc';
+  type: 'single' | 'combo';
+  stake: string | number;
+  currency: string;
+  totalOdds: string | number;
+  potentialWin: string | number;
   status: 'pending' | 'won' | 'lost' | 'void' | 'cashed_out';
-  potentialWin: number;
-  createdAt: string;
+  placedAt: string;
+  selections: BetSelection[];
 }
 
 export const useSports = () => {
@@ -98,7 +119,7 @@ export const useSports = () => {
   return { sports, isLoading, error };
 };
 
-export const useLeagues = (sportId?: string) => {
+export const useLeagues = () => {
   const [leagues, setLeagues] = useState<League[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,8 +128,9 @@ export const useLeagues = (sportId?: string) => {
     const fetchLeagues = async () => {
       setIsLoading(true);
       try {
-        const response = await sportsApi.getLeagues(sportId);
-        setLeagues(response.data);
+        const response = await sportsApi.getLeagues();
+        const data: League[] = Array.isArray(response.data) ? response.data : [];
+        setLeagues(data);
       } catch (err: any) {
         setError(err.message || 'Failed to fetch leagues');
         setLeagues([]);
@@ -118,12 +140,12 @@ export const useLeagues = (sportId?: string) => {
     };
 
     fetchLeagues();
-  }, [sportId]);
+  }, []);
 
   return { leagues, isLoading, error };
 };
 
-export const useMatches = (params?: { leagueId?: string; status?: string; limit?: number }) => {
+export const useMatches = (params?: { leagueId?: string; leagueSlug?: string; status?: string; limit?: number; sportSlug?: string; sportCategory?: string; dateFrom?: string; dateTo?: string }) => {
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -139,7 +161,7 @@ export const useMatches = (params?: { leagueId?: string; status?: string; limit?
     } finally {
       setIsLoading(false);
     }
-  }, [params?.leagueId, params?.status, params?.limit]);
+  }, [params?.leagueId, params?.leagueSlug, params?.status, params?.limit, params?.sportSlug, params?.sportCategory, params?.dateFrom, params?.dateTo]);
 
   useEffect(() => {
     fetchMatches();
@@ -223,15 +245,5 @@ export const useMyBets = () => {
     fetchBets();
   }, [fetchBets]);
 
-  const placeBet = async (matchId: string, oddId: string, amount: number, coinType: 'gc' | 'sc') => {
-    try {
-      const response = await sportsApi.placeBet({ matchId, oddId, amount, coinType });
-      await fetchBets();
-      return response.data;
-    } catch (err: any) {
-      throw new Error(err.response?.data?.message || 'Failed to place bet');
-    }
-  };
-
-  return { bets, isLoading, error, placeBet, refetch: fetchBets };
+  return { bets, isLoading, error, refetch: fetchBets };
 };

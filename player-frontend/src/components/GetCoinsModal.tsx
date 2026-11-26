@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import goldCoinsStack from '@/assets/gold-coins-stack.png';
 import { useCoinPackages, useCryptoOptions, usePurchase } from '@/hooks/useWallet';
 
+import { useTranslation } from 'react-i18next';
 interface GetCoinsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -34,6 +35,7 @@ const defaultCoinPacks = [
 ];
 
 export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps) {
+  const { t } = useTranslation();
   const { updateBalance, addActivity, formatCurrency } = useWallet();
 
   // Fetch data from API
@@ -260,7 +262,7 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
           {/* Coins image */}
           <img
             src={goldCoinsStack}
-            alt="Gold Coins"
+            alt={t('getCoinsModal.goldCoins')}
             className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-2xl"
           />
         </div>
@@ -272,7 +274,7 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
             <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
             <span className="text-lg sm:text-xl font-bold text-green-400">{pack.priceUsd}</span>
           </div>
-          <p className="text-xs text-muted-foreground mb-2">USD Deposit</p>
+          <p className="text-xs text-muted-foreground mb-2">{t('getCoinsModal.usdDeposit')}</p>
 
           {/* Price button */}
           <div className="w-full py-2 px-3 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-lg text-center">
@@ -297,7 +299,7 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                 <button onClick={handleClose} className="w-7 h-7 flex items-center justify-center bg-secondary hover:bg-secondary/80 border border-border rounded-lg transition-colors">
                   <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <h2 className="text-base sm:text-lg font-bold text-foreground">Deposit Funds</h2>
+                <h2 className="text-base sm:text-lg font-bold text-foreground">{t('getCoinsModal.depositFunds')}</h2>
               </div>
 
               {/* Scrollable Coin Packs Grid - 2 columns */}
@@ -309,7 +311,7 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
 
               {/* Info text */}
               <p className="text-center text-xs text-muted-foreground pb-2">
-                Select a deposit amount to add funds to your wallet.
+                {t('getCoinsModal.selectADepositAmountTo')}
               </p>
             </div>
           )}
@@ -321,11 +323,11 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                 <button onClick={handleBack} className="w-8 h-8 rounded-lg bg-[#2a2a2a] flex items-center justify-center hover:bg-[#3a3a3a] transition-colors">
                   <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground">Select Payment</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">{t('getCoinsModal.selectPayment')}</h2>
               </div>
 
               <div className="mb-6 p-4 bg-secondary/50 rounded-xl">
-                <p className="text-sm text-muted-foreground mb-2">Deposit Amount</p>
+                <p className="text-sm text-muted-foreground mb-2">{t('getCoinsModal.depositAmount')}</p>
                 <div className="flex items-center gap-2">
                   <DollarSign className="w-6 h-6 text-green-400" />
                   <span className="text-2xl font-bold text-green-400">{selectedPack.priceUsd}</span>
@@ -340,8 +342,8 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                     <MastercardIcon className="w-12 h-8" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="font-semibold text-foreground">Credit Card</p>
-                    <p className="text-sm text-muted-foreground">Visa, Mastercard, Amex</p>
+                    <p className="font-semibold text-foreground">{t('getCoinsModal.creditCard')}</p>
+                    <p className="text-sm text-muted-foreground">{t('getCoinsModal.visaMastercardAmex')}</p>
                   </div>
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </button>
@@ -351,13 +353,13 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                     <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
                       <AppleIcon className="w-6 h-6 text-black" />
                     </div>
-                    <p className="font-semibold text-foreground text-sm">Apple Pay</p>
+                    <p className="font-semibold text-foreground text-sm">{t('getCoinsModal.applePay')}</p>
                   </button>
                   <button onClick={() => handlePaymentSelect('google-pay')} className="flex items-center gap-3 p-4 bg-secondary/80 hover:bg-secondary border border-border rounded-xl transition-all">
                     <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center p-1.5">
                       <GooglePayColorIcon className="w-full h-full" />
                     </div>
-                    <p className="font-semibold text-foreground text-sm">Google Pay</p>
+                    <p className="font-semibold text-foreground text-sm">{t('getCoinsModal.googlePay')}</p>
                   </button>
                 </div>
 
@@ -368,8 +370,8 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                     <TetherIcon className="w-8 h-8" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="font-semibold text-foreground">Crypto</p>
-                    <p className="text-sm text-muted-foreground">BTC, ETH, USDT & more</p>
+                    <p className="font-semibold text-foreground">{t('getCoinsModal.crypto')}</p>
+                    <p className="text-sm text-muted-foreground">{t('getCoinsModal.btcEthUsdtAndMore')}</p>
                   </div>
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </button>
@@ -384,14 +386,14 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
                 <button onClick={handleBack} className="w-8 h-8 rounded-lg bg-[#2a2a2a] flex items-center justify-center hover:bg-[#3a3a3a] transition-colors">
                   <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <h2 className="text-lg font-bold text-foreground">Card Details</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('getCoinsModal.cardDetails')}</h2>
               </div>
 
               <div className="space-y-4">
                 <div className="flex items-center bg-secondary/80 border border-border rounded-xl overflow-hidden">
                   <Input
                     type="text"
-                    placeholder="Card Number"
+                    placeholder={t('getCoinsModal.cardNumber')}
                     maxLength={19}
                     value={cardNumber}
                     onChange={(e) => {
@@ -439,7 +441,7 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
 
                 <Input
                   type="text"
-                  placeholder="Name On Card"
+                  placeholder={t('getCoinsModal.nameOnCard')}
                   value={cardName}
                   onChange={(e) => setCardName(e.target.value)}
                   className="h-14 bg-secondary/80 border-border"
@@ -448,17 +450,17 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
 
               <div className="mt-6 space-y-2">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Deposit Amount</span>
+                  <span>{t('getCoinsModal.depositAmount')}</span>
                   <span>${selectedPack.priceUsd} USD</span>
                 </div>
                 <div className="flex justify-between text-foreground font-semibold text-lg pt-2 border-t border-border">
-                  <span>Total</span>
+                  <span>{t('getCoinsModal.total')}</span>
                   <span>${selectedPack.priceUsd}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between mt-6 gap-4">
-                <span className="text-foreground font-medium">Confirm CVV</span>
+                <span className="text-foreground font-medium">{t('getCoinsModal.confirmCvv')}</span>
                 <Input
                   type="password"
                   placeholder="CVV"
@@ -483,8 +485,8 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
           {step === 'processing' && (
             <div className="flex flex-col items-center justify-center py-16 animate-fade-in">
               <Loader2 className="w-16 h-16 text-primary animate-spin" />
-              <h3 className="text-xl font-semibold text-foreground mt-6">Processing Deposit</h3>
-              <p className="text-muted-foreground mt-2">Please wait while we process your deposit...</p>
+              <h3 className="text-xl font-semibold text-foreground mt-6">{t('getCoinsModal.processingDeposit')}</h3>
+              <p className="text-muted-foreground mt-2">{t('getCoinsModal.pleaseWaitWhileWeProcess')}</p>
             </div>
           )}
 
@@ -494,19 +496,19 @@ export function GetCoinsModal({ isOpen, onClose, onSuccess }: GetCoinsModalProps
               <div className="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center mb-6">
                 <Check className="w-10 h-10 text-white" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-4">Deposit Successful!</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-4">{t('getCoinsModal.depositSuccessful')}</h3>
               <div className="flex items-center gap-3 mb-6">
                 <DollarSign className="w-8 h-8 text-green-400" />
                 <span className="text-3xl font-bold text-green-400">+${selectedPack.priceUsd}</span>
               </div>
               <p className="text-muted-foreground text-sm mb-8">
-                Your USD balance has been updated.
+                {t('getCoinsModal.yourUsdBalanceHasBeen')}
               </p>
               <Button
                 onClick={handleClose}
                 className="w-full max-w-xs h-12 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-blue-600 text-white font-semibold"
               >
-                Continue Playing
+                {t('getCoinsModal.continuePlaying')}
               </Button>
             </div>
           )}

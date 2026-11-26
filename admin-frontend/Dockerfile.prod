@@ -1,0 +1,19 @@
+# Admin Frontend - production build served by nginx under /admin
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --legacy-peer-deps
+COPY . .
+# CRA inlines these at build time. The app lives under /admin so it can share
+# port 80 with the player site; nginx proxies /admin/api to admin-backend.
+ARG PUBLIC_URL=/admin
+ARG REACT_APP_API_URL=/admin/api
+ENV PUBLIC_URL=$PUBLIC_URL REACT_APP_API_URL=$REACT_APP_API_URL
+RUN npm run build
+
+FROM nginx:alpine
+RUN rm /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/build /usr/share/nginx/html/admin
+EXPOSE 8003
+CMD ["nginx", "-g", "daemon off;"]

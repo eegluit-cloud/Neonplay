@@ -3,7 +3,7 @@ import AuthContext from './AuthContext';
 import { walletApi } from '@/lib/api';
 
 // Supported currencies
-export type FiatCurrency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD' | 'PHP' | 'INR' | 'THB' | 'CNY' | 'JPY';
+export type FiatCurrency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD' | 'PHP' | 'INR' | 'THB' | 'CNY' | 'JPY' | 'MAD';
 export type CryptoCurrency = 'USDC' | 'USDT' | 'BTC' | 'ETH' | 'SOL' | 'DOGE';
 export type Currency = FiatCurrency | CryptoCurrency;
 
@@ -31,6 +31,7 @@ export interface WalletBalances {
   THB: number;
   CNY: number;
   JPY: number;
+  MAD: number;
   USDC: number;
   USDT: number;
   BTC: number;
@@ -81,6 +82,7 @@ const CURRENCY_CONFIG: Record<Currency, { symbol: string; decimals: number }> = 
   THB: { symbol: '฿', decimals: 2 },
   CNY: { symbol: '¥', decimals: 2 },
   JPY: { symbol: '¥', decimals: 0 },
+  MAD: { symbol: 'د.م.', decimals: 2 },
   USDC: { symbol: '', decimals: 2 },
   USDT: { symbol: '', decimals: 2 },
   BTC: { symbol: '₿', decimals: 8 },
@@ -100,6 +102,7 @@ const EXCHANGE_RATES: Record<Currency, number> = {
   THB: 0.028,
   CNY: 0.14,
   JPY: 0.0067,
+  MAD: 0.1,
   USDC: 1,
   USDT: 1,
   BTC: 43000,
@@ -120,6 +123,7 @@ const DEMO_WALLET: Wallet = {
     THB: 0,
     CNY: 0,
     JPY: 0,
+    MAD: 0,
     USDC: 500,
     USDT: 0,
     BTC: 0.01,
@@ -145,7 +149,7 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (stored && ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'PHP', 'INR', 'THB', 'CNY', 'JPY', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE'].includes(stored)) {
+      if (stored && ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'PHP', 'INR', 'THB', 'CNY', 'JPY', 'MAD', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE'].includes(stored)) {
         return stored as Currency;
       }
     }

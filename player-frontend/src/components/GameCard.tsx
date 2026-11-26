@@ -4,6 +4,7 @@ import { Play, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GameCardImage } from '@/components/ui/optimized-image';
 
+import { useTranslation } from 'react-i18next';
 export interface Game {
   id: number;
   name: string;
@@ -30,6 +31,7 @@ export const GameCard = memo(function GameCard({
   priority = false,
   sizeClass 
 }: GameCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -57,7 +59,7 @@ export const GameCard = memo(function GameCard({
       <button
         onClick={handleFavoriteClick}
         className="absolute top-1.5 md:top-2 right-1.5 md:right-2 z-10 w-6 md:w-7 h-6 md:h-7 rounded-full bg-black/50 flex items-center justify-center hover:bg-black/70 hover:scale-110 transition-all active:scale-95"
-        aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+        aria-label={isFavorite ? t('gameCard.removeFromFavorites') : t('gameCard.addToFavorites')}
       >
         <Heart
           className={cn(

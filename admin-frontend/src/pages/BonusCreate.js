@@ -63,7 +63,7 @@ const BonusCreate = () => {
         navigate('/bonuses');
       }
     } catch (err) {
-      alert('Failed to create bonus: ' + (err.message || 'Unknown error'));
+      alert('Failed to create bonus: ' + (err.message || t('bonusCreate.unknownError')));
       setSubmitting(false);
     }
   };
@@ -74,7 +74,7 @@ const BonusCreate = () => {
     try {
       const r = await uploadImage(file);
       set('imageUrl', r.imageUrl);
-    } catch { alert('Failed to upload image'); }
+    } catch { alert(t('bonusCreate.failedToUploadImage')); }
   };
 
   return (
@@ -89,7 +89,7 @@ const BonusCreate = () => {
         <div className="card-header">
           <h3 className="card-title">{t('bonuses.bonusDetails')}</h3>
           <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--gray)' }}>
-            After creating, you'll be taken to the bonus page to configure game contributions.
+            {t('bonusCreate.afterCreatingYouLlBe')}
           </p>
         </div>
 
@@ -99,14 +99,14 @@ const BonusCreate = () => {
             <div className="form-group">
               <label className="form-label">{t('bonuses.nameLabel')} *</label>
               <input type="text" className="form-input" value={formData.name}
-                onChange={e => set('name', e.target.value)} required placeholder="e.g. Welcome Deposit Bonus" />
-              <div style={hint}>Internal name shown in the admin panel and optionally to players.</div>
+                onChange={e => set('name', e.target.value)} required placeholder={t('bonusCreate.eGWelcomeDepositBonus')} />
+              <div style={hint}>{t('bonusCreate.internalNameShownInThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.codeOptional')}</label>
               <input type="text" className="form-input" value={formData.code}
-                onChange={e => set('code', e.target.value.toUpperCase())} placeholder="e.g. WELCOME50" />
-              <div style={hint}>Players enter this promo code to claim the bonus. Leave blank if no code is required.</div>
+                onChange={e => set('code', e.target.value.toUpperCase())} placeholder={t('bonusCreate.eGWelcome50')} />
+              <div style={hint}>{t('bonusCreate.playersEnterThisPromoCode')}</div>
             </div>
           </div>
 
@@ -114,22 +114,22 @@ const BonusCreate = () => {
             <div className="form-group">
               <label className="form-label">{t('bonuses.typeLabel')} *</label>
               <select className="form-select" value={formData.type} onChange={e => set('type', e.target.value)}>
-                <option value="deposit">Deposit Bonus — triggered on deposit</option>
-                <option value="joining">Joining / Welcome — given on registration</option>
-                <option value="birthday">Birthday Bonus — given on player's birthday</option>
-                <option value="reload">Reload Bonus — for returning depositors</option>
-                <option value="losing">Cashback / Losing — refund on net losses</option>
-                <option value="custom">Custom — manually assigned</option>
+                <option value="deposit">{t('bonusCreate.depositBonusTriggeredOnDeposit')}</option>
+                <option value="joining">{t('bonusCreate.joiningWelcomeGivenOnRegistration')}</option>
+                <option value="birthday">{t('bonusCreate.birthdayBonusGivenOnPlayer')}</option>
+                <option value="reload">{t('bonusCreate.reloadBonusForReturningDepositors')}</option>
+                <option value="losing">{t('bonusCreate.cashbackLosingRefundOnNet')}</option>
+                <option value="custom">{t('bonusCreate.customManuallyAssigned')}</option>
               </select>
-              <div style={hint}>Determines when and how the bonus is triggered. Affects eligibility logic.</div>
+              <div style={hint}>{t('bonusCreate.determinesWhenAndHowThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.bonusValueType')}</label>
               <select className="form-select" value={formData.bonusValueType} onChange={e => set('bonusValueType', e.target.value)}>
-                <option value="fixed">Fixed Amount — player always gets a set USDC amount</option>
-                <option value="percentage">Percentage — player gets % of their deposit</option>
+                <option value="fixed">{t('bonusCreate.fixedAmountPlayerAlwaysGets')}</option>
+                <option value="percentage">{t('bonusCreate.percentagePlayerGetsOfTheir')}</option>
               </select>
-              <div style={hint}>Fixed gives a flat amount (e.g. $50). Percentage matches a portion of the deposit (e.g. 100% up to $200).</div>
+              <div style={hint}>{t('bonusCreate.fixedGivesAFlatAmount')}</div>
             </div>
           </div>
 
@@ -138,19 +138,19 @@ const BonusCreate = () => {
               <label className="form-label">{t('bonuses.fixedAmountUsdc')}</label>
               <input type="number" step="0.01" min="0" className="form-input" value={formData.amount}
                 onChange={e => set('amount', e.target.value)} placeholder="e.g. 50" />
-              <div style={hint}>Flat bonus credited to the player. Used when Value Type is "Fixed".</div>
+              <div style={hint}>{t('bonusCreate.flatBonusCreditedToThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.percentageBonus')}</label>
               <input type="number" step="1" min="0" max="1000" className="form-input" value={formData.percentage}
                 onChange={e => set('percentage', e.target.value)} placeholder="e.g. 100" />
-              <div style={hint}>100 = 100% match. Player deposits $100 → gets $100 bonus (subject to Max Cap). Used when Value Type is "Percentage".</div>
+              <div style={hint}>{t('bonusCreate.n100100MatchPlayerDeposits')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.maxBonusCapLabel')}</label>
               <input type="number" step="0.01" min="0" className="form-input" value={formData.maxBonusCap}
-                onChange={e => set('maxBonusCap', e.target.value)} placeholder="No cap" />
-              <div style={hint}>Limits the maximum bonus a player can receive. E.g. 100% match with $200 cap → deposit $500 but only get $200 bonus.</div>
+                onChange={e => set('maxBonusCap', e.target.value)} placeholder={t('bonusCreate.noCap')} />
+              <div style={hint}>{t('bonusCreate.limitsTheMaximumBonusA')}</div>
             </div>
           </div>
 
@@ -159,19 +159,19 @@ const BonusCreate = () => {
               <label className="form-label">{t('bonuses.wageringRequirement')} *</label>
               <input type="number" step="1" min="0" className="form-input" value={formData.wageringReq}
                 onChange={e => set('wageringReq', e.target.value)} required />
-              <div style={hint}>Player must wager this many times the bonus before withdrawing. 30x on $50 bonus = must wager $1,500 total. Set 0 for no wagering.</div>
+              <div style={hint}>{t('bonusCreate.playerMustWagerThisMany')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.minDeposit')}</label>
               <input type="number" step="0.01" min="0" className="form-input" value={formData.minDeposit}
-                onChange={e => set('minDeposit', e.target.value)} placeholder="No minimum" />
-              <div style={hint}>Player's deposit must be at least this amount to qualify for the bonus. Leave blank for no minimum.</div>
+                onChange={e => set('minDeposit', e.target.value)} placeholder={t('bonusCreate.noMinimum')} />
+              <div style={hint}>{t('bonusCreate.playerSDepositMustBe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.expiryDays')}</label>
               <input type="number" step="1" min="1" className="form-input" value={formData.expiryDays}
-                onChange={e => set('expiryDays', e.target.value)} placeholder="Never expires" />
-              <div style={hint}>Bonus expires this many days after being claimed. E.g. 30 means player has 30 days to complete wagering. Leave blank = never expires.</div>
+                onChange={e => set('expiryDays', e.target.value)} placeholder={t('bonusCreate.neverExpires')} />
+              <div style={hint}>{t('bonusCreate.bonusExpiresThisManyDays')}</div>
             </div>
           </div>
 
@@ -185,20 +185,20 @@ const BonusCreate = () => {
                 ))}
               </select>
               <div style={hint}>
-                Restrict this bonus to players matching a segment's conditions.{' '}
+                {t('bonusCreate.restrictThisBonusToPlayers')}{' '}
                 <span
                   style={{ color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline' }}
-                  onClick={() => window.open('/segments/new', '_blank')}
+                  onClick={() => window.open(`${process.env.PUBLIC_URL || ''}/segments/new`, '_blank')}
                 >
-                  Create a segment
+                  {t('bonusCreate.createASegment')}
                 </span>
               </div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.countryRestrictions')}</label>
               <input type="text" className="form-input" value={formData.countryRestrictions}
-                onChange={e => set('countryRestrictions', e.target.value)} placeholder="e.g. US, GB, CA" />
-              <div style={hint}>Comma-separated ISO country codes. Only players from these countries can claim the bonus. Leave blank to allow all countries.</div>
+                onChange={e => set('countryRestrictions', e.target.value)} placeholder={t('bonusCreate.eGUsGbCa')} />
+              <div style={hint}>{t('bonusCreate.commaSeparatedIsoCountryCodes')}</div>
             </div>
           </div>
 
@@ -207,14 +207,14 @@ const BonusCreate = () => {
               <input type="checkbox" checked={formData.isAutoCredit} onChange={e => set('isAutoCredit', e.target.checked)} />
               <div>
                 <strong>{t('bonuses.autoCredit')}</strong>
-                <div style={hint}>Automatically credit the bonus when the trigger condition is met (e.g. on deposit). If off, the player must manually claim it.</div>
+                <div style={hint}>{t('bonusCreate.automaticallyCreditTheBonusWhen')}</div>
               </div>
             </label>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}>
               <input type="checkbox" checked={formData.isStackable} onChange={e => set('isStackable', e.target.checked)} />
               <div>
                 <strong>{t('bonuses.stackable')}</strong>
-                <div style={hint}>Allow this bonus to be active alongside other bonuses. If off, the player can only have one active bonus at a time.</div>
+                <div style={hint}>{t('bonusCreate.allowThisBonusToBe')}</div>
               </div>
             </label>
           </div>
@@ -223,25 +223,25 @@ const BonusCreate = () => {
             <div className="form-group">
               <label className="form-label">{t('bonuses.descriptionLabel')}</label>
               <textarea className="form-input" rows="3" value={formData.description}
-                onChange={e => set('description', e.target.value)} placeholder="Short summary shown to players on the promotions page." />
-              <div style={hint}>Shown to players in the app. Keep it brief and attractive.</div>
+                onChange={e => set('description', e.target.value)} placeholder={t('bonusCreate.shortSummaryShownToPlayers')} />
+              <div style={hint}>{t('bonusCreate.shownToPlayersInThe')}</div>
             </div>
             <div className="form-group">
               <label className="form-label">{t('bonuses.terms')}</label>
               <textarea className="form-input" rows="3" value={formData.terms}
-                onChange={e => set('terms', e.target.value)} placeholder="Full T&C text for this bonus..." />
-              <div style={hint}>Full legal terms for this bonus. Displayed in the bonus detail view in the player app.</div>
+                onChange={e => set('terms', e.target.value)} placeholder={t('bonusCreate.fullTAndCText')} />
+              <div style={hint}>{t('bonusCreate.fullLegalTermsForThis')}</div>
             </div>
           </div>
 
           <div className="form-group">
             <label className="form-label">{t('bonuses.promotionImage')}</label>
             <input type="file" className="form-input" accept="image/*" onChange={handleImageUpload} />
-            <div style={hint}>Banner image shown on the promotions page. Recommended size: 600×300px.</div>
+            <div style={hint}>{t('bonusCreate.bannerImageShownOnThe')}</div>
             {formData.imageUrl && (
               <img
                 src={formData.imageUrl.startsWith('http') ? formData.imageUrl : `http://localhost:8002${formData.imageUrl}`}
-                alt="Preview"
+                alt={t('bonusCreate.preview')}
                 style={{ marginTop: '10px', maxWidth: '320px', maxHeight: '160px', borderRadius: '8px', objectFit: 'contain' }}
               />
             )}

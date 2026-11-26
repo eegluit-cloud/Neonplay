@@ -36,6 +36,7 @@ const GameSectionRow = memo(function GameSectionRow({
   onToggleFavorite,
   isAuthenticated
 }: GameSectionRowProps) {
+  const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
@@ -106,7 +107,7 @@ const GameSectionRow = memo(function GameSectionRow({
         </h2>
         <div className="flex items-center gap-1 flex-shrink-0">
           <button className="h-7 px-2.5 rounded-lg bg-card border border-border text-xs hover:bg-card-hover transition-colors">
-            All
+            {t('gamesSection.all')}
           </button>
           <button onClick={scrollLeft} className="w-7 h-7 rounded-lg border border-border flex items-center justify-center hover:bg-amber-500/10 hover:border-amber-500/50 transition-colors">
             <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />

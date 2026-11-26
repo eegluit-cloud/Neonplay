@@ -16,6 +16,8 @@ const huiduRoutes = require('./routes/huidu');
 const cmsRoutes = require('./routes/cms');
 const bannersRoutes = require('./routes/banners');
 const segmentsRoutes = require('./routes/segments');
+const sportsRoutes = require('./routes/sports');
+const originalsRoutes = require('./routes/originals');
 
 const app = express();
 
@@ -44,6 +46,8 @@ app.use('/api/upload', require('./routes/upload'));
 app.use('/api/cms', cmsRoutes);
 app.use('/api/banners', bannersRoutes);
 app.use('/api/segments', segmentsRoutes);
+app.use('/api/sports', sportsRoutes);
+app.use('/api/originals', originalsRoutes);
 
 // Serve static files from public directory
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));

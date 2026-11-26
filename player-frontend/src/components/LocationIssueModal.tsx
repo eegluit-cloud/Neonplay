@@ -4,12 +4,14 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import locationCharacter from '@/assets/location-character.png';
 import { NeonPlayLogo } from '@/components/NeonPlayLogo';
 
+import { useTranslation } from 'react-i18next';
 interface LocationIssueModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   if (!isOpen) return null;
@@ -33,13 +35,13 @@ export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps)
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Location Issue</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('locationIssueModal.locationIssue')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-red-500 to-orange-400 text-white shadow">
-                Unavailable
+                {t('locationIssueModal.unavailable')}
               </div>
             </div>
 
@@ -50,9 +52,9 @@ export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps)
                   <MapPin className="w-5 h-5 text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground font-medium mb-1">We're not available in your area</p>
+                  <p className="text-sm text-foreground font-medium mb-1">{t('locationIssueModal.weReNotAvailableIn')}</p>
                   <p className="text-xs text-muted-foreground">
-                    Your device's location data indicates you are not in a permitted area. Please make sure that you are within a permitted area, then try again.
+                    {t('locationIssueModal.yourDeviceSLocationData')}
                   </p>
                 </div>
               </div>
@@ -62,7 +64,7 @@ export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps)
               onClick={onClose}
               className="w-full h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
             >
-              I Understand
+              {t('locationIssueModal.iUnderstand')}
             </Button>
           </div>
         </div>
@@ -91,7 +93,7 @@ export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps)
             <div className="relative flex items-center justify-center p-6">
               <img
                 src={locationCharacter}
-                alt="Location Character"
+                alt={t('locationIssueModal.locationCharacter')}
                 className="w-full max-w-[260px] h-auto object-contain select-none pointer-events-none"
                 loading="eager"
               />
@@ -107,11 +109,11 @@ export function LocationIssueModal({ isOpen, onClose }: LocationIssueModalProps)
                   </div>
 
                   <h2 className="text-2xl font-bold text-white mb-3 leading-tight">
-                    Uh Oh! We are not currently serving in your area
+                    {t('locationIssueModal.uhOhWeAreNot')}
                   </h2>
 
                   <p className="text-muted-foreground text-sm leading-relaxed">
-                    Your Device's Location Data Indicates You Are Not In A Permitted Area. Please Make Sure That You Are Within A Permitted Area, Then Try Again.
+                    {t('locationIssueModal.yourDeviceSLocationData2')}
                   </p>
                 </div>
             </div>

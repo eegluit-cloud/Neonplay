@@ -28,6 +28,7 @@ interface GameSectionProps {
 }
 
 const GameSection = ({ title, games, isLoading, favoriteIds, onToggleFavorite }: GameSectionProps) => {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollLeft = () => {
@@ -58,7 +59,7 @@ const GameSection = ({ title, games, isLoading, favoriteIds, onToggleFavorite }:
         <h2 className="text-sm sm:text-base font-semibold text-foreground">{title}</h2>
         <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
           <button className="px-3 py-2 rounded-xl bg-card border border-border text-xs sm:text-sm hover:bg-card-hover transition-colors tap-feedback min-h-[36px] flex items-center">
-            All
+            {t('liveCasino.all')}
           </button>
           <button
             onClick={scrollLeft}
@@ -180,7 +181,7 @@ const LiveCasino = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search a game..."
+                placeholder={t('liveCasino.searchAGame')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full h-9 md:h-12 pl-9 pr-3 rounded-lg md:rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -192,11 +193,11 @@ const LiveCasino = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    <SelectValue placeholder="Providers" />
+                    <SelectValue placeholder={t('liveCasino.providers')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Providers</SelectItem>
+                  <SelectItem value="all">{t('liveCasino.allProviders')}</SelectItem>
                   {providers.map(p => (
                     <SelectItem key={p.id} value={p.slug}>{p.name}</SelectItem>
                   ))}
@@ -207,14 +208,14 @@ const LiveCasino = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <LayoutGrid className="w-4 h-4" />
-                    <SelectValue placeholder="Volatility" />
+                    <SelectValue placeholder={t('liveCasino.volatility')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Volatility</SelectItem>
-                  <SelectItem value="low">Low</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="all">{t('liveCasino.allVolatility')}</SelectItem>
+                  <SelectItem value="low">{t('liveCasino.low')}</SelectItem>
+                  <SelectItem value="medium">{t('liveCasino.medium')}</SelectItem>
+                  <SelectItem value="high">{t('liveCasino.high')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -224,14 +225,14 @@ const LiveCasino = () => {
 
           {/* Game Sections */}
           <GameSection
-            title="Live Casino"
+            title={t('liveCasino.liveCasino')}
             games={liveGames}
             isLoading={liveLoading}
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
           />
           <GameSection
-            title="Table Games"
+            title={t('liveCasino.tableGames')}
             games={tableGames}
             isLoading={tableLoading}
             favoriteIds={favoriteIds}
@@ -241,13 +242,13 @@ const LiveCasino = () => {
           {/* Providers Section */}
           <div>
             <div className="mt-1 sm:mt-2 md:mt-4 h-6 sm:h-7 md:h-8 flex items-center justify-between mb-1.5 sm:mb-2 md:mb-4 min-h-0">
-              <h2 className="text-sm sm:text-base font-semibold text-foreground">Providers</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">{t('liveCasino.providers')}</h2>
               <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
                 <button
                   className="px-2 py-1 rounded-lg bg-card border border-border text-xs sm:text-sm hover:bg-card-hover transition-colors"
                   onClick={() => navigate('/providers')}
                 >
-                  All
+                  {t('liveCasino.all')}
                 </button>
               </div>
             </div>

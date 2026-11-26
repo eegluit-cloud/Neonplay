@@ -71,7 +71,8 @@ export class SportsController {
   @ApiOperation({ summary: 'Get matches with filters' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  @ApiQuery({ name: 'sportSlug', required: false, type: String, description: 'Filter by sport' })
+  @ApiQuery({ name: 'sportSlug', required: false, type: String, description: 'Filter by exact sport slug' })
+  @ApiQuery({ name: 'sportCategory', required: false, type: String, description: 'Filter by sport category prefix (e.g. soccer)' })
   @ApiQuery({ name: 'leagueSlug', required: false, type: String, description: 'Filter by league' })
   @ApiQuery({ name: 'status', required: false, enum: ['upcoming', 'live', 'finished'] })
   @ApiQuery({ name: 'dateFrom', required: false, type: String, description: 'Start date filter (ISO)' })
@@ -115,6 +116,14 @@ export class SportsController {
   @ApiParam({ name: 'id', description: 'Match ID' })
   async getMatchById(@Param('id') id: string) {
     return this.sportsService.getMatchById(id);
+  }
+
+  @Public()
+  @Get('matches/:id/odds-history')
+  @ApiOperation({ summary: 'Get h2h odds history snapshots for a match' })
+  @ApiParam({ name: 'id', description: 'Match ID' })
+  async getOddsHistory(@Param('id') id: string) {
+    return this.sportsService.getOddsHistory(id);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -162,6 +171,14 @@ export class SportsController {
     @Body() betData: PlaceBetDto,
   ) {
     return this.sportsService.placeBet(userId, betData);
+  }
+
+  @Public()
+  @Get('bets/feed')
+  @ApiOperation({ summary: 'Public bets feed (recent bets across all users)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  async getPublicBetsFeed(@Query('limit') limit?: string) {
+    return this.sportsService.getPublicBetsFeed(limit ? parseInt(limit, 10) : 20);
   }
 
   @UseGuards(JwtAuthGuard)

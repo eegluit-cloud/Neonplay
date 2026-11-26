@@ -273,7 +273,7 @@ const VIP = () => {
                     />
                   </div>
                   <p className="text-gray-300 text-sm mt-3">
-                    {(nextLevelPoints - currentPoints).toLocaleString()}XP until VIP {currentLevel + 1}
+                    {(nextLevelPoints - currentPoints).toLocaleString()}{t('vIP.xpUntilVip')}{' '}{currentLevel + 1}
                   </p>
                 </div>
               </div>
@@ -283,11 +283,11 @@ const VIP = () => {
           {/* Exclusive VIP Bonus Section */}
           <div className="text-center space-y-3 sm:space-y-4">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold">
-              <span className="text-foreground">Exclusive </span>
-              <span className="text-lime-400">VIP Bonus</span>
+              <span className="text-foreground">{t('vIP.exclusive')}{' '}</span>
+              <span className="text-lime-400">{t('vIP.vipBonus')}</span>
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
-              your progress is an accumulated sum through your wager, increase through tiers to earn bigger rewards
+              {t('vIP.yourProgressIsAnAccumulated')}
             </p>
           </div>
 
@@ -344,14 +344,14 @@ const VIP = () => {
                     {reward.claimed ? (
                       <div className="flex items-center gap-1 text-lime-400 text-xs">
                         <Check className="w-3 h-3" />
-                        <span>Claimed</span>
+                        <span>{t('vIP.claimed')}</span>
                       </div>
                     ) : reward.claimable ? (
                       <button className="text-cyan-400 font-medium text-xs hover:text-cyan-300 transition-colors">
-                        Tap to Claim
+                        {t('vIP.tapToClaim')}
                       </button>
                     ) : (
-                      <p className="text-muted-foreground text-xs">Locked</p>
+                      <p className="text-muted-foreground text-xs">{t('vIP.locked')}</p>
                     )}
                   </div>
                 </div>
@@ -366,7 +366,7 @@ const VIP = () => {
                 <Gift className="w-6 h-6" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-foreground mb-2">{t('vip.exclusiveBonuses')}</h3>
-              <p className="text-gray-400 text-xs sm:text-sm">Get special bonuses only available to VIP members</p>
+              <p className="text-gray-400 text-xs sm:text-sm">{t('vIP.getSpecialBonusesOnlyAvailable')}</p>
             </div>
             
             <div className={`bg-gradient-to-b ${currentLevelInfo.benefitCard} rounded-xl p-6 text-center`}>
@@ -374,7 +374,7 @@ const VIP = () => {
                 <Star className="w-6 h-6" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-foreground mb-2">{t('vip.prioritySupport')}</h3>
-              <p className="text-gray-400 text-xs sm:text-sm">Get faster response times and dedicated support</p>
+              <p className="text-gray-400 text-xs sm:text-sm">{t('vIP.getFasterResponseTimesAnd')}</p>
             </div>
             
             <div className={`bg-gradient-to-b ${currentLevelInfo.benefitCard} rounded-xl p-6 text-center`}>
@@ -382,7 +382,7 @@ const VIP = () => {
                 <Zap className="w-6 h-6" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-foreground mb-2">{t('vip.higherLimits')}</h3>
-              <p className="text-gray-400 text-xs sm:text-sm">Enjoy increased betting and withdrawal limits</p>
+              <p className="text-gray-400 text-xs sm:text-sm">{t('vIP.enjoyIncreasedBettingAndWithdrawal')}</p>
             </div>
           </div>
           
@@ -404,7 +404,7 @@ const VIP = () => {
                   />
                   <div>
                     <h3 className="text-xl font-bold text-white">{currentLevelDetails.name}</h3>
-                    <p className="text-sm text-gray-400">Level {currentLevelDetails.level}</p>
+                    <p className="text-sm text-gray-400">{t('vIP.level')}{' '}{currentLevelDetails.level}</p>
                   </div>
                 </>
               )}
@@ -414,7 +414,7 @@ const VIP = () => {
           {currentLevelDetails && (
             <div className="space-y-4 mt-4">
               <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wide">Benefits</h4>
+                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wide">{t('vIP.benefits')}</h4>
                 <div className="space-y-2">
                   {currentLevelDetails.benefits.map((benefit, idx) => (
                     <div key={idx} className={`flex items-center gap-3 p-3 bg-black/20 rounded-lg border ${currentLevelDetails.bannerBorder}`}>
@@ -429,7 +429,7 @@ const VIP = () => {
               
               <div className={`pt-4 border-t ${currentLevelDetails.bannerBorder}`}>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-gray-400">XP Required</span>
+                  <span className="text-gray-400">{t('vIP.xpRequired')}</span>
                   <span className={`${currentLevelDetails.benefitIcon.split(' ')[1]} font-bold`}>{rewards.find(r => r.level === currentLevelDetails.level)?.points.toLocaleString()} XP</span>
                 </div>
                 
@@ -439,14 +439,14 @@ const VIP = () => {
                     disabled
                   >
                     <Lock className="w-4 h-4 mr-2" />
-                    Locked - Keep Playing to Unlock
+                    {t('vIP.lockedKeepPlayingToUnlock')}
                   </Button>
                 ) : (
                   <Button 
                     className={`w-full bg-gradient-to-r ${currentLevelDetails.progressBar}`}
                   >
                     <Trophy className="w-4 h-4 mr-2" />
-                    Level Unlocked!
+                    {t('vIP.levelUnlocked')}
                   </Button>
                 )}
               </div>

@@ -53,3 +53,64 @@ export function disconnectSocket(): void {
 export function getSocket(): Socket | null {
   return socket;
 }
+
+// ── Sports namespace socket (live scores, odds updates) ─────────────────────
+
+let sportsSocket: Socket | null = null;
+
+/** Connect to the /sports namespace. Pass token for auth; safe to call multiple times. */
+export function connectSportsSocket(token?: string): Socket {
+  if (sportsSocket?.connected) return sportsSocket;
+  if (sportsSocket) sportsSocket.disconnect();
+
+  sportsSocket = io(`${SOCKET_URL}/sports`, {
+    auth: token ? { token } : {},
+    transports: ['websocket', 'polling'],
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+  });
+
+  return sportsSocket;
+}
+
+export function getSportsSocket(): Socket | null {
+  return sportsSocket;
+}
+
+export function disconnectSportsSocket(): void {
+  if (sportsSocket) {
+    sportsSocket.disconnect();
+    sportsSocket = null;
+  }
+}
+
+// ── Crash game namespace socket ──────────────────────────────────────────────
+
+let crashSocket: Socket | null = null;
+
+export function connectCrashSocket(token?: string): Socket {
+  if (crashSocket?.connected) return crashSocket;
+  if (crashSocket) crashSocket.disconnect();
+
+  crashSocket = io(`${SOCKET_URL}/crash`, {
+    auth: token ? { token } : {},
+    transports: ['websocket', 'polling'],
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+  });
+
+  return crashSocket;
+}
+
+export function getCrashSocket(): Socket | null {
+  return crashSocket;
+}
+
+export function disconnectCrashSocket(): void {
+  if (crashSocket) {
+    crashSocket.disconnect();
+    crashSocket = null;
+  }
+}

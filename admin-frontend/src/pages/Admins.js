@@ -31,7 +31,7 @@ const Admins = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load admins:', err);
-      setError('Failed to load admins');
+      setError(t('admins.failedToLoad'));
       setAdmins([]);
       setLoading(false);
     }
@@ -54,10 +54,10 @@ const Admins = () => {
       setAdmins([...admins, response.admin]);
       setShowModal(null);
       resetForm();
-      alert('Admin created successfully');
+      alert(t('admins.adminCreatedSuccessfully'));
     } catch (err) {
       console.error('Failed to create admin:', err);
-      setError(err.message || 'Failed to create admin');
+      setError(err.message || t('admins.failedToCreateAdmin'));
     }
   };
 
@@ -77,10 +77,10 @@ const Admins = () => {
       setShowModal(null);
       setEditAdmin(null);
       resetForm();
-      alert('Admin updated successfully');
+      alert(t('admins.adminUpdatedSuccessfully'));
     } catch (err) {
       console.error('Failed to update admin:', err);
-      setError(err.message || 'Failed to update admin');
+      setError(err.message || t('admins.failedToUpdateAdmin'));
     }
   };
 
@@ -92,23 +92,23 @@ const Admins = () => {
       setAdmins(admins.map(a => a.id === adminId ? { ...a, status } : a));
     } catch (err) {
       console.error('Failed to update admin status:', err);
-      alert('Failed to update admin status: ' + (err.message || 'Unknown error'));
+      alert('Failed to update admin status: ' + (err.message || t('admins.unknownError')));
     }
   };
 
   const handleResetPassword = async (adminId) => {
     const newPassword = window.prompt('Enter new password (min 8 characters):');
     if (!newPassword || newPassword.length < 8) {
-      alert('Password must be at least 8 characters');
+      alert(t('admins.passwordMustBeAtLeast'));
       return;
     }
 
     try {
       await resetAdminPassword(adminId, newPassword);
-      alert('Password reset successfully');
+      alert(t('admins.passwordResetSuccessfully'));
     } catch (err) {
       console.error('Failed to reset password:', err);
-      alert('Failed to reset password: ' + (err.message || 'Unknown error'));
+      alert('Failed to reset password: ' + (err.message || t('admins.unknownError')));
     }
   };
 
@@ -267,7 +267,7 @@ const Admins = () => {
 
               {showModal === 'edit' && (
                 <div className="form-group">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">{t('admins.email')}</label>
                   <input
                     type="email"
                     className="form-input"

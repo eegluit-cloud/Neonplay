@@ -40,26 +40,26 @@ const ReferFriend = () => {
   const benefits = [
     {
       icon: Users,
-      title: "Refer Friends",
-      description: "Invite Friends And Earn Bonuses.",
+      title: t('referFriend.referFriends'),
+      description: t('referFriend.inviteFriendsAndEarnBonuses'),
       image: megaphoneImage,
     },
     {
       icon: Award,
-      title: "Level Up",
-      description: "Unlock VIP Perks And Get Bonus.",
+      title: t('referFriend.levelUp'),
+      description: t('referFriend.unlockVipPerksAndGet'),
       image: vipBadgeImage,
     },
     {
       icon: Trophy,
-      title: "Play More & Win More",
-      description: "Be On Top Of The League And Win Awards.",
+      title: t('referFriend.playMoreAndWinMore'),
+      description: t('referFriend.beOnTopOfThe'),
       image: coinBagImage,
     },
     {
       icon: Gift,
-      title: "Awards",
-      description: "Daily, Weekly, Monthly And Seasonal.",
+      title: t('referFriend.awards'),
+      description: t('referFriend.dailyWeeklyMonthlyAndSeasonal'),
       image: trophyAwardImage,
     },
   ];
@@ -93,29 +93,29 @@ const ReferFriend = () => {
             <div className="relative z-10 p-6 md:py-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="space-y-4">
                 <h1 className="text-xl sm:text-2xl md:text-4xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent [text-shadow:none]">
-                  REFER A FRIEND
+                  {t('referFriend.referAFriend')}
                 </h1>
                 
                 <div className="flex gap-3">
                   <div className="bg-card/80 backdrop-blur-sm border border-amber-500/30 rounded-xl px-6 py-2 flex items-center gap-3">
-                    <p className="text-xs text-gray-400">You Earn</p>
+                    <p className="text-xs text-gray-400">{t('referFriend.youEarn')}</p>
                     <span className="text-amber-400 font-bold text-xl">$100</span>
                   </div>
                   <div className="bg-card/80 backdrop-blur-sm border border-amber-500/30 rounded-xl px-6 py-2 flex items-center gap-3">
-                    <p className="text-xs text-gray-400">They Earn</p>
+                    <p className="text-xs text-gray-400">{t('referFriend.theyEarn')}</p>
                     <span className="text-amber-400 font-bold text-xl">$100</span>
                   </div>
                 </div>
                 
                 <p className="text-gray-200 text-sm sm:text-base md:text-lg">
-                  Everyone wins. Invite now and cash in together!
+                  {t('referFriend.everyoneWinsInviteNowAnd')}
                 </p>
               </div>
               
               <div className="relative w-40 h-40 md:w-72 md:h-72 md:-my-8 overflow-hidden">
                 <img 
                   src={referHeroImage} 
-                  alt="Refer a Friend" 
+                  alt={t('referFriend.referAFriend2')} 
                   className="w-full h-[115%] object-contain object-top mix-blend-lighten"
                 />
                 <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-[#1a1000] to-transparent" />
@@ -128,7 +128,7 @@ const ReferFriend = () => {
             <div className="relative w-56 h-56 md:w-64 md:h-64 overflow-hidden flex-shrink-0">
               <img 
                 src={referGenerateLinkImage} 
-                alt="Generate Referral Link" 
+                alt={t('referFriend.generateReferralLink')} 
                 className="w-full h-[115%] object-contain object-top mix-blend-lighten scale-110 origin-top"
               />
               <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-card to-transparent" />
@@ -136,14 +136,14 @@ const ReferFriend = () => {
             
             <div className="flex-1 space-y-4 text-center md:text-left">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground">
-                Generate Your Unique Referral Link
+                {t('referFriend.generateYourUniqueReferralLink')}
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base">
-                Click the button below to create your personal referral link.
+                {t('referFriend.clickTheButtonBelowTo')}
               </p>
               
               <div className="space-y-2 flex flex-col items-center md:items-start">
-                <label className="text-sm text-muted-foreground">Referral link</label>
+                <label className="text-sm text-muted-foreground">{t('referFriend.referralLink')}</label>
                 <div className="flex items-center gap-2 bg-background border border-border rounded-xl px-4 h-12 w-full max-w-md">
                   <span className="flex-1 text-sm text-foreground truncate">{referralLink}</span>
                   <Button 
@@ -167,12 +167,12 @@ const ReferFriend = () => {
           <div className="text-center space-y-6">
             <div>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground mb-2">
-              Earn Rewards Instantly
+              {t('referFriend.earnRewardsInstantly')}
               </h2>
               <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full" />
             </div>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-2xl mx-auto">
-              Get bonuses or points every time your friend signs up and meets the requirements.
+              {t('referFriend.getBonusesOrPointsEvery')}
             </p>
           </div>
 
@@ -231,7 +231,7 @@ const ReferFriend = () => {
                 <div className="relative w-72 h-72 overflow-hidden">
                   <img 
                     src={referEarnRewardsImage} 
-                    alt="Earn Rewards" 
+                    alt={t('referFriend.earnRewards')} 
                     className="w-full h-[115%] object-contain object-top mix-blend-lighten drop-shadow-2xl"
                   />
                   <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-background to-transparent" />
@@ -265,7 +265,7 @@ const ReferFriend = () => {
 
           {/* Referrals Section */}
           <div className="mt-6 sm:mt-8 space-y-4 sm:space-y-6">
-            <h2 className="text-lg sm:text-xl font-bold text-foreground">Referrals</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-foreground">{t('referFriend.referrals')}</h2>
             
             {/* User Stats Bar - Leaderboard Style */}
             <div className="bg-[#1a1a1a] rounded-xl p-2.5 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.08)]">
@@ -275,19 +275,19 @@ const ReferFriend = () => {
                     <AvatarImage src={userAvatar} />
                     <AvatarFallback className="text-xs">ME</AvatarFallback>
                   </Avatar>
-                  <span className="text-foreground font-medium text-sm">My Name</span>
+                  <span className="text-foreground font-medium text-sm">{t('referFriend.myName')}</span>
                 </div>
                 
                 <div className="h-5 w-px bg-border" />
                 
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col">
-                    <span className="text-muted-foreground text-[10px]">Total Referrals</span>
+                    <span className="text-muted-foreground text-[10px]">{t('referFriend.totalReferrals')}</span>
                     <span className="text-primary font-bold text-sm">4</span>
                   </div>
                   
                   <div className="flex flex-col">
-                    <span className="text-muted-foreground text-[10px]">Total Earned</span>
+                    <span className="text-muted-foreground text-[10px]">{t('referFriend.totalEarned')}</span>
                     <span className="text-primary font-bold text-sm">$400</span>
                   </div>
                 </div>
@@ -301,10 +301,10 @@ const ReferFriend = () => {
                   <thead>
                     <tr className="border-b border-border">
                       <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm">#</th>
-                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm">User</th>
-                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm">Balance</th>
-                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm hidden sm:table-cell">VIP Level</th>
-                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm hidden md:table-cell">Date</th>
+                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm">{t('referFriend.user')}</th>
+                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm">{t('referFriend.balance')}</th>
+                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm hidden sm:table-cell">{t('referFriend.vipLevel')}</th>
+                      <th className="text-left py-2 px-2 md:px-4 text-muted-foreground font-medium text-xs md:text-sm hidden md:table-cell">{t('referFriend.date')}</th>
                     </tr>
                   </thead>
                   <tbody>

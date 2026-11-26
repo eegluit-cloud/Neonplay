@@ -2,6 +2,8 @@ import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getPasswordStrength } from '@/lib/validations/auth';
 
+import { LITERAL } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 interface PasswordStrengthIndicatorProps {
   password: string;
 }
@@ -23,6 +25,7 @@ const labelColors: Record<number, string> = {
 };
 
 export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicatorProps) {
+  const { t } = useTranslation();
   const { score, label, checks } = getPasswordStrength(password);
 
   if (!password) return null;
@@ -43,7 +46,7 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
           ))}
         </div>
         <span className={cn("text-[10px] sm:text-xs font-medium ml-2", labelColors[score])}>
-          {label}
+          {t(label, LITERAL)}
         </span>
       </div>
 
@@ -62,7 +65,7 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
                 check.met ? "text-green-400" : "text-muted-foreground"
               )}
             >
-              {check.label}
+              {t(check.label, LITERAL)}
             </span>
           </div>
         ))}

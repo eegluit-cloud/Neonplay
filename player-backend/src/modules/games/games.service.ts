@@ -43,7 +43,7 @@ export interface GameRoundResult {
   };
 }
 
-export type Currency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD' | 'USDC' | 'USDT' | 'BTC' | 'ETH' | 'SOL' | 'DOGE' | 'INR';
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD' | 'USDC' | 'USDT' | 'BTC' | 'ETH' | 'SOL' | 'DOGE' | 'INR' | 'MAD';
 
 // Balance field mapping type
 type BalanceFieldMap = {
@@ -59,6 +59,7 @@ type BalanceFieldMap = {
   SOL: 'solBalance';
   DOGE: 'dogeBalance';
   INR: 'inrBalance';
+  MAD: 'madBalance';
 };
 
 type BalanceField = BalanceFieldMap[Currency];
@@ -80,6 +81,7 @@ const BALANCE_FIELDS: BalanceFieldMap = {
   SOL: 'solBalance',
   DOGE: 'dogeBalance',
   INR: 'inrBalance',
+  MAD: 'madBalance',
 };
 
 // Helper to get balance field name from currency
@@ -403,7 +405,7 @@ export class GamesService {
 
   async launchGame(userId: string, gameSlug: string, currency: Currency = 'INR') {
     // Validate currency
-    const validCurrencies: Currency[] = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE', 'INR'];
+    const validCurrencies: Currency[] = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'USDC', 'USDT', 'BTC', 'ETH', 'SOL', 'DOGE', 'INR', 'MAD'];
     if (!validCurrencies.includes(currency)) {
       throw new BadRequestException(`Invalid currency. Must be one of: ${validCurrencies.join(', ')}`);
     }
@@ -1157,6 +1159,7 @@ export class GamesService {
           userId,
           walletId: wallet.id,
           type: 'game_bet',
+          category: 'casino_thirdparty',
           currency,
           amount: betAmount.neg(), // Negative for debit
           usdcAmount: betAmountUsdc.neg(),
@@ -1181,6 +1184,7 @@ export class GamesService {
             userId,
             walletId: wallet.id,
             type: 'game_win',
+            category: 'casino_thirdparty',
             currency,
             amount: winAmount,
             usdcAmount: winAmountUsdc,

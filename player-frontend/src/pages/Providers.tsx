@@ -61,7 +61,7 @@ const Providers = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search a provider..."
+                placeholder={t('providers.searchAProvider')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full h-9 md:h-12 pl-9 pr-3 rounded-lg md:rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -74,14 +74,14 @@ const Providers = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <LayoutGrid className="w-4 h-4" />
-                    <SelectValue placeholder="Volatility" />
+                    <SelectValue placeholder={t('providers.volatility')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Volatility</SelectItem>
-                  <SelectItem value="low">Low</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="all">{t('providers.volatility')}</SelectItem>
+                  <SelectItem value="low">{t('providers.low')}</SelectItem>
+                  <SelectItem value="medium">{t('providers.medium')}</SelectItem>
+                  <SelectItem value="high">{t('providers.high')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -128,7 +128,7 @@ const Providers = () => {
           {/* No Results */}
           {!isLoading && filteredProviders.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">No providers found</p>
+              <p className="text-muted-foreground">{t('providers.noProvidersFound')}</p>
             </div>
           )}
 

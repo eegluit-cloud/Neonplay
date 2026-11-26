@@ -228,6 +228,83 @@ export const DartsIcon = forwardRef<SVGSVGElement, LucideProps>(
 );
 DartsIcon.displayName = 'DartsIcon';
 
+// Baseball Icon
+export const BaseballIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M5 5c1.5 1.5 2 3.5 2 7s-.5 5.5-2 7" />
+      <path d="M19 5c-1.5 1.5-2 3.5-2 7s.5 5.5 2 7" />
+    </svg>
+  )
+);
+BaseballIcon.displayName = 'BaseballIcon';
+
+// Ice Hockey Icon
+export const IceHockeyIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <path d="M4 16v-4a4 4 0 0 1 4-4h1l6-4h1a2 2 0 0 1 2 2v1" />
+      <path d="M4 16h12a2 2 0 0 0 2-2v-1" />
+      <ellipse cx="10" cy="19" rx="6" ry="2" />
+    </svg>
+  )
+);
+IceHockeyIcon.displayName = 'IceHockeyIcon';
+
+// Cricket Icon
+export const CricketIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <path d="m4 20 10-10" />
+      <path d="M8.5 4.5 19 15l1 4-4-1z" />
+      <path d="M4 20h4" />
+    </svg>
+  )
+);
+CricketIcon.displayName = 'CricketIcon';
+
+// MMA Icon
+export const MmaIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <path d="M8 6c0-1.7 1.3-3 3-3h2c1.7 0 3 1.3 3 3v5c0 1.7-1.3 3-3 3h-2c-1.7 0-3-1.3-3-3z" />
+      <path d="M5 9c-1.1 0-2 .9-2 2v1c0 1.1.9 2 2 2" />
+      <path d="M19 9c1.1 0 2 .9 2 2v1c0 1.1-.9 2-2 2" />
+      <path d="M9 17v4" />
+      <path d="M15 17v4" />
+      <path d="M9 21h6" />
+    </svg>
+  )
+);
+MmaIcon.displayName = 'MmaIcon';
+
+// Rugby / Aussie Rules Icon
+export const RugbyIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(-45 12 12)" />
+      <path d="M9.5 9.5 14.5 14.5" />
+      <path d="M7 12h2" />
+      <path d="M15 12h2" />
+      <path d="M12 7v2" />
+      <path d="M12 15v2" />
+    </svg>
+  )
+);
+RugbyIcon.displayName = 'RugbyIcon';
+
+// Boxing Icon
+export const BoxingIcon = forwardRef<SVGSVGElement, LucideProps>(
+  ({ size = 24, color = 'currentColor', strokeWidth = 2, className, ...props }, ref) => (
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <path d="M6.5 7.5H14a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3H8l-3 3V7.5z" />
+      <path d="M14 10.5h3.5" />
+    </svg>
+  )
+);
+BoxingIcon.displayName = 'BoxingIcon';
+
 // Esports/Gaming Controller Icon (using Gamepad2 from lucide)
 export const EsportsIcon = Gamepad2;
 
@@ -268,24 +345,31 @@ DotaIcon.displayName = 'DotaIcon';
 // SPORT ICON MAPPING (Single Source of Truth)
 // ============================================
 
-export type SportIconKey = 
-  | 'soccer' 
-  | 'basketball' 
-  | 'tennis' 
-  | 'hockey' 
-  | 'tabletennis' 
-  | 'americanfootball' 
-  | 'handball' 
-  | 'darts' 
-  | 'csgo' 
+export type SportIconKey =
+  | 'soccer'
+  | 'basketball'
+  | 'tennis'
+  | 'hockey'
+  | 'icehockey'
+  | 'tabletennis'
+  | 'americanfootball'
+  | 'handball'
+  | 'darts'
+  | 'csgo'
   | 'dota'
-  | 'esports';
+  | 'esports'
+  | 'baseball'
+  | 'cricket'
+  | 'mma'
+  | 'rugby'
+  | 'boxing';
 
 export const SPORT_ICONS: Record<SportIconKey, React.ForwardRefExoticComponent<LucideProps & React.RefAttributes<SVGSVGElement>>> = {
   soccer: SoccerIcon,
   basketball: BasketballIcon,
   tennis: TennisIcon,
   hockey: HockeyIcon,
+  icehockey: IceHockeyIcon,
   tabletennis: TableTennisIcon,
   americanfootball: AmericanFootballIcon,
   handball: HandballIcon,
@@ -293,6 +377,11 @@ export const SPORT_ICONS: Record<SportIconKey, React.ForwardRefExoticComponent<L
   csgo: CounterStrikeIcon,
   dota: DotaIcon,
   esports: EsportsIcon,
+  baseball: BaseballIcon,
+  cricket: CricketIcon,
+  mma: MmaIcon,
+  rugby: RugbyIcon,
+  boxing: BoxingIcon,
 };
 
 // ============================================

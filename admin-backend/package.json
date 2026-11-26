@@ -8,7 +8,7 @@
     "dev": "nodemon server.js"
   },
   "prisma": {
-    "schema": "./shared/prisma/schema.prisma",
+    "schema": "./prisma/schema.prisma",
     "seed": "node prisma/seed.js"
   },
   "dependencies": {

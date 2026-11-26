@@ -2,7 +2,9 @@ import { Menu, Zap, ChevronUp } from 'lucide-react';
 import { useBetslip } from '@/contexts/BetslipContext';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
 export function BetslipBar() {
+  const { t } = useTranslation();
   const { selections, quickBetEnabled, toggleQuickBet, toggleBetslip, isOpen } = useBetslip();
   const count = selections.length;
 
@@ -30,7 +32,7 @@ export function BetslipBar() {
           
           {/* Center: Betslip + count */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-white font-bold text-sm sm:text-base">Betslip</span>
+            <span className="text-white font-bold text-sm sm:text-base">{t('betslipBar.betslip')}</span>
             {count > 0 && (
               <span className="min-w-[18px] sm:min-w-[20px] h-4.5 sm:h-5 bg-white text-cyan-600 text-[10px] sm:text-xs px-1 sm:px-1.5 rounded-full font-bold flex items-center justify-center">
                 {count}
@@ -51,7 +53,7 @@ export function BetslipBar() {
             toggleQuickBet();
           }}
         >
-          <span className="text-white/80 text-[10px] sm:text-xs font-medium hidden sm:block">QUICK BET</span>
+          <span className="text-white/80 text-[10px] sm:text-xs font-medium hidden sm:block">{t('betslipBar.quickBet')}</span>
           <div className={cn(
             "w-10 sm:w-12 h-5 sm:h-6 rounded-full relative transition-colors flex items-center px-0.5 sm:px-1",
             quickBetEnabled ? "bg-white" : "bg-white/20"

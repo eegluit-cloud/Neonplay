@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useIsMobile } from '@/hooks/use-mobile';
 import pokerDealer from '@/assets/poker-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface ForgotPasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface ForgotPasswordModalProps {
 }
 
 export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSuccess }: ForgotPasswordModalProps) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [isSent, setIsSent] = useState(false);
   const isMobile = useIsMobile();
@@ -55,13 +57,13 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Forgot Password</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('forgotPasswordModal.forgotPassword')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                Reset Password
+                {t('forgotPasswordModal.resetPassword')}
               </div>
             </div>
 
@@ -74,9 +76,9 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                       <KeyRound className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-foreground font-medium mb-1">Reset Your Password</p>
+                      <p className="text-sm text-foreground font-medium mb-1">{t('forgotPasswordModal.resetYourPassword')}</p>
                       <p className="text-xs text-muted-foreground">
-                        Enter your email address and we'll send you a link to reset your password.
+                        {t('forgotPasswordModal.enterYourEmailAddressAnd')}
                       </p>
                     </div>
                   </div>
@@ -85,7 +87,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                 <form onSubmit={handleSubmit} className="space-y-4 mb-6">
                   <Input
                     type="email"
-                    placeholder="Email Address"
+                    placeholder={t('forgotPasswordModal.emailAddress')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -98,14 +100,14 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                       onClick={handleBack}
                       className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
                     >
-                      Cancel
+                      {t('forgotPasswordModal.cancel')}
                     </Button>
                     <Button
                       type="submit"
                       disabled={!email.trim()}
                       className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
                     >
-                      Send Link
+                      {t('forgotPasswordModal.sendLink')}
                     </Button>
                   </div>
                 </form>
@@ -117,9 +119,9 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                   <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
                     <KeyRound className="w-8 h-8 text-primary" />
                   </div>
-                  <h3 className="text-lg font-bold text-foreground mb-2">Check Your Email</h3>
+                  <h3 className="text-lg font-bold text-foreground mb-2">{t('forgotPasswordModal.checkYourEmail')}</h3>
                   <p className="text-sm text-muted-foreground mb-2">
-                    We've sent a password reset link to:
+                    {t('forgotPasswordModal.weVeSentAPassword')}
                   </p>
                   <p className="text-sm font-medium text-primary">{email}</p>
                 </div>
@@ -128,7 +130,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                   onClick={handleBack}
                   className="w-full h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
                 >
-                  Back to Login
+                  {t('forgotPasswordModal.backToLogin')}
                 </Button>
               </>
             )}
@@ -161,7 +163,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
               <div className="relative z-10 w-full max-w-[280px]">
                 <img
                   src={pokerDealer}
-                  alt="Poker Dealer"
+                  alt={t('forgotPasswordModal.pokerDealer')}
                   className="w-full h-auto object-contain select-none pointer-events-none"
                   loading="eager"
                 />
@@ -173,13 +175,13 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
               <div className="relative w-full">
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
                 <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-6">
-                  <h2 className="text-2xl font-bold text-white mb-2">Forgot Password</h2>
-                  <p className="text-muted-foreground text-sm mb-5">Enter your email to reset your password</p>
+                  <h2 className="text-2xl font-bold text-white mb-2">{t('forgotPasswordModal.forgotPassword')}</h2>
+                  <p className="text-muted-foreground text-sm mb-5">{t('forgotPasswordModal.enterYourEmailToReset')}</p>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <Input
                       type="email"
-                      placeholder="Enter Email"
+                      placeholder={t('forgotPasswordModal.enterEmail')}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm"
@@ -192,13 +194,13 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToLogin, onSendSucc
                         variant="outline"
                         className="flex-1 h-11 bg-transparent border-[#3a4048] text-white hover:bg-[#2a3038] font-semibold text-sm"
                       >
-                        Cancel
+                        {t('forgotPasswordModal.cancel')}
                       </Button>
                       <Button 
                         type="submit"
                         className="flex-1 h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                       >
-                        Verify
+                        {t('forgotPasswordModal.verify')}
                       </Button>
                     </div>
                   </form>

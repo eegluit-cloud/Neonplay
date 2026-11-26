@@ -264,6 +264,7 @@ export class AmoeService {
           userId,
           walletId: wallet.id,
           type: 'bonus',
+          category: 'bonus',
           currency: 'USDC',
           amount: usdcAmount,
           usdcAmount: usdcAmount,

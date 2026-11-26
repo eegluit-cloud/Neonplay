@@ -21,7 +21,8 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined);
 const getSocketUrl = (): string => {
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
   // Remove /api/v1 or similar paths to get the base server URL
-  const url = new URL(apiUrl);
+  // Resolve relative URLs (e.g. "/api/v1" behind a reverse proxy) against the current origin
+  const url = new URL(apiUrl, window.location.origin);
   return url.origin;
 };
 

@@ -28,7 +28,7 @@ const VIP = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load VIP data:', err);
-      setError('Failed to load VIP data');
+      setError(t('vIP.failedToLoadVipData'));
       setLoading(false);
     }
   };
@@ -61,7 +61,7 @@ const VIP = () => {
       alert(`Cannot delete tier. ${userCount} user(s) are currently assigned to this tier.`);
       return;
     }
-    if (!window.confirm('Are you sure you want to delete this VIP tier?')) {
+    if (!window.confirm(t('vIP.areYouSureYouWant'))) {
       return;
     }
     try {
@@ -104,16 +104,16 @@ const VIP = () => {
           <table className="data-table" style={{ minWidth: '1100px' }}>
             <thead>
               <tr>
-                <th style={{ width: '80px' }}>Level</th>
-                <th style={{ width: '140px' }}>Name</th>
-                <th style={{ width: '120px', textAlign: 'right' }}>Min XP</th>
-                <th style={{ width: '100px', textAlign: 'center' }}>Benefits</th>
-                <th style={{ width: '100px', textAlign: 'center' }}>Cashback</th>
-                <th style={{ width: '110px', textAlign: 'center' }}>Daily Bonus</th>
-                <th style={{ width: '120px', textAlign: 'center' }}>Weekly Bonus</th>
-                <th style={{ width: '130px', textAlign: 'center' }}>Monthly Bonus</th>
-                <th style={{ width: '80px', textAlign: 'center' }}>Users</th>
-                <th style={{ width: '160px', textAlign: 'center' }}>Actions</th>
+                <th style={{ width: '80px' }}>{t('vIP.level')}</th>
+                <th style={{ width: '140px' }}>{t('vIP.name')}</th>
+                <th style={{ width: '120px', textAlign: 'right' }}>{t('vIP.minXp')}</th>
+                <th style={{ width: '100px', textAlign: 'center' }}>{t('vIP.benefits')}</th>
+                <th style={{ width: '100px', textAlign: 'center' }}>{t('vIP.cashback')}</th>
+                <th style={{ width: '110px', textAlign: 'center' }}>{t('vIP.dailyBonus')}</th>
+                <th style={{ width: '120px', textAlign: 'center' }}>{t('vIP.weeklyBonus')}</th>
+                <th style={{ width: '130px', textAlign: 'center' }}>{t('vIP.monthlyBonus')}</th>
+                <th style={{ width: '80px', textAlign: 'center' }}>{t('vIP.users')}</th>
+                <th style={{ width: '160px', textAlign: 'center' }}>{t('vIP.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -171,7 +171,7 @@ const VIP = () => {
                         className="btn btn-sm btn-secondary"
                         style={{ minWidth: '60px' }}
                       >
-                        Edit
+                        {t('vIP.edit')}
                       </button>
                       <button
                         onClick={() => handleDeleteTier(tier.id, tier.userCount)}
@@ -179,7 +179,7 @@ const VIP = () => {
                         disabled={tier.userCount > 0}
                         style={{ minWidth: '60px' }}
                       >
-                        Delete
+                        {t('vIP.delete')}
                       </button>
                     </div>
                   </td>
@@ -191,7 +191,7 @@ const VIP = () => {
 
         {tiers.length === 0 && (
           <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-            No VIP tiers found. Create one to get started.
+            {t('vIP.noVipTiersFoundCreate')}
           </div>
         )}
       </div>
@@ -211,6 +211,7 @@ const VIP = () => {
 };
 
 const VipTierModal = ({ tier, onClose, onSave }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: tier?.name || '',
     slug: tier?.slug || '',
@@ -282,25 +283,25 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">{tier ? 'Edit VIP Tier' : 'Create VIP Tier'}</h3>
+          <h3 className="modal-title">{tier ? t('vIP.editVipTier') : t('vIP.createVipTier')}</h3>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Tier Name</label>
+            <label className="form-label">{t('vIP.tierName')}</label>
             <input
               type="text"
               className="form-input"
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               required
-              placeholder="e.g., Bronze, Silver, Gold"
+              placeholder={t('vIP.eGBronzeSilverGold')}
             />
           </div>
 
           <div className="grid grid-2 gap-2">
             <div className="form-group">
-              <label className="form-label">Slug</label>
+              <label className="form-label">{t('vIP.slug')}</label>
               <input
                 type="text"
                 className="form-input"
@@ -311,7 +312,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Level</label>
+              <label className="form-label">{t('vIP.level')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -325,7 +326,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
 
           <div className="grid grid-2 gap-2">
             <div className="form-group">
-              <label className="form-label">Min XP Required</label>
+              <label className="form-label">{t('vIP.minXpRequired')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -336,7 +337,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Tier Color</label>
+              <label className="form-label">{t('vIP.tierColor')}</label>
               <div style={{ display: 'flex', gap: '10px' }}>
                 <input
                   type="color"
@@ -357,7 +358,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Badge Icon</label>
+            <label className="form-label">{t('vIP.badgeIcon')}</label>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
               <div style={{ flex: 1 }}>
                 <input
@@ -376,7 +377,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
                   id="iconFileInput"
                 />
                 <label htmlFor="iconFileInput" className="btn btn-sm btn-secondary" style={{ cursor: 'pointer' }}>
-                  Upload Icon
+                  {t('vIP.uploadIcon')}
                 </label>
               </div>
               {iconPreview && (
@@ -393,7 +394,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
                 }}>
                   <img
                     src={iconPreview}
-                    alt="Icon preview"
+                    alt={t('vIP.iconPreview')}
                     style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                     onError={(e) => {
                       e.target.style.display = 'none';
@@ -407,7 +408,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
 
           <div className="grid grid-2 gap-2">
             <div className="form-group">
-              <label className="form-label">Cashback %</label>
+              <label className="form-label">{t('vIP.cashback2')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -419,7 +420,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Redemption Bonus %</label>
+              <label className="form-label">{t('vIP.redemptionBonus')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -434,7 +435,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
 
           <div className="grid grid-3 gap-2">
             <div className="form-group">
-              <label className="form-label">Daily %</label>
+              <label className="form-label">{t('vIP.daily')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -446,7 +447,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Weekly %</label>
+              <label className="form-label">{t('vIP.weekly')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -458,7 +459,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Monthly %</label>
+              <label className="form-label">{t('vIP.monthly')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -472,7 +473,7 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Tier Benefits</label>
+            <label className="form-label">{t('vIP.tierBenefits')}</label>
             <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
               <input
                 type="text"
@@ -480,11 +481,11 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
                 value={benefitInput}
                 onChange={(e) => setBenefitInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddBenefit())}
-                placeholder="Add a benefit..."
+                placeholder={t('vIP.addABenefit')}
                 style={{ flex: 1 }}
               />
               <button type="button" onClick={handleAddBenefit} className="btn btn-sm btn-secondary">
-                Add
+                {t('vIP.add')}
               </button>
             </div>
             {formData.benefits.length > 0 && (
@@ -515,10 +516,10 @@ const VipTierModal = ({ tier, onClose, onSave }) => {
 
           <div className="modal-footer">
             <button type="button" onClick={onClose} className="btn btn-secondary">
-              Cancel
+              {t('vIP.cancel')}
             </button>
             <button type="submit" className="btn btn-primary">
-              {tier ? 'Update Tier' : 'Create Tier'}
+              {tier ? t('vIP.updateTier') : t('vIP.createTier')}
             </button>
           </div>
         </form>

@@ -2,6 +2,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ChevronLeft, ChevronRight, Copy, Check, Share2, DollarSign } from 'lucide-react';
 import { useState } from 'react';
 
+import { useTranslation } from 'react-i18next';
 interface BetSlipModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -15,6 +16,7 @@ interface BetSlipModalProps {
 }
 
 export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   if (!bet) return null;
@@ -40,12 +42,12 @@ export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
         <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border/30">
           <button 
             onClick={onClose}
-            aria-label="Back"
+            aria-label={t('betSlipModal.back')}
             className="w-8 h-8 grid place-items-center rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors flex-shrink-0"
           >
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
           </button>
-          <h2 className="text-sm sm:text-base font-bold text-foreground">Bet Slip</h2>
+          <h2 className="text-sm sm:text-base font-bold text-foreground">{t('betSlipModal.betSlip')}</h2>
         </div>
 
         {/* Content */}
@@ -59,7 +61,7 @@ export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
 
             {/* Prize */}
             <div className="text-center mb-3 sm:mb-4">
-              <p className="text-xs sm:text-sm text-muted-foreground mb-1 sm:mb-2">Prize Won</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-1 sm:mb-2">{t('betSlipModal.prizeWon')}</p>
               <div className="flex items-center justify-center gap-2">
                 <DollarSign className="w-6 h-6 text-green-400" />
                 <span className="text-xl sm:text-3xl font-bold text-green-400">
@@ -71,13 +73,13 @@ export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
             {/* Stake Amount & Multiplier */}
             <div className="bg-[#1a1a1a] rounded-lg sm:rounded-xl p-3 sm:p-4 flex justify-between">
               <div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-0.5 sm:mb-1">Stake</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-0.5 sm:mb-1">{t('betSlipModal.stake')}</p>
                 <span className="text-xs sm:text-sm font-semibold text-green-400">
                   ${parseFloat(stakeAmount).toLocaleString()}
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-0.5 sm:mb-1">Multiplier</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-0.5 sm:mb-1">{t('betSlipModal.multiplier')}</p>
                 <span className="text-xs sm:text-sm font-semibold text-foreground">{multiplier}x</span>
               </div>
             </div>
@@ -102,11 +104,11 @@ export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">
                   <span className="font-semibold text-foreground">{bet.user}</span>
-                  <span className="hidden sm:inline"> On {formattedDate}</span>
+                  <span className="hidden sm:inline">{' '}{t('betSlipModal.on')}{' '}{formattedDate}</span>
                 </p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground sm:hidden">{formattedDate}</p>
                 <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1">
-                  <span className="text-[10px] sm:text-xs text-muted-foreground">ID:</span>
+                  <span className="text-[10px] sm:text-xs text-muted-foreground">{t('betSlipModal.id')}</span>
                   <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-amber-500 flex items-center justify-center flex-shrink-0">
                     <Check className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-white" />
                   </div>
@@ -127,10 +129,10 @@ export function BetSlipModal({ isOpen, onClose, bet }: BetSlipModalProps) {
               />
               <div className="flex-1 min-w-0">
                 <p className="text-sm sm:text-base font-semibold text-foreground truncate">{bet.game}</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">NoLimitCity</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">{t('betSlipModal.nolimitcity')}</p>
               </div>
               <button className="flex items-center gap-0.5 sm:gap-1 text-foreground hover:text-emerald-400 transition-colors flex-shrink-0">
-                <span className="text-xs sm:text-sm font-medium">Play</span>
+                <span className="text-xs sm:text-sm font-medium">{t('betSlipModal.play')}</span>
                 <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             </div>

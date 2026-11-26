@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { SearchX, Heart, History, Inbox, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
 interface EmptyStateProps {
   icon?: LucideIcon;
   title: string;
@@ -27,31 +28,34 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
 
 // Pre-built variants for common iGaming empty states
 export function EmptyFavorites() {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={Heart}
-      title="No favorites yet"
-      description="Tap the heart on any game to save it here for quick access."
+      title={t('emptyState.noFavoritesYet')}
+      description={t('emptyState.tapTheHeartOnAny')}
     />
   );
 }
 
 export function EmptyBetHistory() {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={History}
-      title="No bets placed yet"
-      description="Place your first bet on casino games or sports events to see your history here."
+      title={t('emptyState.noBetsPlacedYet')}
+      description={t('emptyState.placeYourFirstBetOn')}
     />
   );
 }
 
 export function EmptySearchResults() {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={SearchX}
-      title="No results found"
-      description="Try adjusting your search or filters to find what you're looking for."
+      title={t('emptyState.noResultsFound')}
+      description={t('emptyState.tryAdjustingYourSearchOr')}
     />
   );
 }

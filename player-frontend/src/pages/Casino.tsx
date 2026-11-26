@@ -9,7 +9,7 @@ import { SpinGiftModal } from '@/components/SpinGiftModal';
 import { Footer } from '@/components/Footer';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobilePageHeader } from '@/components/MobilePageHeader';
-import { Search, LayoutGrid, User, ChevronLeft, ChevronRight, Heart, Flame, Sparkles, TrendingUp, Tv, Loader2 } from 'lucide-react';
+import { Search, LayoutGrid, User, ChevronLeft, ChevronRight, Heart, Flame, Sparkles, TrendingUp, Tv, Loader2, Gem } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { GameCategoryNav } from '@/components/GameCategoryNav';
 import { HeroSection } from '@/components/HeroSection';
@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { useGames, useGameProviders, Game, GameProvider } from '@/hooks/useGames';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
+import { getGamePlayPath } from '@/lib/gameRoutes';
 
 // Fallback images
 import thorHammerTimeImg from '@/assets/games/thor-hammer-time.png';
@@ -31,7 +32,7 @@ const GameCard = ({ game, isFavorite, onToggleFavorite }: GameCardProps) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(`/game/${game.slug}`);
+    navigate(getGamePlayPath(game));
   };
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
@@ -88,6 +89,7 @@ interface GameSectionProps {
 }
 
 const GameSection = ({ title, icon, games, viewAllPath, isLoading, favoriteIds, onToggleFavorite }: GameSectionProps) => {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -117,7 +119,7 @@ const GameSection = ({ title, icon, games, viewAllPath, isLoading, favoriteIds, 
               className="px-2 py-1 rounded-lg bg-card border border-border text-xs sm:text-sm hover:bg-card-hover transition-colors"
               onClick={() => navigate(viewAllPath)}
             >
-              All
+              {t('casino.all')}
             </button>
           )}
           <button
@@ -140,7 +142,7 @@ const GameSection = ({ title, icon, games, viewAllPath, isLoading, favoriteIds, 
           <Loader2 className="w-8 h-8 animate-spin text-cyan-500" />
         </div>
       ) : games.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">No games available</div>
+        <div className="text-center py-8 text-muted-foreground">{t('casino.noGamesAvailable')}</div>
       ) : (
         <div ref={scrollRef} className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
           {games.map((game) => (
@@ -199,6 +201,7 @@ const Casino = () => {
 
   // Filter games by category
   const hotGames = allGames.filter(g => g.isHot || g.isFeatured).slice(0, 10);
+  const originalsGames = allGames.filter(g => g.category?.slug === 'originals').slice(0, 10);
   const slotsGames = allGames.filter(g => g.category?.slug === 'slots').slice(0, 10);
   const liveGames = allGames.filter(g => g.category?.slug === 'live-casino' || g.category?.slug === 'table-games').slice(0, 10);
   const newGames = allGames.filter(g => g.isNew).slice(0, 10);
@@ -261,7 +264,7 @@ const Casino = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    <SelectValue placeholder="Providers" />
+                    <SelectValue placeholder={t('casino.providers')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
@@ -276,7 +279,7 @@ const Casino = () => {
                 <SelectTrigger className="h-12 w-[160px] bg-card border-border rounded-xl">
                   <div className="flex items-center gap-2">
                     <LayoutGrid className="w-4 h-4" />
-                    <SelectValue placeholder="Volatility" />
+                    <SelectValue placeholder={t('casino.volatility')} />
                   </div>
                 </SelectTrigger>
                 <SelectContent>
@@ -317,6 +320,15 @@ const Casino = () => {
                 onToggleFavorite={handleToggleFavorite}
               />
               <GameSection
+                title={t('games.originals')}
+                icon={<Gem className="w-4 h-4 text-emerald-500" />}
+                games={originalsGames}
+                viewAllPath="/originals"
+                isLoading={gamesLoading}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+              />
+              <GameSection
                 title={t('games.slots')}
                 icon={<Sparkles className="w-4 h-4 text-purple-500" />}
                 games={slotsGames}
@@ -349,13 +361,13 @@ const Casino = () => {
           {/* Providers Section */}
           <div>
             <div className="mt-1 sm:mt-2 md:mt-4 h-6 sm:h-7 md:h-8 flex items-center justify-between mb-1.5 sm:mb-2 md:mb-4 min-h-0">
-              <h2 className="text-sm sm:text-base font-semibold text-foreground">Providers</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">{t('casino.providers')}</h2>
               <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
                 <button
                   className="px-2 py-1 rounded-lg bg-card border border-border text-xs sm:text-sm hover:bg-card-hover transition-colors"
                   onClick={() => navigate('/providers')}
                 >
-                  All
+                  {t('casino.all')}
                 </button>
               </div>
             </div>

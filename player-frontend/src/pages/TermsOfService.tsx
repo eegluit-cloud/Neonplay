@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { NeonPlayLogo } from '@/components/NeonPlayLogo';
 
+import { useTranslation } from 'react-i18next';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
 const TERMS_SLUG = 'terms-and-condition';
 
 const TermsOfService = () => {
+  const { t } = useTranslation();
   const [html, setHtml] = useState('');
   const [title, setTitle] = useState('Terms of Service');
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ const TermsOfService = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse text-sm">Loading…</div>
+        <div className="text-muted-foreground animate-pulse text-sm">{t('termsOfService.loading')}</div>
       </div>
     );
   }
@@ -39,8 +41,8 @@ const TermsOfService = () => {
   if (error) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4 px-4">
-        <p className="text-muted-foreground text-sm">Could not load Terms of Service.</p>
-        <Link to="/" className="text-primary hover:underline text-sm">← Back to home</Link>
+        <p className="text-muted-foreground text-sm">{t('termsOfService.couldNotLoadTermsOf')}</p>
+        <Link to="/" className="text-primary hover:underline text-sm">{t('termsOfService.backToHome')}</Link>
       </div>
     );
   }

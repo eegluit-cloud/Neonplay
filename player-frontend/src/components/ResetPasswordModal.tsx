@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import pokerDealer from '@/assets/poker-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface ResetPasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface ResetPasswordModalProps {
 }
 
 export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPasswordModalProps) {
+  const { t } = useTranslation();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const isMobile = useIsMobile();
@@ -24,8 +26,8 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
     
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Passwords don't match",
-        description: "Please make sure your passwords are identical",
+        title: t('resetPasswordModal.passwordsDonTMatch'),
+        description: t('resetPasswordModal.pleaseMakeSureYourPasswords'),
         variant: "destructive",
       });
       return;
@@ -34,8 +36,8 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
     console.log('Reset Password:', { newPassword });
     
     toast({
-      title: "Password updated",
-      description: "Your password has been successfully updated",
+      title: t('resetPasswordModal.passwordUpdated'),
+      description: t('resetPasswordModal.yourPasswordHasBeenSuccessfully'),
     });
     
     if (onSuccess) {
@@ -62,13 +64,13 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Reset Password</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('resetPasswordModal.resetPassword')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                New Password
+                {t('resetPasswordModal.newPassword')}
               </div>
             </div>
 
@@ -79,9 +81,9 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
                   <Lock className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground font-medium mb-1">Create New Password</p>
+                  <p className="text-sm text-foreground font-medium mb-1">{t('resetPasswordModal.createNewPassword')}</p>
                   <p className="text-xs text-muted-foreground">
-                    Enter your new password below. Make sure it's at least 8 characters.
+                    {t('resetPasswordModal.enterYourNewPasswordBelow')}
                   </p>
                 </div>
               </div>
@@ -90,14 +92,14 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
             <form onSubmit={handleSubmit} className="space-y-4 mb-6">
               <Input
                 type="password"
-                placeholder="New Password"
+                placeholder={t('resetPasswordModal.newPassword')}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
               />
               <Input
                 type="password"
-                placeholder="Confirm Password"
+                placeholder={t('resetPasswordModal.confirmPassword')}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -110,14 +112,14 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
                   onClick={onClose}
                   className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
                 >
-                  Cancel
+                  {t('resetPasswordModal.cancel')}
                 </Button>
                 <Button
                   type="submit"
                   disabled={!newPassword || !confirmPassword}
                   className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
                 >
-                  Update
+                  {t('resetPasswordModal.update')}
                 </Button>
               </div>
             </form>
@@ -150,7 +152,7 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
               <div className="relative z-10 w-full max-w-[280px]">
                 <img
                   src={pokerDealer}
-                  alt="Poker Dealer"
+                  alt={t('resetPasswordModal.pokerDealer')}
                   className="w-full h-auto object-contain select-none pointer-events-none"
                   loading="eager"
                 />
@@ -162,19 +164,19 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
               <div className="relative w-full">
                 <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
                 <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-6">
-                  <h2 className="text-2xl font-bold text-white mb-5">Reset Password</h2>
+                  <h2 className="text-2xl font-bold text-white mb-5">{t('resetPasswordModal.resetPassword')}</h2>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <Input
                       type="password"
-                      placeholder="New Password"
+                      placeholder={t('resetPasswordModal.newPassword')}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm"
                     />
                     <Input
                       type="password"
-                      placeholder="Confirm Password"
+                      placeholder={t('resetPasswordModal.confirmPassword')}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       className="h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm"
@@ -184,7 +186,7 @@ export function ResetPasswordModal({ isOpen, onClose, onSuccess }: ResetPassword
                       type="submit"
                       className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                     >
-                      Update
+                      {t('resetPasswordModal.update')}
                     </Button>
                   </form>
                 </div>

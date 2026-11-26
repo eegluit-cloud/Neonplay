@@ -2,10 +2,13 @@ import { createContext, useContext, useState, ReactNode } from 'react';
 
 export interface BetSelection {
   id: string;
-  eventId: string;
+  eventId: string;      // matchId
   matchName: string;
-  market: string; // "1", "draw", "2"
-  marketType: string; // "1x2"
+  market: string;       // "1" | "draw" | "2" (display label)
+  selectionKey: string; // "home" | "draw" | "away" (API value)
+  marketType: string;   // "1x2"
+  marketId?: string;
+  oddId?: string;
   odds: number;
   league: string;
   homeTeam?: { name: string; logoUrl?: string };

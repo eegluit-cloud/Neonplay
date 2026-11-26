@@ -1,13 +1,17 @@
 import { useEffect, useCallback, useState } from 'react';
-import { X, Trash2, Settings, ChevronDown, Menu, Zap, DollarSign, Bitcoin } from 'lucide-react';
+import { X, Trash2, Settings, ChevronDown, Menu, Zap, DollarSign, Bitcoin, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useBetslip } from '@/contexts/BetslipContext';
 import { BetslipSelectionItem } from './BetslipSelectionItem';
 import { useWallet, type Currency } from '@/contexts/AppModeContext';
+import { sportsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
+import { useTranslation } from 'react-i18next';
 const QUICK_STAKES = [10, 50, 100, 500];
 
 export function BetslipPanel() {
+  const { t } = useTranslation();
   const {
     selections,
     stake,
@@ -24,6 +28,7 @@ export function BetslipPanel() {
 
   const { balances, primaryCurrency, formatCurrency } = useWallet();
   const [stakeCurrency, setStakeCurrency] = useState<Currency>(primaryCurrency || 'USD');
+  const [isPlacing, setIsPlacing] = useState(false);
 
   const count = selections.length;
   const totalStake = activeTab === 'single' ? stake * count : stake;
@@ -53,6 +58,72 @@ export function BetslipPanel() {
     };
   }, [isOpen, handleKeyDown]);
 
+  const handlePlaceBet = async () => {
+    if (selections.length === 0 || isPlacing) return;
+
+    const validSelections = selections.filter((s) => s.marketId && s.oddId);
+    if (validSelections.length === 0) {
+      toast.warning(t('betslipPanel.noValidSelections'), { description: t('betslipPanel.pleaseAddSelectionsFromReal') });
+      return;
+    }
+
+    setIsPlacing(true);
+    try {
+      if (activeTab === 'combo') {
+        // One combo bet with all selections
+        if (validSelections.length < 2) {
+          toast.warning(t('betslipPanel.comboNeeds2Selections'), { description: t('betslipPanel.addAtLeast2Picks') });
+          return;
+        }
+        await sportsApi.placeBet({
+          type: 'combo',
+          stake,
+          currency: stakeCurrency,
+          selections: validSelections.map((s) => ({
+            matchId: s.eventId,
+            marketId: s.marketId!,
+            oddId: s.oddId!,
+            selection: s.selectionKey,
+          })),
+        });
+        toast.success(t('betslipPanel.comboBetPlaced'), {
+          description: `${formatCurrency(stake, stakeCurrency)} staked across ${validSelections.length} picks.`,
+        });
+      } else {
+        // Single mode: one API call per selection, each with the same stake
+        const results = await Promise.allSettled(
+          validSelections.map((s) =>
+            sportsApi.placeBet({
+              type: 'single',
+              stake,
+              currency: stakeCurrency,
+              selections: [{ matchId: s.eventId, marketId: s.marketId!, oddId: s.oddId!, selection: s.selectionKey }],
+            })
+          )
+        );
+        const placed = results.filter((r) => r.status === 'fulfilled').length;
+        const failed = results.filter((r) => r.status === 'rejected');
+        if (placed > 0) {
+          toast.success(`${placed} bet${placed > 1 ? 's' : ''} placed!`, {
+            description: `${formatCurrency(stake * placed, stakeCurrency)} total staked.`,
+          });
+        }
+        if (failed.length > 0) {
+          const msg = (failed[0] as PromiseRejectedResult).reason?.response?.data?.message || 'Some bets were rejected';
+          toast.error(`${failed.length} bet${failed.length > 1 ? 's' : ''} failed`, { description: msg });
+        }
+        if (placed === 0) return; // Don't close if everything failed
+      }
+      clearSelections();
+      closeBetslip();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to place bet';
+      toast.error(t('betslipPanel.betRejected'), { description: msg });
+    } finally {
+      setIsPlacing(false);
+    }
+  };
+
   if (!isOpen) return null;
 
   const currentBalance = balances[stakeCurrency] || 0;
@@ -81,7 +152,7 @@ export function BetslipPanel() {
               <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-white font-bold text-sm sm:text-base">Betslip</span>
+              <span className="text-white font-bold text-sm sm:text-base">{t('betslipPanel.betslip')}</span>
               {count > 0 && (
                 <span className="min-w-[18px] sm:min-w-[20px] h-4.5 sm:h-5 bg-white text-cyan-600 text-[10px] sm:text-xs px-1 sm:px-1.5 rounded-full font-bold flex items-center justify-center">
                   {count}
@@ -97,7 +168,7 @@ export function BetslipPanel() {
               className="flex items-center gap-1.5 sm:gap-2 cursor-pointer"
               onClick={toggleQuickBet}
             >
-              <span className="text-white/80 text-[10px] sm:text-xs font-medium hidden sm:block">QUICK BET</span>
+              <span className="text-white/80 text-[10px] sm:text-xs font-medium hidden sm:block">{t('betslipPanel.quickBet')}</span>
               <div className={cn(
                 "w-10 sm:w-12 h-5 sm:h-6 rounded-full relative transition-colors flex items-center px-0.5 sm:px-1",
                 quickBetEnabled ? "bg-white" : "bg-white/20"
@@ -148,8 +219,8 @@ export function BetslipPanel() {
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 sm:space-y-3">
           {selections.length === 0 ? (
             <div className="text-center py-6 sm:py-8 text-gray-500">
-              <p className="text-xs sm:text-sm">No selections yet</p>
-              <p className="text-[10px] sm:text-xs mt-1">Click on odds to add bets</p>
+              <p className="text-xs sm:text-sm">{t('betslipPanel.noSelectionsYet')}</p>
+              <p className="text-[10px] sm:text-xs mt-1">{t('betslipPanel.clickOnOddsToAdd')}</p>
             </div>
           ) : (
             selections.map((selection) => (
@@ -162,7 +233,7 @@ export function BetslipPanel() {
         <div className="p-3 sm:p-4 border-t border-white/10 flex-shrink-0">
           {/* Currency Selection */}
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-gray-400 text-xs">Stake with:</span>
+            <span className="text-gray-400 text-xs">{t('betslipPanel.stakeWith')}</span>
             <div className="flex bg-[#1e1e32] rounded-lg p-0.5">
               <button
                 onClick={() => setStakeCurrency('USD')}
@@ -205,7 +276,7 @@ export function BetslipPanel() {
 
           {/* Stake input */}
           <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-            <span className="text-gray-400 text-xs sm:text-sm">Stake</span>
+            <span className="text-gray-400 text-xs sm:text-sm">{t('betslipPanel.stake')}</span>
             <div className="flex items-center bg-[#1e1e32] rounded-md sm:rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2">
               <input
                 type="number"
@@ -247,7 +318,7 @@ export function BetslipPanel() {
           {/* Summary */}
           <div className="space-y-1.5 sm:space-y-2 mb-3 sm:mb-4">
             <div className="flex justify-between text-xs sm:text-sm">
-              <span className="text-gray-400">Total Stake</span>
+              <span className="text-gray-400">{t('betslipPanel.totalStake')}</span>
               <span className={cn(
                 "font-mono font-bold",
                 stakeCurrency === 'USD' ? "text-green-400" : stakeCurrency === 'BTC' ? "text-orange-400" : "text-blue-400"
@@ -256,7 +327,7 @@ export function BetslipPanel() {
               </span>
             </div>
             <div className="flex justify-between text-xs sm:text-sm">
-              <span className="text-gray-400">Potential Prize</span>
+              <span className="text-gray-400">{t('betslipPanel.potentialPrize')}</span>
               <span className={cn(
                 "font-mono font-bold",
                 stakeCurrency === 'USD' ? "text-green-400" : stakeCurrency === 'BTC' ? "text-orange-400" : "text-blue-400"
@@ -266,7 +337,7 @@ export function BetslipPanel() {
             </div>
             {hasInsufficientBalance && (
               <p className="text-xs text-red-400">
-                Insufficient {stakeCurrency} balance
+                {t('betslipPanel.insufficient')}{' '}{stakeCurrency} balance
               </p>
             )}
           </div>
@@ -277,17 +348,25 @@ export function BetslipPanel() {
               BOOK
             </button>
             <button
+              onClick={handlePlaceBet}
               className={cn(
-                "flex-1 py-2.5 sm:py-3 text-white rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                "flex-1 py-2.5 sm:py-3 text-white rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2",
                 stakeCurrency === 'USD'
                   ? "bg-green-600 hover:bg-green-700"
                   : stakeCurrency === 'BTC'
                     ? "bg-orange-500 hover:bg-orange-600"
                     : "bg-blue-600 hover:bg-blue-700"
               )}
-              disabled={selections.length === 0 || hasInsufficientBalance}
+              disabled={selections.length === 0 || hasInsufficientBalance || isPlacing}
             >
-              PLACE STAKE
+              {isPlacing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t('betslipPanel.placing')}
+                </>
+              ) : (
+                t('betslipPanel.placeStake')
+              )}
             </button>
           </div>
         </div>

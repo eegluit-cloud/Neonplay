@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getDashboardSummary } from '../services/api';
+import { getDashboardSummary, getDashboardMetrics } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +8,7 @@ const Dashboard = () => {
   const { admin } = useAuth();
   const { t } = useTranslation();
   const [data, setData] = useState(null);
+  const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartPeriod, setChartPeriod] = useState('7');
@@ -21,10 +22,14 @@ const Dashboard = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await getDashboardSummary();
+      const [response, metricsResponse] = await Promise.all([
+        getDashboardSummary(),
+        getDashboardMetrics()
+      ]);
       const summary = response.summary;
 
       setData(summary);
+      setMetrics(metricsResponse.metrics);
       setLoading(false);
     } catch (err) {
       console.error('Dashboard load error:', err);
@@ -118,6 +123,59 @@ const Dashboard = () => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
   };
 
+  const formatCompact = (amount) => {
+    return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(amount || 0);
+  };
+
+  const formatCompactCurrency = (amount) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 }).format(amount || 0);
+  };
+
+  // Normalizes a metric's daily sparkline into an SVG polyline "points" string.
+  const sparklinePoints = (sparkline) => {
+    if (!sparkline || sparkline.length === 0) return '0,15 100,15';
+    const values = sparkline.map(p => p.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+    return sparkline
+      .map((p, i) => {
+        const x = sparkline.length > 1 ? (i / (sparkline.length - 1)) * 100 : 50;
+        const y = 28 - ((p.value - min) / range) * 26;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+  };
+
+  // Renders one of the 12 top-row KPI cards with a real % change badge and sparkline.
+  // sparklineColor is a CSS custom property name, e.g. "primary", "success", "danger".
+  const MetricCard = ({ label, metric, iconColorClass, icon, currency, sparklineColor = 'primary', highlight }) => {
+    const value = metric?.value ?? 0;
+    const change = metric?.changePercent;
+    const isPositive = (change ?? 0) >= 0;
+    return (
+      <div className={`metric-card${highlight ? ` ${highlight}` : ''}`}>
+        <div className="metric-header">
+          <span className="metric-label">{label}</span>
+          <div className={`metric-icon ${iconColorClass}`}>{icon}</div>
+        </div>
+        <div className="metric-value">{currency ? formatCompactCurrency(value) : formatCompact(value)}</div>
+        {change !== null && change !== undefined ? (
+          <div className={`metric-change ${isPositive ? 'positive' : 'negative'}`}>
+            {isPositive ? '+' : ''}{change}% {t('dashboard.vsPreviousPeriod')}
+          </div>
+        ) : (
+          <div className="metric-change">&nbsp;</div>
+        )}
+        <div className="metric-sparkline">
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline fill="none" stroke={`var(--${sparklineColor})`} strokeWidth="2" points={sparklinePoints(metric?.sparkline)} />
+          </svg>
+        </div>
+      </div>
+    );
+  };
+
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -145,7 +203,7 @@ const Dashboard = () => {
             </svg>
             {t('layout.dashboard')}
           </div>
-          <h1 className="welcome-title">{t('dashboard.welcome')}, {admin?.firstName || 'Admin'}</h1>
+          <h1 className="welcome-title">{t('dashboard.welcome')}, {admin?.firstName || t('dashboard.admin')}</h1>
           <p className="welcome-subtitle">{t('dashboard.chartRevenue')}</p>
         </div>
         {getTotalAlerts() > 0 && (
@@ -158,10 +216,10 @@ const Dashboard = () => {
               <span className="alert-count">{getTotalAlerts()}</span>
             </div>
             <div className="alert-text">
-              <strong>Items need attention</strong>
-              <span>{data?.pendingWithdrawals?.count} withdrawals, {data?.pendingKyc?.count} KYC</span>
+              <strong>{t('dashboard.itemsNeedAttention')}</strong>
+              <span>{data?.pendingWithdrawals?.count}{' '}{t('dashboard.withdrawals')}{' '}{data?.pendingKyc?.count} KYC</span>
             </div>
-            <Link to="/kyc" className="btn btn-sm btn-secondary">Review</Link>
+            <Link to="/kyc" className="btn btn-sm btn-secondary">{t('dashboard.review')}</Link>
           </div>
         )}
       </div>
@@ -170,25 +228,25 @@ const Dashboard = () => {
       <div className="system-status-bar">
         <div className="status-item">
           <div className="status-indicator online"></div>
-          <span>Platform Status: <strong>Online</strong></span>
+          <span>{t('dashboard.platformStatus')}{' '}<strong>{t('dashboard.online')}</strong></span>
         </div>
         <div className="status-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
           </svg>
-          <span>Active Players: <strong>{data?.activePlayers?.count}</strong></span>
+          <span>{t('dashboard.activePlayers2')}{' '}<strong>{data?.activePlayers?.count}</strong></span>
         </div>
         <div className="status-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
           </svg>
-          <span>Active Games: <strong>{data?.activeGames}/{data?.totalGames}</strong></span>
+          <span>{t('dashboard.activeGames')}{' '}<strong>{data?.activeGames}/{data?.totalGames}</strong></span>
         </div>
         <div className="status-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
           </svg>
-          <span>Providers: <strong>{data?.activeProviders}/{data?.totalProviders}</strong></span>
+          <span>{t('dashboard.providers')}{' '}<strong>{data?.activeProviders}/{data?.totalProviders}</strong></span>
         </div>
       </div>
 
@@ -250,94 +308,103 @@ const Dashboard = () => {
 
       {/* Key Metrics Section */}
       <div className="section-header">
-        <h2 className="section-title">{t('dashboard.topGames')}</h2>
+        <h2 className="section-title">{t('dashboard.keyMetrics')}</h2>
       </div>
 
       <div className="metrics-grid">
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.totalPlayers')}</span>
-            <div className="metric-icon blue">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{data?.totalPlayers?.count?.toLocaleString()}</div>
-          <div className="metric-change positive">+12.5% vs yesterday</div>
-          <div className="metric-sparkline"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--primary)" strokeWidth="2" points="0,25 20,20 40,22 60,15 80,18 100,10"/></svg></div>
-        </div>
-
-        <div className="metric-card highlight">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.revenue')}</span>
-            <div className="metric-icon green">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{formatCurrency(data?.todayGgr?.ggr)}</div>
-          <div className="metric-change positive">+8.3% vs yesterday</div>
-          <div className="metric-sparkline green"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--success)" strokeWidth="2" points="0,20 20,18 40,25 60,15 80,12 100,8"/></svg></div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.newDeposits')}</span>
-            <div className="metric-icon cyan">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{formatCurrency(data?.todayDeposits?.total)}</div>
-          <div className="metric-change positive">+5.2% vs yesterday</div>
-          <div className="metric-sparkline"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--secondary)" strokeWidth="2" points="0,22 20,18 40,20 60,12 80,15 100,8"/></svg></div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.totalWithdrawals')}</span>
-            <div className="metric-icon orange">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{formatCurrency(data?.todayWithdrawals?.total)}</div>
-          <div className="metric-change negative">-3.1% vs yesterday</div>
-          <div className="metric-sparkline"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--warning)" strokeWidth="2" points="0,10 20,15 40,12 60,18 80,20 100,22"/></svg></div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.totalGGR')}</span>
-            <div className="metric-icon red">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{formatCurrency(data?.totalGGR)}</div>
-          <div className="metric-change positive">+12.4% vs last month</div>
-          <div className="metric-sparkline"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--danger)" strokeWidth="2" points="0,25 20,22 40,18 60,15 80,12 100,8"/></svg></div>
-        </div>
-
-        <div className="metric-card highlight-teal">
-          <div className="metric-header">
-            <span className="metric-label">{t('dashboard.totalNGR')}</span>
-            <div className="metric-icon teal">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-              </svg>
-            </div>
-          </div>
-          <div className="metric-value">{formatCurrency(data?.totalNGR)}</div>
-          <div className="metric-change positive">+9.8% vs last month</div>
-          <div className="metric-sparkline"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--primary)" strokeWidth="2" points="0,22 20,20 40,16 60,14 80,10 100,6"/></svg></div>
-        </div>
+        <MetricCard
+          label={t('dashboard.ggr')}
+          metric={metrics?.ggr}
+          currency
+          highlight="highlight"
+          iconColorClass="green"
+          sparklineColor="success"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.ngr')}
+          metric={metrics?.ngr}
+          currency
+          highlight="highlight-teal"
+          iconColorClass="teal"
+          sparklineColor="primary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.totalDeposits')}
+          metric={metrics?.totalDeposit}
+          currency
+          iconColorClass="cyan"
+          sparklineColor="secondary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.totalWithdrawals')}
+          metric={metrics?.totalWithdrawal}
+          currency
+          iconColorClass="orange"
+          sparklineColor="warning"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.activeUsers')}
+          metric={metrics?.activeUsers}
+          iconColorClass="blue"
+          sparklineColor="primary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.newSignups')}
+          metric={metrics?.newSignups}
+          iconColorClass="purple"
+          sparklineColor="accent-purple"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.bonusClaimedCount')}
+          metric={metrics?.bonusClaimedCount}
+          iconColorClass="green"
+          sparklineColor="success"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.totalWalletBalance')}
+          metric={metrics?.totalWalletBalance}
+          currency
+          iconColorClass="yellow"
+          sparklineColor="warning"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14.5" r="1.5"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.firstTimeDeposit')}
+          metric={metrics?.firstTimeDeposit}
+          currency
+          iconColorClass="cyan"
+          sparklineColor="secondary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.firstTimeDepositCount')}
+          metric={metrics?.firstTimeDepositCount}
+          iconColorClass="teal"
+          sparklineColor="primary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.depositCount')}
+          metric={metrics?.depositCount}
+          iconColorClass="blue"
+          sparklineColor="primary"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>}
+        />
+        <MetricCard
+          label={t('dashboard.totalCasinoBet')}
+          metric={metrics?.totalCasinoBet}
+          currency
+          iconColorClass="red"
+          sparklineColor="danger"
+          icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>}
+        />
       </div>
 
       {/* Secondary Metrics */}
@@ -419,7 +486,7 @@ const Dashboard = () => {
 
         <div className="card top-games-card">
           <div className="card-header">
-            <div><h3 className="card-title">{t('dashboard.topGames')}</h3><p className="card-subtitle">Real-time</p></div>
+            <div><h3 className="card-title">{t('dashboard.topGames')}</h3><p className="card-subtitle">{t('dashboard.realTime')}</p></div>
             <Link to="/games" className="view-all-link">{t('dashboard.viewReports')}</Link>
           </div>
           <div className="top-games-list">

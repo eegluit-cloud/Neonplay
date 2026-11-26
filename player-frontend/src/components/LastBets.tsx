@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
+import { LITERAL } from '@/i18n';
 const bets = [{
   id: 1,
   user: 'Hidden',
@@ -59,6 +61,7 @@ const bets = [{
 }];
 const tabs = ['Latest Bets', 'High Rollers', 'Monthly'];
 export function LastBets() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('Latest Bets');
   return (
     <div className="w-full bg-card rounded-xl p-4 md:p-6 border border-border">
@@ -74,7 +77,7 @@ export function LastBets() {
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {tab}
+            {t(tab, LITERAL)}
           </button>
         ))}
       </div>
@@ -83,11 +86,11 @@ export function LastBets() {
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
-              <th className="text-left text-muted-foreground font-medium py-3 px-2">User</th>
-              <th className="text-left text-muted-foreground font-medium py-3 px-2">Game</th>
-              <th className="text-left text-muted-foreground font-medium py-3 px-2">Multiplier</th>
-              <th className="text-left text-muted-foreground font-medium py-3 px-2">Bet Amount</th>
-              <th className="text-left text-muted-foreground font-medium py-3 px-2">Profit</th>
+              <th className="text-left text-muted-foreground font-medium py-3 px-2">{t('lastBets.user')}</th>
+              <th className="text-left text-muted-foreground font-medium py-3 px-2">{t('lastBets.game')}</th>
+              <th className="text-left text-muted-foreground font-medium py-3 px-2">{t('lastBets.multiplier')}</th>
+              <th className="text-left text-muted-foreground font-medium py-3 px-2">{t('lastBets.betAmount')}</th>
+              <th className="text-left text-muted-foreground font-medium py-3 px-2">{t('lastBets.profit')}</th>
             </tr>
           </thead>
           <tbody>

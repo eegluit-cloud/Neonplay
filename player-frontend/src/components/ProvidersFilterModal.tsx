@@ -12,6 +12,7 @@ import amigoLogo from '@/assets/providers/amigo.png';
 import mokaLogo from '@/assets/providers/moka.png';
 import threeOaksLogo from '@/assets/providers/3oaks.png';
 
+import { useTranslation } from 'react-i18next';
 interface Provider {
   id: string;
   name: string;
@@ -42,6 +43,7 @@ export function ProvidersFilterModal({
   selectedProviders,
   onSelectionChange,
 }: ProvidersFilterModalProps) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
 
   if (!isOpen) return null;
@@ -80,7 +82,7 @@ export function ProvidersFilterModal({
           >
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
           </button>
-          <h2 className="text-base font-bold text-foreground">Providers</h2>
+          <h2 className="text-base font-bold text-foreground">{t('providersFilterModal.providers')}</h2>
         </div>
 
         {/* Search Bar */}
@@ -89,7 +91,7 @@ export function ProvidersFilterModal({
             <Search className="w-5 h-5 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search"
+              placeholder={t('providersFilterModal.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground outline-none text-base"
@@ -136,7 +138,7 @@ export function ProvidersFilterModal({
             className="w-full flex items-center justify-center gap-2 py-3 text-amber-400 hover:text-amber-300 transition-colors"
           >
             <Trash2 className="w-5 h-5" />
-            <span className="font-medium">Clear All</span>
+            <span className="font-medium">{t('providersFilterModal.clearAll')}</span>
           </button>
         </div>
       </div>

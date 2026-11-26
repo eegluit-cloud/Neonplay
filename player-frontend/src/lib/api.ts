@@ -180,11 +180,84 @@ export const gamesApi = {
     api.post(`/games/${slug}/launch`, { currency }),
 };
 
+// Dice API
+export const diceApi = {
+  getSeed: () => api.get('/dice/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/dice/seed/rotate', { clientSeed }),
+
+  placeBet: (data: { amount: number; currency: string; target: number }) =>
+    api.post('/dice/bet', data),
+
+  getHistory: (limit?: number) => api.get('/dice/history', { params: { limit } }),
+};
+
+// Roulette API
+export const rouletteApi = {
+  getSeed: () => api.get('/roulette/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/roulette/seed/rotate', { clientSeed }),
+
+  spin: (data: { currency: string; bets: Array<{ type: string; numbers?: number[]; index?: number; amount: number }> }) =>
+    api.post('/roulette/spin', data),
+
+  getHistory: (limit?: number) => api.get('/roulette/history', { params: { limit } }),
+};
+
+// Blackjack API
+export const blackjackApi = {
+  getSeed: () => api.get('/blackjack/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/blackjack/seed/rotate', { clientSeed }),
+
+  getActiveRound: () => api.get('/blackjack/round/active'),
+
+  deal: (data: { amount: number; currency: string }) => api.post('/blackjack/deal', data),
+
+  action: (data: { roundId: string; handIndex: number; action: 'hit' | 'stand' | 'double' | 'split' }) =>
+    api.post('/blackjack/action', data),
+
+  getHistory: (limit?: number) => api.get('/blackjack/history', { params: { limit } }),
+};
+
+// Slots API
+export const slotsApi = {
+  getSeed: () => api.get('/slots/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/slots/seed/rotate', { clientSeed }),
+
+  spin: (data: { currency: string; betPerLine: number }) => api.post('/slots/spin', data),
+
+  getHistory: (limit?: number) => api.get('/slots/history', { params: { limit } }),
+};
+
+// Anubis Wrath API (ways-to-win)
+export const anubisApi = {
+  getSeed: () => api.get('/anubis-wrath/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/anubis-wrath/seed/rotate', { clientSeed }),
+
+  spin: (data: { currency: string; betAmount: number }) => api.post('/anubis-wrath/spin', data),
+
+  getHistory: (limit?: number) => api.get('/anubis-wrath/history', { params: { limit } }),
+};
+
+// Burning Ice API (hold-and-win)
+export const burningIceApi = {
+  getSeed: () => api.get('/burning-ice/seed'),
+
+  rotateSeed: (clientSeed?: string) => api.post('/burning-ice/seed/rotate', { clientSeed }),
+
+  spin: (data: { currency: string; betAmount: number }) => api.post('/burning-ice/spin', data),
+
+  getHistory: (limit?: number) => api.get('/burning-ice/history', { params: { limit } }),
+};
+
 // Wallet API
 export const walletApi = {
   getBalance: () => api.get('/wallet'),
 
-  getTransactions: (params?: { page?: number; limit?: number; type?: string }) =>
+  getTransactions: (params?: { page?: number; limit?: number; type?: string; category?: string; startDate?: string; endDate?: string }) =>
     api.get('/wallet/transactions', { params }),
 
   purchase: (data: { packageId: string; paymentMethod: string }) =>
@@ -378,23 +451,37 @@ export const prizesApi = {
 export const sportsApi = {
   getSports: () => api.get('/sports'),
 
-  getLeagues: (sportId?: string) => api.get('/sports/leagues', { params: { sportId } }),
+  getLeagues: (sportSlug?: string) => sportSlug
+    ? api.get(`/sports/leagues/${sportSlug}`)
+    : api.get('/sports/leagues'),
 
-  getMatches: (params?: { leagueId?: string; status?: string; limit?: number }) =>
+  getMatches: (params?: { leagueId?: string; leagueSlug?: string; status?: string; limit?: number; sportSlug?: string; sportCategory?: string; featured?: boolean; dateFrom?: string; dateTo?: string }) =>
     api.get('/sports/matches', { params }),
 
   getMatch: (matchId: string) => api.get(`/sports/matches/${matchId}`),
 
-  getLiveMatches: () => api.get('/sports/matches', { params: { status: 'live' } }),
+  getOddsHistory: (matchId: string) => api.get(`/sports/matches/${matchId}/odds-history`),
+
+  getLiveMatches: () => api.get('/sports/matches', { params: { status: 'live', limit: 50 } }),
+
+  getFeaturedMatches: () => api.get('/sports/matches', { params: { featured: true, limit: 10 } }),
 
   getUpcomingMatches: (limit = 10) =>
-    api.get('/sports/matches', { params: { status: 'scheduled', limit } }),
+    api.get('/sports/matches', { params: { status: 'upcoming', limit } }),
 
-  placeBet: (data: { matchId: string; oddId: string; amount: number; coinType: 'gc' | 'sc' }) =>
-    api.post('/sports/bets', data),
+  placeBet: (data: {
+    type: 'single' | 'combo';
+    stake: number;
+    currency: string;
+    selections: { matchId: string; marketId: string; oddId: string; selection: string }[];
+  }) => api.post('/sports/bets', data),
+
+  getPublicBetsFeed: (limit = 20) => api.get('/sports/bets/feed', { params: { limit } }),
 
   getMyBets: (params?: { page?: number; limit?: number; status?: string }) =>
     api.get('/sports/bets', { params }),
+
+  cashoutBet: (betId: string) => api.post(`/sports/bets/${betId}/cashout`, {}),
 };
 
 // Spin Wheel API
@@ -446,6 +533,9 @@ export const activityApi = {
   getPublicWins: (limit = 50) => api.get('/activity/public-wins', { params: { limit } }),
 
   getLiveBets: (limit = 20) => api.get('/activity/live-bets', { params: { limit } }),
+
+  getMyGameHistory: (params?: { page?: number; limit?: number; dateFrom?: string; dateTo?: string }) =>
+    api.get('/activity/my-game-history', { params }),
 };
 
 // Health API

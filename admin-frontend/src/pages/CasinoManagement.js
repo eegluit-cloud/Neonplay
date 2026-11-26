@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   getCategories, getAggregators, getProviders, getGames,
   createCategory, updateCategory, deleteCategory,
-  updateAggregator, updateProvider, updateGame
+  updateAggregator, updateProvider, updateGame,
+  getOriginalsGameKeys, getOriginalsRounds, getOriginalsRoundDetail
 } from '../services/api';
 
 const CasinoManagement = () => {
@@ -35,9 +36,53 @@ const CasinoManagement = () => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignments, setAssignments] = useState([]);
 
+  // Originals (in-house games) state
+  const [originalsGames, setOriginalsGames] = useState([]);
+  const [originalsGameKey, setOriginalsGameKey] = useState('crash');
+  const [originalsRounds, setOriginalsRounds] = useState([]);
+  const [originalsPagination, setOriginalsPagination] = useState({ page: 1, pages: 1, total: 0 });
+  const [originalsSearch, setOriginalsSearch] = useState('');
+  const [originalsSelectedRound, setOriginalsSelectedRound] = useState(null);
+  const [originalsLoading, setOriginalsLoading] = useState(false);
+
   useEffect(() => {
     loadData();
+    getOriginalsGameKeys().then(res => setOriginalsGames(res.games || [])).catch(() => {});
   }, []);
+
+  const loadOriginalsRounds = async (gameKey, page, search) => {
+    try {
+      setOriginalsLoading(true);
+      const params = { page, limit: 20 };
+      if (search) params.search = search;
+      const res = await getOriginalsRounds(gameKey, params);
+      setOriginalsRounds(res.rounds || []);
+      setOriginalsPagination({
+        page: res.pagination?.page || 1,
+        pages: res.pagination?.pages || 1,
+        total: res.pagination?.total || 0
+      });
+    } catch (err) {
+      console.error('Failed to load round history:', err);
+    } finally {
+      setOriginalsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'originals') {
+      loadOriginalsRounds(originalsGameKey, 1, originalsSearch);
+    }
+  }, [activeTab, originalsGameKey]);
+
+  const openOriginalsRound = async (roundId) => {
+    try {
+      const res = await getOriginalsRoundDetail(originalsGameKey, roundId);
+      setOriginalsSelectedRound(res.round);
+    } catch (err) {
+      alert('Failed to load round detail: ' + (err.message || t('casinoManagement.unknownError')));
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -59,7 +104,7 @@ const CasinoManagement = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load casino management data:', err);
-      setError('Failed to load data');
+      setError(t('casinoManagement.failedToLoadData'));
       setLoading(false);
     }
   };
@@ -72,7 +117,7 @@ const CasinoManagement = () => {
       if (editCategory) {
         await updateCategory(editCategory.id, categoryForm);
         setCategories(categories.map(c => c.id === editCategory.id ? { ...c, ...categoryForm } : c));
-        alert('Category updated successfully');
+        alert(t('casinoManagement.categoryUpdatedSuccessfully'));
       } else {
         const categoryData = {
           ...categoryForm,
@@ -80,12 +125,12 @@ const CasinoManagement = () => {
         };
         const response = await createCategory(categoryData);
         setCategories([...categories, response.category]);
-        alert('Category created successfully');
+        alert(t('casinoManagement.categoryCreatedSuccessfully'));
       }
       closeCategoryModal();
     } catch (err) {
       console.error('Failed to save category:', err);
-      alert('Failed to save category: ' + (err.message || 'Unknown error'));
+      alert('Failed to save category: ' + (err.message || t('casinoManagement.unknownError')));
     }
   };
 
@@ -120,20 +165,20 @@ const CasinoManagement = () => {
       ));
     } catch (err) {
       console.error('Failed to toggle category status:', err);
-      alert('Failed to toggle category status: ' + (err.message || 'Unknown error'));
+      alert('Failed to toggle category status: ' + (err.message || t('casinoManagement.unknownError')));
     }
   };
 
   const deleteCategoryFunc = async (categoryId) => {
-    if (!window.confirm('Are you sure you want to delete this category?')) return;
+    if (!window.confirm(t('casinoManagement.areYouSureYouWant'))) return;
 
     try {
       await deleteCategory(categoryId);
       setCategories(categories.filter(c => c.id !== categoryId));
-      alert('Category deleted successfully');
+      alert(t('casinoManagement.categoryDeletedSuccessfully'));
     } catch (err) {
       console.error('Failed to delete category:', err);
-      alert('Failed to delete category: ' + (err.message || 'Unknown error'));
+      alert('Failed to delete category: ' + (err.message || t('casinoManagement.unknownError')));
     }
   };
 
@@ -145,7 +190,7 @@ const CasinoManagement = () => {
   };
 
   const syncAggregator = (aggregatorId) => {
-    alert('Sync started. This may take a few minutes.');
+    alert(t('casinoManagement.syncStartedThisMayTake'));
     setAggregators(aggregators.map(a =>
       a.id === aggregatorId ? { ...a, lastSync: new Date().toISOString() } : a
     ));
@@ -276,6 +321,12 @@ const CasinoManagement = () => {
           >
             {t('casino.games')}
           </button>
+          <button
+            className={`tab ${activeTab === 'originals' ? 'active' : ''}`}
+            onClick={() => setActiveTab('originals')}
+          >
+            {t('casinoManagement.originals')}
+          </button>
         </div>
       </div>
 
@@ -318,7 +369,7 @@ const CasinoManagement = () => {
                     <td>{assignments.filter(a => a.categoryId === category.id).length}</td>
                     <td>
                       <span className={`badge badge-${category.showOnHomepage ? 'success' : 'secondary'}`}>
-                        {category.showOnHomepage ? 'Yes' : 'No'}
+                        {category.showOnHomepage ? t('casinoManagement.yes') : t('casinoManagement.no')}
                       </span>
                     </td>
                     <td>
@@ -498,7 +549,7 @@ const CasinoManagement = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Search games..."
+              placeholder={t('casinoManagement.searchGames')}
               value={gameSearch}
               onChange={(e) => setGameSearch(e.target.value)}
               style={{ maxWidth: '250px' }}
@@ -604,9 +655,125 @@ const CasinoManagement = () => {
           </div>
           {filteredGames.length > 50 && (
             <div style={{ padding: '15px', textAlign: 'center', color: 'var(--gray)' }}>
-              Showing 50 of {filteredGames.length} games. Use search or filters to narrow results.
+              {t('casinoManagement.showing50Of')}{' '}{filteredGames.length}{' '}{t('casinoManagement.gamesUseSearchOrFilters')}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Originals Tab */}
+      {activeTab === 'originals' && (
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title">{t('casinoManagement.originalsRoundHistoryAndFairness')}</h3>
+          </div>
+
+          <div className="filters-bar">
+            <select className="form-select" value={originalsGameKey} onChange={(e) => setOriginalsGameKey(e.target.value)}>
+              {originalsGames.map(g => (
+                <option key={g.key} value={g.key}>{g.label}</option>
+              ))}
+            </select>
+            <input
+              type="text"
+              className="form-input"
+              style={{ maxWidth: '260px' }}
+              placeholder={t('casinoManagement.searchByPlayerEmailUsername')}
+              value={originalsSearch}
+              onChange={(e) => setOriginalsSearch(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') loadOriginalsRounds(originalsGameKey, 1, originalsSearch); }}
+            />
+            <button className="btn btn-sm btn-secondary" onClick={() => loadOriginalsRounds(originalsGameKey, 1, originalsSearch)}>
+              {t('casinoManagement.search')}
+            </button>
+          </div>
+
+          {originalsLoading && (
+            <div className="loading" style={{ margin: '15px 0' }}><div className="spinner"></div></div>
+          )}
+
+          <div className="table-container">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t('casinoManagement.player')}</th>
+                  <th>{t('casinoManagement.stakeBet')}</th>
+                  <th>{t('casinoManagement.payout')}</th>
+                  <th>{t('casinoManagement.outcome')}</th>
+                  <th>{t('casinoManagement.time')}</th>
+                  <th>{t('casinoManagement.actions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {originalsRounds.map(r => {
+                  const stake = r.amount ?? r.totalStake ?? r.totalBet ?? r.betAmount ?? '—';
+                  const payout = r.payout ?? r.totalPayout ?? '—';
+                  const outcome = r.won !== undefined ? (r.won ? 'Won' : 'Lost')
+                    : r.status || (r.bonusTriggered ? 'Bonus Triggered' : (Number(payout) > 0 ? 'Won' : 'Lost'));
+                  return (
+                    <tr key={r.id}>
+                      <td>{r.user?.email || r.user?.username || '—'}</td>
+                      <td>{r.currency} {stake}</td>
+                      <td>{r.currency} {payout}</td>
+                      <td>
+                        <span className={`badge badge-${/won|cashed/i.test(String(outcome)) ? 'success' : 'secondary'}`}>{outcome}</span>
+                      </td>
+                      <td style={{ fontSize: '0.8rem' }}>{new Date(r.createdAt).toLocaleString()}</td>
+                      <td>
+                        <button className="btn btn-sm btn-secondary" onClick={() => openOriginalsRound(r.id)}>{t('casinoManagement.viewFairness')}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {originalsRounds.length === 0 && !originalsLoading && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--gray)', padding: '20px' }}>{t('casinoManagement.noRoundsFound')}</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {originalsPagination.pages > 1 && (
+            <div className="pagination mt-2">
+              <button
+                disabled={originalsPagination.page === 1}
+                onClick={() => loadOriginalsRounds(originalsGameKey, originalsPagination.page - 1, originalsSearch)}
+              >
+                {t('common.previous')}
+              </button>
+              <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>
+                {t('casinoManagement.page')}{' '}{originalsPagination.page} of {originalsPagination.pages} ({originalsPagination.total}{' '}{t('casinoManagement.rounds')}
+              </span>
+              <button
+                disabled={originalsPagination.page === originalsPagination.pages}
+                onClick={() => loadOriginalsRounds(originalsGameKey, originalsPagination.page + 1, originalsSearch)}
+              >
+                {t('common.next')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Originals Round Fairness Detail Modal */}
+      {originalsSelectedRound && (
+        <div className="modal-overlay" onClick={() => setOriginalsSelectedRound(null)}>
+          <div className="modal" style={{ maxWidth: '640px', width: '92%' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 className="modal-title">{t('casinoManagement.roundFairnessDetail')}</h3>
+              <button className="modal-close" onClick={() => setOriginalsSelectedRound(null)}>×</button>
+            </div>
+            <div style={{ padding: '0 20px 20px', maxHeight: '70vh', overflowY: 'auto' }}>
+              <div className="alert alert-warning" style={{ marginBottom: '15px' }}>
+                {t('casinoManagement.internalAdminViewIncludesProvably')}
+              </div>
+              <pre style={{
+                background: 'var(--light)', padding: '14px', borderRadius: '8px',
+                fontSize: '0.8rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-all'
+              }}>
+                {JSON.stringify(originalsSelectedRound, null, 2)}
+              </pre>
+            </div>
+          </div>
         </div>
       )}
 
@@ -627,7 +794,7 @@ const CasinoManagement = () => {
                   className="form-input"
                   value={categoryForm.name}
                   onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                  placeholder="e.g., Weekly Featured"
+                  placeholder={t('casinoManagement.eGWeeklyFeatured')}
                   required
                 />
               </div>
@@ -638,7 +805,7 @@ const CasinoManagement = () => {
                   className="form-input"
                   value={categoryForm.description}
                   onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
-                  placeholder="Brief description of this category"
+                  placeholder={t('casinoManagement.briefDescriptionOfThisCategory')}
                   rows={3}
                 />
               </div>
@@ -718,7 +885,7 @@ const CasinoManagement = () => {
             </div>
 
             <div style={{ padding: '20px' }}>
-              <p style={{ marginBottom: '15px' }}>{selectedGames.length} games selected</p>
+              <p style={{ marginBottom: '15px' }}>{selectedGames.length}{' '}{t('casinoManagement.gamesSelected')}</p>
               <div style={{ display: 'grid', gap: '10px' }}>
                 {categories.filter(c => c.status === 'active').map(cat => (
                   <button
@@ -729,7 +896,7 @@ const CasinoManagement = () => {
                   >
                     {cat.name}
                     <span style={{ marginLeft: 'auto', opacity: 0.7 }}>
-                      ({assignments.filter(a => a.categoryId === cat.id).length} games)
+                      ({assignments.filter(a => a.categoryId === cat.id).length}{' '}{t('casinoManagement.games')}
                     </span>
                   </button>
                 ))}

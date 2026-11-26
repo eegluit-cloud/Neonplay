@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 import { MessageCircle, Coins, Shield, Smartphone, Trophy, Gamepad2, Star, CheckCircle2, Dice5, ChevronDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -85,24 +86,24 @@ const allGames = [
 // FAQ data
 const faqData = [
   {
-    question: 'Do I keep all of my winnings?',
-    answer: "Yes! You get 100% of your prize. We don't take a commission. For large jackpots, we guide you through the claims process directly with the lottery operator."
+    question: 'register.faq.q1',
+    answer: 'register.faq.a1'
   },
   {
-    question: 'Is playing online safe and legal?',
-    answer: 'Yes, our platform operates under strict regulatory guidelines. We use industry-standard encryption to protect your data and ensure fair gaming practices.'
+    question: 'register.faq.q2',
+    answer: 'register.faq.a2'
   },
   {
-    question: 'What currencies do you support?',
-    answer: 'Our platform supports both fiat currencies (USD) and cryptocurrencies (BTC, ETH). You can deposit and withdraw using your preferred method.'
+    question: 'register.faq.q3',
+    answer: 'register.faq.a3'
   },
   {
-    question: 'How do I contact customer support?',
-    answer: 'You can reach our 24/7 customer support team via live chat, email at support@neonplay.io, or through our help center in the app.'
+    question: 'register.faq.q4',
+    answer: 'register.faq.a4'
   },
   {
-    question: 'What should I do if I forget my password?',
-    answer: 'Click the "Forgot Password" link on the login page, enter your email address, and we\'ll send you a secure link to reset your password.'
+    question: 'register.faq.q5',
+    answer: 'register.faq.a5'
   }
 ];
 
@@ -112,24 +113,24 @@ const stepsData = [
     number: '1',
     icon: joinNowIcon,
     isImage: true,
-    title: 'Join Now',
-    description: "Ready for fun? Click the button below to create your account at our social casino online and start playing within moments. It's that simple!",
+    title: 'register.steps.t1',
+    description: 'register.steps.d1',
     color: 'text-green-400'
   },
   {
     number: '2',
     icon: getVerifiedIcon,
     isImage: true,
-    title: 'Get Verified',
-    description: 'Registering takes just a few steps. New players get an instant offer when they join! Verify your details to unlock all features and dive into exciting games.',
+    title: 'register.steps.t2',
+    description: 'register.steps.d2',
     color: 'text-blue-400'
   },
   {
     number: '3',
     icon: startPlayingIcon,
     isImage: true,
-    title: 'Play & Enjoy!',
-    description: 'Dive into nonstop fun! Our free sportsbook casino gives instant access to thrilling games and entertainment. Start today no cost, no hassle.',
+    title: 'register.steps.t3',
+    description: 'register.steps.d3',
     color: 'text-red-400'
   }
 ];
@@ -139,112 +140,112 @@ const popupNotifications = [
   { 
     id: 1, 
     name: 'Phoenix Baker', 
-    action: 'just won',
+    action: 'register.activity.a1',
     amount: 2500,
     avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
   },
   { 
     id: 2, 
     name: 'Wade Warren', 
-    action: 'is now #1 on the league',
+    action: 'register.activity.a2',
     amount: 4500,
     avatar: 'https://randomuser.me/api/portraits/men/45.jpg',
   },
   { 
     id: 3, 
     name: 'Sarah Miller', 
-    action: 'claimed a bonus of',
+    action: 'register.activity.a3',
     amount: 1200,
     avatar: 'https://randomuser.me/api/portraits/women/33.jpg',
   },
   { 
     id: 4, 
     name: 'Marcus Johnson', 
-    action: 'hit the jackpot!',
+    action: 'register.activity.a4',
     amount: 15000,
     avatar: 'https://randomuser.me/api/portraits/men/22.jpg',
   },
   { 
     id: 5, 
     name: 'Emily Davis', 
-    action: 'won big on slots',
+    action: 'register.activity.a5',
     amount: 3200,
     avatar: 'https://randomuser.me/api/portraits/women/35.jpg',
   },
   { 
     id: 6, 
     name: 'Robert Chen', 
-    action: 'leveled up to VIP',
+    action: 'register.activity.a6',
     amount: 0,
     avatar: 'https://randomuser.me/api/portraits/men/36.jpg',
   },
   { 
     id: 7, 
     name: 'Jessica Lee', 
-    action: 'won on roulette',
+    action: 'register.activity.a7',
     amount: 8700,
     avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
   },
   { 
     id: 8, 
     name: 'David Kim', 
-    action: 'earned rewards of',
+    action: 'register.activity.a8',
     amount: 1800,
     avatar: 'https://randomuser.me/api/portraits/men/52.jpg',
   },
   { 
     id: 9, 
     name: 'Amanda Torres', 
-    action: 'just cashed out',
+    action: 'register.activity.a9',
     amount: 5600,
     avatar: 'https://randomuser.me/api/portraits/women/28.jpg',
   },
   { 
     id: 10, 
     name: 'Michael Scott', 
-    action: 'unlocked platinum tier',
+    action: 'register.activity.a10',
     amount: 0,
     avatar: 'https://randomuser.me/api/portraits/men/41.jpg',
   },
   { 
     id: 11, 
     name: 'Sophia Martinez', 
-    action: 'won the daily prize of',
+    action: 'register.activity.a11',
     amount: 2100,
     avatar: 'https://randomuser.me/api/portraits/women/17.jpg',
   },
   { 
     id: 12, 
     name: 'James Wilson', 
-    action: 'hit a mega win!',
+    action: 'register.activity.a12',
     amount: 22000,
     avatar: 'https://randomuser.me/api/portraits/men/67.jpg',
   },
   { 
     id: 13, 
     name: 'Olivia Brown', 
-    action: 'collected bonus of',
+    action: 'register.activity.a13',
     amount: 950,
     avatar: 'https://randomuser.me/api/portraits/women/54.jpg',
   },
   { 
     id: 14, 
     name: 'Daniel Garcia', 
-    action: 'scored big on blackjack',
+    action: 'register.activity.a14',
     amount: 4200,
     avatar: 'https://randomuser.me/api/portraits/men/19.jpg',
   },
   { 
     id: 15, 
     name: 'Emma Thompson', 
-    action: 'earned weekly bonus of',
+    action: 'register.activity.a15',
     amount: 3500,
     avatar: 'https://randomuser.me/api/portraits/women/62.jpg',
   },
   { 
     id: 16, 
     name: 'Chris Anderson', 
-    action: 'won spin prize of',
+    action: 'register.activity.a16',
     amount: 1650,
     avatar: 'https://randomuser.me/api/portraits/men/75.jpg',
   },
@@ -283,38 +284,39 @@ const allPlayers = [
   { name: 'Mark Thompson', avatar: 'https://randomuser.me/api/portraits/men/36.jpg' },
 ];
 
-const positions = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+const positions = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map((p) => `register.positions.${p}`);
 
 // Perks data
 const perks = [
   { 
     icon: Trophy, 
-    title: 'Elite VIP Club', 
-    description: 'Unlock elite perks & luxury rewards.',
+    title: 'register.perks.t1', 
+    description: 'register.perks.d1',
     position: 'left-top'
   },
   { 
     icon: Gamepad2, 
-    title: 'Premium Games', 
-    description: 'Choose from hundreds of top-rated slots & more.',
+    title: 'register.perks.t2', 
+    description: 'register.perks.d2',
     position: 'left-bottom'
   },
   { 
     icon: Smartphone, 
-    title: 'Experience Our Mobile App', 
-    description: 'Epic Gaming, Right in Your Pocket.',
+    title: 'register.perks.t3', 
+    description: 'register.perks.d3',
     position: 'right-top'
   },
   { 
     icon: Shield, 
-    title: 'Safe & Fair Gaming', 
-    description: 'Licensed, encrypted & regularly audited',
+    title: 'register.perks.t4', 
+    description: 'register.perks.d4',
     position: 'right-bottom'
   },
 ];
 
 export default function Register() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   
@@ -505,14 +507,14 @@ export default function Register() {
               onClick={() => setLoginModalOpen(true)}
               className="border-border hover:bg-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
             >
-              Login
+              {t('register.login')}
             </Button>
             <Button 
               size="sm"
               onClick={() => setRegisterModalOpen(true)}
               className="bg-primary hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)] h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
             >
-              Sign Up
+              {t('register.signUp')}
             </Button>
           </div>
         </div>
@@ -570,7 +572,7 @@ export default function Register() {
                       {popupNotifications[leftNotification.index].name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {popupNotifications[leftNotification.index].action}
+                      {t(popupNotifications[leftNotification.index].action)}
                       {popupNotifications[leftNotification.index].amount > 0 && (
                         <span className="text-casino-cyan font-bold ml-1">
                           ${popupNotifications[leftNotification.index].amount.toLocaleString()}
@@ -616,7 +618,7 @@ export default function Register() {
                       {popupNotifications[rightNotification.index].name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {popupNotifications[rightNotification.index].action}
+                      {t(popupNotifications[rightNotification.index].action)}
                       {popupNotifications[rightNotification.index].amount > 0 && (
                         <span className="text-casino-cyan font-bold ml-1">
                           ${popupNotifications[rightNotification.index].amount.toLocaleString()}
@@ -634,7 +636,7 @@ export default function Register() {
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 md:w-[28rem] md:h-[28rem] mx-auto mb-4 sm:mb-6">
               <img 
                 src={rouletteWheel}
-                alt="Roulette Wheel"
+                alt={t('register.alt.roulette')}
                 className="w-full h-full object-contain animate-spin-slow relative z-0"
               />
               {/* Smooth CSS gradient overlay - starts from middle */}
@@ -652,22 +654,22 @@ export default function Register() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-2 sm:mb-3 -mt-28 sm:-mt-8 md:-mt-12 relative z-20 px-2">
-              Social Casino{" "}
+              {t('register.hero.title')}{" "}
               <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
-                #1 in Asia
+                {t('register.hero.highlight')}
               </span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base mb-4 sm:mb-6 relative z-20 px-4">
-              Millions in prizes waiting your big win could be just one spin away.
+              {t('register.hero.subtitle')}
             </p>
 
             <Button
               onClick={() => setLoginModalOpen(true)}
               className="relative z-20 bg-primary hover:bg-primary/90 shadow-[0_0_20px_hsl(var(--primary)/0.5)] px-6 py-3 text-sm font-medium rounded-full mt-2"
             >
-              Play Now
+              {t('register.hero.playNow')}
             </Button>
-            <p className="text-sm text-muted-foreground mt-2">No Purchase Necessary</p>
+            <p className="text-sm text-muted-foreground mt-2">{t('register.hero.noPurchase')}</p>
           </div>
         </div>
 
@@ -688,19 +690,19 @@ export default function Register() {
               {/* Floating game images - smaller on mobile */}
               <img 
                 src={fortuneRabbit} 
-                alt="Fortune Rabbit" 
+                alt={t('register.fortuneRabbit')} 
                 className="absolute top-[15%] left-[25%] -translate-x-1/2 -translate-y-1/2 w-8 h-10 sm:w-12 sm:h-16 md:w-18 md:h-22 object-cover rounded-lg sm:rounded-xl shadow-2xl z-20 border border-primary/50 sm:border-2 animate-pop-out"
                 style={{ animationDelay: '0s' }}
               />
               <img 
                 src={bigBassSplash} 
-                alt="Big Bass Splash" 
+                alt={t('register.bigBassSplash')} 
                 className="absolute top-[80%] left-[70%] -translate-x-1/2 -translate-y-1/2 w-7 h-9 sm:w-10 sm:h-14 md:w-16 md:h-20 object-cover rounded-lg sm:rounded-xl shadow-2xl z-20 border border-amber-500/50 sm:border-2 animate-pop-out"
                 style={{ animationDelay: '1.5s' }}
               />
               <img 
                 src={candyBonanza} 
-                alt="Candy Bonanza" 
+                alt={t('register.candyBonanza')} 
                 className="absolute top-[35%] left-[75%] -translate-x-1/2 -translate-y-1/2 w-8 h-10 sm:w-12 sm:h-16 md:w-18 md:h-22 object-cover rounded-lg sm:rounded-xl shadow-2xl z-20 border border-pink-500/50 sm:border-2 animate-pop-out"
                 style={{ animationDelay: '3s' }}
               />
@@ -710,25 +712,25 @@ export default function Register() {
                 className="absolute top-[25%] left-[65%] -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-8 sm:h-8 md:w-11 md:h-11 rounded-full overflow-hidden shadow-xl border border-green-500 sm:border-2 z-20 animate-pop-out" 
                 style={{ animationDelay: '0.7s' }}
               >
-                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Winner" className="w-full h-full object-cover" />
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt={t('register.alt.winner')} className="w-full h-full object-cover" />
               </div>
               <div 
                 className="absolute top-[65%] left-[30%] -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-7 sm:h-7 md:w-10 md:h-10 rounded-full overflow-hidden shadow-xl border border-amber-500 sm:border-2 z-20 animate-pop-out" 
                 style={{ animationDelay: '2.2s' }}
               >
-                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Winner" className="w-full h-full object-cover" />
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt={t('register.alt.winner')} className="w-full h-full object-cover" />
               </div>
               <div 
                 className="absolute top-[90%] left-[40%] -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-7 sm:h-7 md:w-10 md:h-10 rounded-full overflow-hidden shadow-xl border border-blue-500 sm:border-2 z-20 animate-pop-out" 
                 style={{ animationDelay: '3.8s' }}
               >
-                <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Winner" className="w-full h-full object-cover" />
+                <img src="https://randomuser.me/api/portraits/men/67.jpg" alt={t('register.alt.winner')} className="w-full h-full object-cover" />
               </div>
               <div 
                 className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 md:w-12 md:h-12 rounded-full overflow-hidden shadow-xl border border-purple-500 sm:border-2 z-20 animate-pop-out" 
                 style={{ animationDelay: '1s' }}
               >
-                <img src="https://randomuser.me/api/portraits/women/22.jpg" alt="Winner" className="w-full h-full object-cover" />
+                <img src="https://randomuser.me/api/portraits/women/22.jpg" alt={t('register.alt.winner')} className="w-full h-full object-cover" />
               </div>
               
               {/* Glow effect behind phone */}
@@ -738,7 +740,7 @@ export default function Register() {
               {/* Main phone image */}
               <img 
                 src={lobbyBanner} 
-                alt="Game Lobby" 
+                alt={t('register.alt.lobby')} 
                 className="w-auto h-36 sm:h-56 md:h-72 lg:h-80 object-contain mx-auto relative z-10 drop-shadow-2xl"
               />
             </div>
@@ -746,11 +748,11 @@ export default function Register() {
             {/* Text - Right side */}
             <div className="text-left">
               <h2 className="text-base sm:text-xl md:text-2xl font-bold text-white mb-1.5 sm:mb-3">
-                Exciting online Slots
-                <span className="block text-primary">& Casino-style games</span>
+                {t('register.features.title')}
+                <span className="block text-primary">{t('register.features.titleHighlight')}</span>
               </h2>
               <p className="text-muted-foreground text-[11px] sm:text-sm leading-relaxed">
-                With over 150 games to choose from, there is always something new to play.
+                {t('register.features.subtitle')}
               </p>
             </div>
           </div>
@@ -782,8 +784,8 @@ export default function Register() {
               padding: '1px'
             }} />
             <div className="text-center mb-3 sm:mb-4">
-              <h2 className="text-base sm:text-lg font-bold text-white mb-1">Neon Play Champions Live Board</h2>
-              <p className="text-muted-foreground text-[10px] sm:text-[11px]">Earn points, rise through the levels, and Get Your Rewards.</p>
+              <h2 className="text-base sm:text-lg font-bold text-white mb-1">{t('register.board.title')}</h2>
+              <p className="text-muted-foreground text-[10px] sm:text-[11px]">{t('register.board.subtitle')}</p>
             </div>
 
             {/* Tabs - Full width pill style */}
@@ -805,8 +807,8 @@ export default function Register() {
                       <line x1="8" y1="2" x2="8" y2="6" />
                       <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
-                    <span className="hidden xs:inline">{tab.charAt(0).toUpperCase() + tab.slice(1)}</span>
-                    <span className="xs:hidden">{tab.charAt(0).toUpperCase()}</span>
+                    <span className="hidden xs:inline">{t(`leaderboard.${tab}`)}</span>
+                    <span className="xs:hidden">{t(`leaderboard.${tab}`).charAt(0)}</span>
                   </button>
                 ))}
               </div>
@@ -816,9 +818,9 @@ export default function Register() {
             <div className="sm:hidden">
               {/* Header row */}
               <div className="grid grid-cols-[56px_1fr_90px] gap-1.5 px-3 py-2.5 border-b border-border">
-                <span className="text-[11px] text-muted-foreground font-medium">Position</span>
-                <span className="text-[11px] text-muted-foreground font-medium">Name</span>
-                <span className="text-[11px] text-muted-foreground font-medium text-right">Profit</span>
+                <span className="text-[11px] text-muted-foreground font-medium">{t('register.board.position')}</span>
+                <span className="text-[11px] text-muted-foreground font-medium">{t('register.board.name')}</span>
+                <span className="text-[11px] text-muted-foreground font-medium text-right">{t('register.board.profit')}</span>
               </div>
               {/* Player rows */}
               <div className="space-y-0">
@@ -867,7 +869,7 @@ export default function Register() {
                         className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[8px] sm:text-[9px] text-muted-foreground">{player.position}</p>
+                        <p className="text-[8px] sm:text-[9px] text-muted-foreground">{t(player.position)}</p>
                         <p className="text-[10px] sm:text-xs font-medium text-white truncate">{player.name}</p>
                       </div>
                       <div className="flex items-center gap-1">
@@ -882,7 +884,7 @@ export default function Register() {
 
             <div className="hidden sm:flex justify-center mt-3 sm:mt-4">
               <Button size="sm" variant="outline" className="border-casino-cyan/50 text-casino-cyan hover:bg-casino-cyan hover:text-black text-[10px] sm:text-xs px-4 sm:px-6 min-h-[44px]">
-                View All
+                {t('common.viewAll')}
               </Button>
             </div>
           </div>
@@ -897,13 +899,13 @@ export default function Register() {
               WebkitMaskComposite: 'xor',
               padding: '1px'
             }} />
-            <h3 className="text-lg sm:text-xl font-bold text-white text-center mb-2 sm:mb-3">Rewards</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-white text-center mb-2 sm:mb-3">{t('register.rewards.title')}</h3>
             
             {/* Character with coins - smaller on mobile */}
             <div className="relative flex justify-center mb-3 sm:mb-4">
               <img 
                 src={treasureChest} 
-                alt="Rewards" 
+                alt={t('register.rewards.title')} 
                 className="w-24 sm:w-36 h-auto mx-auto drop-shadow-[0_0_20px_rgba(255,180,0,0.3)]"
               />
             </div>
@@ -911,14 +913,14 @@ export default function Register() {
             <div className="space-y-2 sm:space-y-3">
               {/* Monthly */}
               <div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">Monthly</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">{t('register.rewards.monthly')}</p>
                 <div className="flex items-center gap-2 bg-[#1a1a1a] rounded-lg p-1.5 sm:p-2 hover:bg-[#222] transition-colors min-h-[40px]">
                   <img 
                     src="https://randomuser.me/api/portraits/men/32.jpg" 
-                    alt="Winner"
+                    alt={t('register.alt.winner')}
                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
                   />
-                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">Phoenix Baker</span>
+                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">{t('register.phoenixBaker')}</span>
                   <div className="flex items-center gap-1">
                     <Coins className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
                     <span className="font-bold text-white text-xs sm:text-sm">500</span>
@@ -928,14 +930,14 @@ export default function Register() {
 
               {/* Weekly */}
               <div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">Weekly Rewards</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">{t('register.rewards.weekly')}</p>
                 <div className="flex items-center gap-2 bg-[#1a1a1a] rounded-lg p-1.5 sm:p-2 hover:bg-[#222] transition-colors min-h-[40px]">
                   <img 
                     src="https://randomuser.me/api/portraits/women/44.jpg" 
-                    alt="Winner"
+                    alt={t('register.alt.winner')}
                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
                   />
-                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">Sarah Mitchell</span>
+                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">{t('register.sarahMitchell')}</span>
                   <div className="flex items-center gap-1">
                     <Coins className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
                     <span className="font-bold text-white text-xs sm:text-sm">100</span>
@@ -945,14 +947,14 @@ export default function Register() {
 
               {/* Daily */}
               <div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">Daily Rewards</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-1.5">{t('register.rewards.daily')}</p>
                 <div className="flex items-center gap-2 bg-[#1a1a1a] rounded-lg p-1.5 sm:p-2 hover:bg-[#222] transition-colors min-h-[40px]">
                   <img 
                     src="https://randomuser.me/api/portraits/men/67.jpg" 
-                    alt="Winner"
+                    alt={t('register.alt.winner')}
                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
                   />
-                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">James Wilson</span>
+                  <span className="text-xs sm:text-sm text-white flex-1 font-medium truncate">{t('register.jamesWilson')}</span>
                   <div className="flex items-center gap-1">
                     <Coins className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
                     <span className="font-bold text-white text-xs sm:text-sm">20</span>
@@ -962,7 +964,7 @@ export default function Register() {
             </div>
 
             <Button size="sm" className="w-full mt-3 sm:mt-4 bg-primary hover:bg-primary/90 text-xs sm:text-sm min-h-[44px]">
-              See Prices
+              {t('register.rewards.seePrizes')}
             </Button>
           </div>
         </div>
@@ -972,10 +974,10 @@ export default function Register() {
       <section className="relative z-10 container mx-auto px-3 sm:px-4 py-8 sm:py-12">
         <div className="text-center mb-6 sm:mb-12">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3">
-            Game-Changing Perks, <span className="text-primary">Just for You</span>
+            {t('register.perksSection.title')} <span className="text-primary">{t('register.perksSection.highlight')}</span>
           </h2>
           <p className="text-muted-foreground text-xs sm:text-sm max-w-lg mx-auto px-2">
-            From thrilling games to instant rewards, we deliver nonstop excitement and real chances to win.
+            {t('register.perksSection.subtitle')}
           </p>
         </div>
 
@@ -987,7 +989,7 @@ export default function Register() {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 sm:w-56 sm:h-56 md:w-72 md:h-72 bg-primary/30 rounded-full blur-3xl" />
               <img 
                 src={spinWheel} 
-                alt="Spin Wheel" 
+                alt={t('register.alt.spinWheel')} 
                 className="w-40 h-40 sm:w-56 sm:h-56 md:w-72 md:h-72 object-contain relative z-10 animate-spin-slow drop-shadow-[0_0_30px_rgba(34,211,238,0.3)]"
               />
             </div>
@@ -1018,7 +1020,7 @@ export default function Register() {
                   <div className="relative w-11 h-11 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={vipStarBadge} 
-                      alt="VIP Badge" 
+                      alt={t('register.alt.vipBadge')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1026,7 +1028,7 @@ export default function Register() {
                   <div className="relative w-11 h-11 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={premiumGamesBadge} 
-                      alt="Premium Games" 
+                      alt={t('register.perks.t2')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1036,8 +1038,8 @@ export default function Register() {
                   </div>
                 )}
                 <div>
-                  <h3 className="font-semibold text-white text-sm leading-tight mb-0.5">{perk.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-tight line-clamp-2">{perk.description}</p>
+                  <h3 className="font-semibold text-white text-sm leading-tight mb-0.5">{t(perk.title)}</h3>
+                  <p className="text-xs text-muted-foreground leading-tight line-clamp-2">{t(perk.description)}</p>
                 </div>
               </div>
             ))}
@@ -1063,7 +1065,7 @@ export default function Register() {
                   <div className="relative w-11 h-11 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={safeGamingBadge} 
-                      alt="Safe Gaming" 
+                      alt={t('register.perks.t4')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1073,8 +1075,8 @@ export default function Register() {
                   </div>
                 )}
                 <div>
-                  <h3 className="font-semibold text-white text-sm leading-tight mb-0.5">{perk.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-tight line-clamp-2">{perk.description}</p>
+                  <h3 className="font-semibold text-white text-sm leading-tight mb-0.5">{t(perk.title)}</h3>
+                  <p className="text-xs text-muted-foreground leading-tight line-clamp-2">{t(perk.description)}</p>
                 </div>
               </div>
             ))}
@@ -1101,7 +1103,7 @@ export default function Register() {
                   <div className="relative w-10 h-10 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={vipStarBadge} 
-                      alt="VIP Badge" 
+                      alt={t('register.alt.vipBadge')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1109,7 +1111,7 @@ export default function Register() {
                   <div className="relative w-10 h-10 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={premiumGamesBadge} 
-                      alt="Premium Games" 
+                      alt={t('register.perks.t2')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1117,7 +1119,7 @@ export default function Register() {
                   <div className="relative w-10 h-10 flex-shrink-0 overflow-visible z-10">
                     <img 
                       src={safeGamingBadge} 
-                      alt="Safe Gaming" 
+                      alt={t('register.perks.t4')} 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 max-w-none max-h-none object-contain drop-shadow-[0_0_10px_rgba(255,180,0,0.5)] z-10"
                     />
                   </div>
@@ -1129,8 +1131,8 @@ export default function Register() {
                 
                 {/* Text Content */}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-white text-xs leading-tight mb-0.5">{perk.title}</h3>
-                  <p className="text-[10px] text-muted-foreground leading-tight line-clamp-2">{perk.description}</p>
+                  <h3 className="font-semibold text-white text-xs leading-tight mb-0.5">{t(perk.title)}</h3>
+                  <p className="text-[10px] text-muted-foreground leading-tight line-clamp-2">{t(perk.description)}</p>
                 </div>
               </div>
             ))}
@@ -1241,7 +1243,7 @@ export default function Register() {
             </div>
 
             <h3 className={`text-base sm:text-lg font-bold text-center mb-2 sm:mb-3 transition-all duration-300 ${showWinEffect ? 'text-primary scale-110 animate-pulse' : 'text-white'}`}>
-              {isSpinning ? 'Spinning...' : selectedGame ? `${selectedGame.name}!` : 'Spin to Pick a Game!'}
+              {isSpinning ? t('register.slot.spinning') : selectedGame ? `${selectedGame.name}!` : t('register.slot.pick')}
             </h3>
             
             <div className="flex justify-center">
@@ -1307,7 +1309,7 @@ export default function Register() {
                 disabled={isSpinning}
                 className={`bg-primary hover:bg-primary/90 px-5 sm:px-6 min-h-[44px] text-sm sm:text-base ${isSpinning ? 'animate-pulse' : ''} ${showWinEffect ? 'shadow-[0_0_20px_hsl(var(--primary)/0.5)]' : ''}`}
               >
-                {isSpinning ? 'Spinning...' : showWinEffect && selectedGame ? 'Go to Game' : 'Spin & Play'}
+                {isSpinning ? t('register.slot.spinning') : showWinEffect && selectedGame ? t('register.slot.goToGame') : t('register.slot.spinPlay')}
               </Button>
             </div>
           </div>
@@ -1338,7 +1340,7 @@ export default function Register() {
               {/* Icon */}
               <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 flex items-center justify-center group-hover:scale-110 transition-transform">
                 {step.isImage ? (
-                  <img src={step.icon} alt={step.title} className="w-full h-full object-contain" />
+                  <img src={step.icon} alt={t(step.title)} className="w-full h-full object-contain" />
                 ) : (
                   <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br from-card to-secondary flex items-center justify-center text-2xl sm:text-4xl border border-border">
                     {step.icon}
@@ -1346,8 +1348,8 @@ export default function Register() {
                 )}
               </div>
               
-              <h3 className="text-base sm:text-xl font-bold text-white mb-2 sm:mb-3">{step.title}</h3>
-              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">{step.description}</p>
+              <h3 className="text-base sm:text-xl font-bold text-white mb-2 sm:mb-3">{t(step.title)}</h3>
+              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">{t(step.description)}</p>
             </div>
           ))}
         </div>
@@ -1392,8 +1394,8 @@ export default function Register() {
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start max-w-5xl mx-auto">
           {/* Title */}
           <div className="lg:sticky lg:top-24 text-center lg:text-left">
-            <h2 className="text-xl sm:text-2xl font-bold text-white mb-1 sm:mb-2">Frequently</h2>
-            <h2 className="text-xl sm:text-2xl font-bold text-primary">Asked Questions</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-1 sm:mb-2">{t('register.faqTitle.line1')}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-primary">{t('register.faqTitle.line2')}</h2>
           </div>
 
           {/* Accordion */}
@@ -1414,10 +1416,10 @@ export default function Register() {
                     padding: '1px'
                   }} />
                   <AccordionTrigger className="text-left text-white hover:no-underline py-3 sm:py-4 text-xs sm:text-sm font-medium min-h-[48px]">
-                    {faq.question}
+                    {t(faq.question)}
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground pb-3 sm:pb-4 text-[11px] sm:text-xs leading-relaxed">
-                    {faq.answer}
+                    {t(faq.answer)}
                   </AccordionContent>
                 </AccordionItem>
               ))}

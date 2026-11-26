@@ -121,4 +121,19 @@ export class ActivityController {
   ) {
     return this.activityService.getUserActivity(userId, query);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('my-game-history')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Unified casino + sports game history for the current user' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'dateFrom', required: false, type: String })
+  @ApiQuery({ name: 'dateTo', required: false, type: String })
+  async getMyGameHistory(
+    @CurrentUser('id') userId: string,
+    @Query() query: PaginationDto & { dateFrom?: string; dateTo?: string },
+  ) {
+    return this.activityService.getMyGameHistory(userId, query);
+  }
 }

@@ -32,6 +32,7 @@ import fortuneRabbitImg from '@/assets/games/fortune-rabbit.png';
 import moneyPotImg from '@/assets/games/money-pot.png';
 import bearSmashImg from '@/assets/games/bear-smash.png';
 
+import { LITERAL } from '@/i18n';
 const games = [
   { id: 1, name: 'Plinko', image: plinkoImg, players: 230, category: 'originals' },
   { id: 2, name: 'Ring of Fortune', image: ringOfFortuneImg, players: 64, category: 'originals' },
@@ -147,13 +148,13 @@ const Search = () => {
             <Drawer open={typeDrawerOpen} onOpenChange={setTypeDrawerOpen}>
               <DrawerTrigger asChild>
                 <button className="flex items-center gap-1 md:gap-2 px-3 md:px-4 h-9 md:h-10 bg-[#1a1a1a] rounded-xl cursor-pointer flex-shrink-0 tap-feedback">
-                  <span className="text-xs md:text-sm font-medium">{selectedType?.label}</span>
+                  <span className="text-xs md:text-sm font-medium">{selectedType && t(selectedType.label, LITERAL)}</span>
                   <ChevronDown className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground" />
                 </button>
               </DrawerTrigger>
               <DrawerContent className="bg-[#1a1a1a] border-t border-border">
                 <DrawerHeader className="pb-2">
-                  <DrawerTitle className="text-center text-lg font-semibold">Select</DrawerTitle>
+                  <DrawerTitle className="text-center text-lg font-semibold">{t('search.select')}</DrawerTitle>
                 </DrawerHeader>
                 <div className="px-4 pb-8 space-y-1">
                   {searchTypes.map((type) => (
@@ -165,7 +166,7 @@ const Search = () => {
                       }}
                       className="w-full flex items-center justify-between px-4 py-4 rounded-xl hover:bg-[#2a2a2a] transition-colors"
                     >
-                      <span className="text-base font-medium">{type.label}</span>
+                      <span className="text-base font-medium">{t(type.label, LITERAL)}</span>
                       <div className={cn(
                         "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors",
                         searchType === type.id 
@@ -185,7 +186,7 @@ const Search = () => {
               <SearchIcon className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground flex-shrink-0" />
               <input
                 type="text"
-                placeholder="Search games"
+                placeholder={t('search.searchGames')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 bg-transparent text-xs md:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-w-0"
@@ -209,7 +210,7 @@ const Search = () => {
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="text-xs md:text-sm font-medium">{category.label}</span>
+                  <span className="text-xs md:text-sm font-medium">{t(category.label, LITERAL)}</span>
                 </button>
               );
             })}
@@ -219,7 +220,7 @@ const Search = () => {
           <div className="flex items-center gap-2 md:gap-3 overflow-x-auto scrollbar-hide -mx-2 px-2">
             <div className="flex items-center justify-between flex-1 max-w-[180px] md:max-w-[200px] px-3 md:px-4 h-11 md:h-12 bg-[#1a1a1a] border border-[#3a3a3a] rounded-xl cursor-pointer tap-feedback">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs md:text-sm text-muted-foreground">Sort By:</span>
+                <span className="text-xs md:text-sm text-muted-foreground">{t('search.sortBy')}</span>
                 <span className="text-xs md:text-sm font-medium text-foreground">{sortBy}</span>
               </div>
               <div className="w-7 h-7 bg-[#333333] rounded-lg flex items-center justify-center ml-2">
@@ -228,7 +229,7 @@ const Search = () => {
             </div>
             <div className="flex items-center justify-between flex-1 max-w-[180px] md:max-w-[200px] px-3 md:px-4 h-11 md:h-12 bg-[#1a1a1a] border border-[#3a3a3a] rounded-xl cursor-pointer tap-feedback">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs md:text-sm text-muted-foreground">Providers:</span>
+                <span className="text-xs md:text-sm text-muted-foreground">{t('search.providers')}</span>
                 <span className="text-xs md:text-sm font-medium text-foreground">{provider}</span>
               </div>
               <div className="w-7 h-7 bg-[#333333] rounded-lg flex items-center justify-center ml-2">
@@ -247,7 +248,7 @@ const Search = () => {
           {filteredGames.length === 0 && (
             <div className="text-center py-8 md:py-12">
               <SearchIcon className="w-10 h-10 md:w-12 md:h-12 text-muted-foreground mx-auto mb-3 md:mb-4" />
-              <p className="text-sm md:text-base text-muted-foreground">No games found</p>
+              <p className="text-sm md:text-base text-muted-foreground">{t('search.noGamesFound')}</p>
             </div>
           )}
 

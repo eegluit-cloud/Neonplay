@@ -108,8 +108,8 @@ export const HotGamesSection = memo(function HotGamesSection() {
         title={
           <>
             <Flame className="w-4 md:w-5 h-4 md:h-5 text-orange-500" />
-            Hot Games
-            <span className="text-[10px] md:text-xs bg-orange-500/20 text-orange-400 px-1.5 md:px-2 py-0.5 rounded-full">Trending</span>
+            {t('hotGamesSection.hotGames')}
+            <span className="text-[10px] md:text-xs bg-orange-500/20 text-orange-400 px-1.5 md:px-2 py-0.5 rounded-full">{t('hotGamesSection.trending')}</span>
           </>
         }
         linkTo="/hot-games"

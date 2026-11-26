@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useIsMobile } from '@/hooks/use-mobile';
 
+import { useTranslation } from 'react-i18next';
 interface OTPVerificationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -21,6 +22,7 @@ export function OTPVerificationModal({
   onResendOTP,
   onVerifySuccess
 }: OTPVerificationModalProps) {
+  const { t } = useTranslation();
   const [otp, setOtp] = useState('');
   const isMobile = useIsMobile();
 
@@ -52,13 +54,13 @@ export function OTPVerificationModal({
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Enter OTP</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('oTPVerificationModal.enterOtp')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                Verification
+                {t('oTPVerificationModal.verification')}
               </div>
             </div>
 
@@ -69,9 +71,9 @@ export function OTPVerificationModal({
                   <Shield className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground font-medium mb-1">Enter 6-Digit Code</p>
+                  <p className="text-sm text-foreground font-medium mb-1">{t('oTPVerificationModal.enter6DigitCode')}</p>
                   <p className="text-xs text-muted-foreground">
-                    We sent a verification code to {phoneNumber}
+                    {t('oTPVerificationModal.weSentAVerificationCode')}{' '}{phoneNumber}
                   </p>
                 </div>
               </div>
@@ -104,26 +106,26 @@ export function OTPVerificationModal({
                 onClick={onChangeNumber}
                 className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
               >
-                Change Number
+                {t('oTPVerificationModal.changeNumber')}
               </Button>
               <Button
                 onClick={handleVerify}
                 disabled={otp.length !== 6}
                 className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
               >
-                Verify
+                {t('oTPVerificationModal.verify')}
               </Button>
             </div>
 
             {/* Resend */}
             <div className="text-center">
               <p className="text-sm text-muted-foreground">
-                Didn't receive the code?{' '}
+                {t('oTPVerificationModal.didnTReceiveTheCode')}{' '}
                 <button 
                   onClick={onResendOTP}
                   className="text-primary hover:underline font-medium"
                 >
-                  Resend OTP
+                  {t('oTPVerificationModal.resendOtp')}
                 </button>
               </p>
             </div>
@@ -154,7 +156,7 @@ export function OTPVerificationModal({
               <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
               <div className="relative bg-gradient-to-br from-[#1a1f26] to-[#12161c] rounded-xl p-8 text-center">
                 <h2 className="text-2xl font-bold text-white mb-2">
-                  Please enter your 6 Digit OTP
+                  {t('oTPVerificationModal.pleaseEnterYour6Digit')}
                 </h2>
                 <p className="text-muted-foreground text-sm mb-6">
                   {phoneNumber}
@@ -183,7 +185,7 @@ export function OTPVerificationModal({
                   onClick={handleVerify}
                   className="w-full h-12 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold mb-5"
                 >
-                  Verify OTP
+                  {t('oTPVerificationModal.verifyOtp')}
                 </Button>
 
                 <div className="flex items-center justify-center gap-4">
@@ -191,14 +193,14 @@ export function OTPVerificationModal({
                     onClick={onChangeNumber}
                     className="text-muted-foreground text-sm hover:text-white transition-colors underline"
                   >
-                    Change the Number
+                    {t('oTPVerificationModal.changeTheNumber')}
                   </button>
                   <Button
                     variant="outline"
                     onClick={onResendOTP}
                     className="h-10 bg-transparent border-[#3a4048] text-white hover:bg-[#2a3038] text-sm"
                   >
-                    Didn't receive the OTP?
+                    {t('oTPVerificationModal.didnTReceiveTheOtp')}
                   </Button>
                 </div>
             </div>

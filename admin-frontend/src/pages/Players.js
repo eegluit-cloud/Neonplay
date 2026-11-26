@@ -64,7 +64,7 @@ const Players = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load players:', err);
-      setError(err.message || 'Failed to load players');
+      setError(err.message || t('players.failedToLoadPlayers'));
       setPlayers([]);
       setLoading(false);
     }
@@ -85,7 +85,7 @@ const Players = () => {
       loadPlayers(); // Reload the players list
     } catch (err) {
       console.error('Failed to update player status:', err);
-      alert('Failed to update player status: ' + (err.message || 'Unknown error'));
+      alert('Failed to update player status: ' + (err.message || t('players.unknownError')));
     }
   };
 
@@ -116,7 +116,7 @@ const Players = () => {
         loadPlayers();
       } catch (err) {
         console.error('Bulk block failed:', err);
-        alert('Failed to block some players: ' + (err.message || 'Unknown error'));
+        alert('Failed to block some players: ' + (err.message || t('players.unknownError')));
       }
     } else if (bulkAction === 'activate') {
       try {
@@ -125,7 +125,7 @@ const Players = () => {
         loadPlayers();
       } catch (err) {
         console.error('Bulk activate failed:', err);
-        alert('Failed to activate some players: ' + (err.message || 'Unknown error'));
+        alert('Failed to activate some players: ' + (err.message || t('players.unknownError')));
       }
     } else if (bulkAction === 'suspend') {
       const reason = window.prompt('Reason for suspending selected players:');
@@ -137,7 +137,7 @@ const Players = () => {
         loadPlayers();
       } catch (err) {
         console.error('Bulk suspend failed:', err);
-        alert('Failed to suspend some players: ' + (err.message || 'Unknown error'));
+        alert('Failed to suspend some players: ' + (err.message || t('players.unknownError')));
       }
     } else if (bulkAction === 'export') {
       handleExport();
@@ -154,7 +154,7 @@ const Players = () => {
       : players;
 
     const csv = [
-      ['ID', 'Email', 'First Name', 'Last Name', 'Balance', 'Bonus', 'Status', 'KYC', 'Registered'].join(','),
+      ['ID', 'Email', t('players.firstName'), t('players.lastName'), 'Balance', 'Bonus', 'Status', 'KYC', 'Registered'].join(','),
       ...dataToExport.map(p => [
         p.id, p.email, p.firstName || '', p.lastName || '',
         p.balance || 0, p.bonusBalance || 0, p.status, p.kycStatus,
@@ -316,7 +316,7 @@ const Players = () => {
                 <input
                   type="number"
                   className="form-input"
-                  placeholder="No limit"
+                  placeholder={t('players.noLimit')}
                   value={filters.maxBalance}
                   onChange={(e) => handleFilterChange('maxBalance', e.target.value)}
                 />
@@ -553,7 +553,7 @@ const Players = () => {
             </div>
             <div className="modal-body">
               <p style={{ marginBottom: '15px' }}>
-                Are you sure you want to <strong>{bulkAction}</strong> {selectedPlayers.length} selected player(s)?
+                {t('players.areYouSureBulk')}{' '}<strong>{bulkAction}</strong> {selectedPlayers.length}{' '}{t('players.selectedPlayers')}
               </p>
               {(bulkAction === 'block' || bulkAction === 'suspend') && (
                 <div className="alert alert-warning">

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useIsMobile } from '@/hooks/use-mobile';
 import casinoDealer from '@/assets/casino-dealer.png';
 
+import { useTranslation } from 'react-i18next';
 interface EmailVerificationModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface EmailVerificationModalProps {
 }
 
 export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, email: initialEmail }: EmailVerificationModalProps) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState(initialEmail || '');
   const [isSent, setIsSent] = useState(false);
   const isMobile = useIsMobile();
@@ -48,13 +50,13 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
-              <h2 className="text-lg font-bold text-foreground">Email Verification</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('emailVerificationModal.emailVerification')}</h2>
             </div>
 
             {/* Title Badge */}
             <div className="flex bg-secondary/50 rounded-full p-1 mb-6 w-fit">
               <div className="px-6 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-amber-500 to-blue-400 text-white shadow">
-                Verify Account
+                {t('emailVerificationModal.verifyAccount')}
               </div>
             </div>
 
@@ -67,9 +69,9 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                       <Mail className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-foreground font-medium mb-1">Verify Your Email</p>
+                      <p className="text-sm text-foreground font-medium mb-1">{t('emailVerificationModal.verifyYourEmail')}</p>
                       <p className="text-xs text-muted-foreground">
-                        To ensure the security of your account and unlock all features, please verify your email address.
+                        {t('emailVerificationModal.toEnsureTheSecurityOf')}
                       </p>
                     </div>
                   </div>
@@ -78,7 +80,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                 <form onSubmit={handleSubmit} className="space-y-4 mb-6">
                   <Input
                     type="email"
-                    placeholder="Email Address"
+                    placeholder={t('emailVerificationModal.emailAddress')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-14 bg-secondary/80 border-border text-foreground placeholder:text-muted-foreground"
@@ -91,14 +93,14 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                       onClick={onClose}
                       className="flex-1 h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
                     >
-                      Cancel
+                      {t('emailVerificationModal.cancel')}
                     </Button>
                     <Button
                       type="submit"
                       disabled={!email.trim()}
                       className="flex-1 h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg disabled:opacity-50"
                     >
-                      Send Link
+                      {t('emailVerificationModal.sendLink')}
                     </Button>
                   </div>
                 </form>
@@ -106,7 +108,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                 {/* Divider */}
                 <div className="flex items-center gap-3 my-4">
                   <div className="flex-1 h-px bg-border" />
-                  <span className="text-muted-foreground text-xs">Or</span>
+                  <span className="text-muted-foreground text-xs">{t('emailVerificationModal.or')}</span>
                   <div className="flex-1 h-px bg-border" />
                 </div>
 
@@ -116,7 +118,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                   onClick={onVerifyByMobile}
                   className="w-full h-14 bg-secondary/50 border-border hover:bg-secondary text-foreground font-semibold"
                 >
-                  Verify by Mobile Number
+                  {t('emailVerificationModal.verifyByMobileNumber')}
                 </Button>
               </>
             ) : (
@@ -126,9 +128,9 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                   <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
                     <Mail className="w-8 h-8 text-primary" />
                   </div>
-                  <h3 className="text-lg font-bold text-foreground mb-2">Check Your Email</h3>
+                  <h3 className="text-lg font-bold text-foreground mb-2">{t('emailVerificationModal.checkYourEmail')}</h3>
                   <p className="text-sm text-muted-foreground mb-2">
-                    We've sent a verification link to:
+                    {t('emailVerificationModal.weVeSentAVerification')}
                   </p>
                   <p className="text-sm font-medium text-primary">{email}</p>
                 </div>
@@ -138,16 +140,16 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                     onClick={onClose}
                     className="w-full h-14 bg-gradient-to-r from-amber-500 to-blue-400 hover:from-amber-600 hover:to-blue-500 text-white font-semibold shadow-lg"
                   >
-                    Done
+                    {t('emailVerificationModal.done')}
                   </Button>
 
                   <p className="text-center text-sm text-muted-foreground">
-                    Didn't receive the email?{' '}
+                    {t('emailVerificationModal.didnTReceiveTheEmail')}{' '}
                     <button 
                       onClick={handleResend}
                       className="text-primary hover:underline font-medium"
                     >
-                      Resend
+                      {t('emailVerificationModal.resend')}
                     </button>
                   </p>
                 </div>
@@ -180,7 +182,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
             <div className="relative flex items-center justify-center p-6 order-1">
               <img
                 src={casinoDealer}
-                alt="Casino Dealer"
+                alt={t('emailVerificationModal.casinoDealer')}
                 className="w-full max-w-[280px] h-auto object-contain select-none pointer-events-none"
                 loading="eager"
               />
@@ -194,16 +196,16 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                   {!isSent ? (
                     <>
                       <h2 className="text-2xl font-bold text-white mb-3">
-                        Verify Your Email to Start Playing!
+                        {t('emailVerificationModal.verifyYourEmailToStart')}
                       </h2>
                       <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                        It looks like your email is not verified. To ensure the security of your account and unlock the game, please verify your email address.
+                        {t('emailVerificationModal.itLooksLikeYourEmail')}
                       </p>
 
                       <form onSubmit={handleSubmit} className="space-y-3">
                         <Input
                           type="email"
-                          placeholder="Enter Email"
+                          placeholder={t('emailVerificationModal.enterEmail')}
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           className="h-11 bg-[#2a3038] border-[#3a4048] text-white placeholder:text-muted-foreground focus:border-amber-400 text-sm"
@@ -212,7 +214,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                           type="submit"
                           className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                         >
-                          Verify
+                          {t('emailVerificationModal.verify')}
                         </Button>
                       </form>
 
@@ -220,7 +222,7 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                         onClick={onVerifyByMobile}
                         className="mt-4 text-muted-foreground text-xs hover:text-white transition-colors underline"
                       >
-                        Or verify by Your Mobile No
+                        {t('emailVerificationModal.orVerifyByYourMobile')}
                       </button>
                     </>
                   ) : (
@@ -228,9 +230,9 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                       <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
                         <Mail className="w-8 h-8 text-primary" />
                       </div>
-                      <h2 className="text-2xl font-bold text-white mb-3">Check Your Email</h2>
+                      <h2 className="text-2xl font-bold text-white mb-3">{t('emailVerificationModal.checkYourEmail')}</h2>
                       <p className="text-muted-foreground text-sm mb-2">
-                        We've sent a verification link to:
+                        {t('emailVerificationModal.weVeSentAVerification')}
                       </p>
                       <p className="text-primary font-medium mb-5">{email}</p>
 
@@ -238,16 +240,16 @@ export function EmailVerificationModal({ isOpen, onClose, onVerifyByMobile, emai
                         onClick={onClose}
                         className="w-full h-11 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-black font-semibold text-sm"
                       >
-                        Done
+                        {t('emailVerificationModal.done')}
                       </Button>
 
                       <p className="mt-4 text-muted-foreground text-xs">
-                        Didn't receive the email?{' '}
+                        {t('emailVerificationModal.didnTReceiveTheEmail')}{' '}
                         <button 
                           onClick={handleResend}
                           className="text-amber-400 hover:text-amber-300 underline"
                         >
-                          Resend
+                          {t('emailVerificationModal.resend')}
                         </button>
                       </p>
                     </>

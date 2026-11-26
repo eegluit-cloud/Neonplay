@@ -21,6 +21,7 @@ const BALANCE_FIELDS: Record<string, string> = {
   THB: 'thbBalance',
   CNY: 'cnyBalance',
   JPY: 'jpyBalance',
+  MAD: 'madBalance',
   USDC: 'usdcBalance',
   USDT: 'usdtBalance',
   BTC: 'btcBalance',

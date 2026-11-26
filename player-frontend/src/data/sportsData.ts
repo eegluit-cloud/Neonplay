@@ -21,6 +21,11 @@ export interface HighlightMatch {
   odds: { home: number; draw: number; away: number };
   bgGradient: string;
   sport: SportIconKey;
+  // Bet placement IDs
+  marketId?: string;
+  homeOddId?: string;
+  drawOddId?: string;
+  awayOddId?: string;
 }
 
 export interface EventMatch {
@@ -34,6 +39,11 @@ export interface EventMatch {
   liveHalf?: string;
   teams: [Team, Team];
   odds: { home: number; draw: number; away: number };
+  // Bet placement IDs
+  marketId?: string;
+  homeOddId?: string;
+  drawOddId?: string;
+  awayOddId?: string;
 }
 
 export interface Sport {

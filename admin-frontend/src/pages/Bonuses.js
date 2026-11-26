@@ -27,7 +27,7 @@ const Bonuses = () => {
       setLoading(true); setError(null);
       const r = await getBonuses({ page: 1, limit: 100 });
       setBonuses(r.bonuses || []);
-    } catch { setError('Failed to load bonuses'); setBonuses([]); }
+    } catch { setError(t('bonuses.failedToLoadBonuses')); setBonuses([]); }
     finally { setLoading(false); }
   };
 
@@ -38,7 +38,7 @@ const Bonuses = () => {
       setPlayerBonusesList(r.playerBonuses || []);
       const pg = r.pagination || {};
       setPagination({ page: pg.page || 1, pages: pg.pages || 1, total: pg.total || 0 });
-    } catch { setError('Failed to load player bonuses'); setPlayerBonusesList([]); }
+    } catch { setError(t('bonuses.failedToLoadPlayerBonuses')); setPlayerBonusesList([]); }
     finally { setLoading(false); }
   };
 
@@ -104,12 +104,12 @@ const Bonuses = () => {
                   {bonuses.length === 0 ? (
                     <tr>
                       <td colSpan="9" style={{ textAlign: 'center', color: 'var(--gray)', padding: '40px' }}>
-                        No bonus campaigns yet.{' '}
+                        {t('bonuses.noCampaigns')}{' '}
                         <span
                           onClick={() => navigate('/bonuses/new')}
                           style={{ color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline' }}
                         >
-                          Create your first bonus
+                          {t('bonuses.createYourFirst')}
                         </span>
                       </td>
                     </tr>
@@ -117,8 +117,8 @@ const Bonuses = () => {
                     <tr key={bonus.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/bonuses/${bonus.id}`)}>
                       <td>
                         <div style={{ fontWeight: '600' }}>{bonus.name}</div>
-                        {bonus.code && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>Code: {bonus.code}</div>}
-                        {bonus.expiryDays && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>Expires {bonus.expiryDays}d after claim</div>}
+                        {bonus.code && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>{t('bonuses.code2')}{' '}{bonus.code}</div>}
+                        {bonus.expiryDays && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>{t('bonuses.expires')}{' '}{bonus.expiryDays}{t('bonuses.daysAfterClaim')}</div>}
                       </td>
                       <td>
                         <span className={`badge badge-${bonus.type === 'joining' ? 'success' : bonus.type === 'deposit' ? 'primary' : bonus.type === 'birthday' ? 'warning' : 'secondary'}`}>
@@ -128,7 +128,7 @@ const Bonuses = () => {
                       <td>
                         {bonus.amount > 0 && <div>{fmt(bonus.amount)}</div>}
                         {bonus.percentage > 0 && <div>{bonus.percentage}%</div>}
-                        {bonus.maxBonusCap > 0 && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>Cap: {fmt(bonus.maxBonusCap)}</div>}
+                        {bonus.maxBonusCap > 0 && <div style={{ fontSize: '0.75rem', color: 'var(--gray)' }}>{t('bonuses.cap2')}{' '}{fmt(bonus.maxBonusCap)}</div>}
                       </td>
                       <td>{bonus.wageringReq}x</td>
                       <td>
@@ -142,7 +142,7 @@ const Bonuses = () => {
                       </td>
                       <td>
                         <span className={`badge badge-${bonus.isAutoCredit ? 'success' : 'secondary'}`}>
-                          {bonus.isAutoCredit ? 'Auto' : 'Manual'}
+                          {bonus.isAutoCredit ? t('bonuses.auto') : t('bonuses.manual')}
                         </span>
                       </td>
                       <td>{bonus.currentClaims}{bonus.maxClaims ? `/${bonus.maxClaims}` : ''}</td>
@@ -151,7 +151,7 @@ const Bonuses = () => {
                       </td>
                       <td onClick={e => e.stopPropagation()}>
                         <button className="btn btn-sm btn-primary" onClick={() => navigate(`/bonuses/${bonus.id}`)}>
-                          Edit
+                          {t('bonuses.edit')}
                         </button>
                       </td>
                     </tr>
@@ -177,7 +177,7 @@ const Bonuses = () => {
                 </thead>
                 <tbody>
                   {playerBonusesList.length === 0 ? (
-                    <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--gray)', padding: '24px' }}>No player bonuses found</td></tr>
+                    <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--gray)', padding: '24px' }}>{t('bonuses.noPlayerBonuses')}</td></tr>
                   ) : playerBonusesList.map(pb => (
                     <tr key={pb.id}>
                       <td>{pb.playerEmail}</td>
@@ -194,7 +194,7 @@ const Bonuses = () => {
                       <td><span className={`badge badge-${pb.status === 'active' ? 'primary' : pb.status === 'completed' ? 'success' : 'danger'}`}>{pb.status}</span></td>
                       <td>
                         {pb.status === 'active' && (
-                          <button onClick={() => cancelPlayerBonus(pb.id, 'Admin cancelled')} className="btn btn-sm btn-danger">Cancel</button>
+                          <button onClick={() => cancelPlayerBonus(pb.id, 'Admin cancelled')} className="btn btn-sm btn-danger">{t('bonuses.cancelBonus')}</button>
                         )}
                       </td>
                     </tr>
@@ -205,9 +205,9 @@ const Bonuses = () => {
           )}
           {pagination.pages > 1 && (
             <div className="pagination mt-2">
-              <button disabled={pagination.page === 1} onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}>Previous</button>
-              <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>Page {pagination.page} of {pagination.pages}</span>
-              <button disabled={pagination.page === pagination.pages} onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}>Next</button>
+              <button disabled={pagination.page === 1} onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}>{t('bonuses.previous')}</button>
+              <span style={{ padding: '8px 14px', color: 'var(--gray)' }}>{t('bonuses.page')}{' '}{pagination.page} of {pagination.pages}</span>
+              <button disabled={pagination.page === pagination.pages} onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}>{t('bonuses.next')}</button>
             </div>
           )}
         </div>

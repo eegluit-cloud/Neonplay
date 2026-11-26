@@ -8,6 +8,8 @@ import promoHeroBanner from '@/assets/promo-hero-banner.png';
 import promoDailyBonus from '@/assets/promo-daily-bonus.png';
 import promoWeeklyBonus from '@/assets/promo-weekly-bonus.png';
 
+import { useTranslation } from 'react-i18next';
+import { LITERAL } from '@/i18n';
 interface Notification {
   id: number;
   title: string;
@@ -84,6 +86,7 @@ const tabs = [
 ];
 
 export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [activeTab, setActiveTab] = useState<'promotions' | 'transactions' | 'system'>('promotions');
@@ -127,7 +130,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
       <DialogContent className="bg-card border-border max-w-md">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            {selectedNotification?.title}
+            {selectedNotification && t(selectedNotification.title, LITERAL)}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
@@ -139,37 +142,37 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
             />
           )}
           <p className="text-sm text-muted-foreground">
-            {selectedNotification?.message}
+            {selectedNotification && t(selectedNotification.message, LITERAL)}
           </p>
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-3">
-            <h4 className="text-sm font-semibold text-amber-400">Bonus Details</h4>
+            <h4 className="text-sm font-semibold text-amber-400">{t('notificationsPanel.bonusDetails')}</h4>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li className="flex justify-between">
-                <span>Minimum Stake:</span>
+                <span>{t('notificationsPanel.minimumStake')}</span>
                 <span className="text-foreground font-medium flex items-center gap-1">
                   <DollarSign className="w-3 h-3 text-green-400" />
                   $50
                 </span>
               </li>
               <li className="flex justify-between">
-                <span>Maximum Bonus:</span>
+                <span>{t('notificationsPanel.maximumBonus')}</span>
                 <span className="text-foreground font-medium flex items-center gap-1">
                   <DollarSign className="w-3 h-3 text-green-400" />
                   $100
                 </span>
               </li>
               <li className="flex justify-between">
-                <span>Play Requirement:</span>
+                <span>{t('notificationsPanel.playRequirement')}</span>
                 <span className="text-foreground font-medium">5x</span>
               </li>
               <li className="flex justify-between">
-                <span>Valid Until:</span>
-                <span className="text-foreground font-medium">7 Days</span>
+                <span>{t('notificationsPanel.validUntil')}</span>
+                <span className="text-foreground font-medium">{t('notificationsPanel.n7Days')}</span>
               </li>
             </ul>
           </div>
           <button className="w-full py-3 bg-gradient-to-r from-amber-500 to-blue-400 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity">
-            Claim Bonus
+            {t('notificationsPanel.claimBonus')}
           </button>
         </div>
       </DialogContent>
@@ -190,7 +193,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Notifications"
+        aria-label={t('notificationsPanel.notifications')}
         className="fixed inset-0 md:inset-y-0 md:left-auto md:right-0 md:w-full md:max-w-sm bg-card md:border-l border-border z-[70] flex flex-col shadow-2xl"
       >
         {/* Header */}
@@ -201,7 +204,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
           >
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
           </button>
-          <h2 className="text-base font-bold text-foreground">Notification</h2>
+          <h2 className="text-base font-bold text-foreground">{t('notificationsPanel.notification')}</h2>
         </div>
 
         {/* Tabs */}
@@ -219,7 +222,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {tab.label}
+                  {t(tab.label, LITERAL)}
                   {count > 0 && (
                     <span className="min-w-5 h-5 px-1.5 bg-amber-500 rounded-full text-[10px] font-bold flex items-center justify-center text-white">
                       {count}
@@ -234,7 +237,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
         {/* Notifications List */}
         <div className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-4 bg-background">
           {filteredNotifications.length === 0 ? (
-            <div className="text-center text-muted-foreground py-6 text-sm">No notifications</div>
+            <div className="text-center text-muted-foreground py-6 text-sm">{t('notificationsPanel.noNotifications')}</div>
           ) : (
             filteredNotifications.map((notification) => (
               <div
@@ -252,7 +255,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
                 {/* Title */}
                 <div className="px-4 py-2">
                   <h3 className="text-sm font-semibold text-foreground">
-                    {notification.title.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim()}
+                    {t(notification.title, LITERAL).replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim()}
                   </h3>
                 </div>
 
@@ -261,11 +264,11 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
                   <div className="relative mx-3 mb-2 rounded-xl overflow-hidden">
                     <img 
                       src={notification.image} 
-                      alt={notification.title.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim()}
+                      alt={t(notification.title, LITERAL).replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim()}
                       className="w-full h-40 object-cover"
                     />
                     <button className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs text-white hover:bg-black/80 transition-colors">
-                      Show all <ChevronDown className="w-3.5 h-3.5" />
+                      {t('notificationsPanel.showAll')}{' '}<ChevronDown className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
@@ -276,7 +279,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
                     onClick={() => handleKnowMore(notification)}
                     className="px-4 py-2 bg-emerald-500/10 text-gray-400 rounded-lg text-xs font-medium hover:bg-emerald-500/20 transition-colors"
                   >
-                    Click to know more.
+                    {t('notificationsPanel.clickToKnowMore')}
                   </button>
                   <button
                     onClick={() => deleteNotification(notification.id)}
@@ -293,7 +296,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
         {/* Bottom Bar */}
         <div className="flex items-center justify-between px-4 py-4 mb-2 border-t border-border bg-card">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-foreground font-medium">Show unread</span>
+            <span className="text-sm text-foreground font-medium">{t('notificationsPanel.showUnread')}</span>
             <Switch 
               checked={showUnreadOnly} 
               onCheckedChange={setShowUnreadOnly}
@@ -306,7 +309,7 @@ export function NotificationsPanel({ isOpen, onClose }: NotificationsPanelProps)
           >
             <Check className="w-4 h-4" />
             <Check className="w-4 h-4 -ml-2.5" />
-            mark all as read
+            {t('notificationsPanel.markAllAsRead')}
           </button>
         </div>
       </div>

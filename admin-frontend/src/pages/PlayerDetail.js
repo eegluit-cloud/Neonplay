@@ -96,7 +96,7 @@ const PlayerDetail = () => {
       setLoading(false);
     } catch (err) {
       console.error('Failed to load player data:', err);
-      setError(err.message || 'Failed to load player data');
+      setError(err.message || t('playerDetail.failedToLoadPlayerData'));
       setLoading(false);
     }
   };
@@ -117,7 +117,7 @@ const PlayerDetail = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       console.error('Failed to update player status:', err);
-      setError(err.message || 'Failed to update player status');
+      setError(err.message || t('playerDetail.failedToUpdatePlayerStatus'));
       setTimeout(() => setError(''), 3000);
     }
   };
@@ -145,7 +145,7 @@ const PlayerDetail = () => {
       loadPlayerData(); // Reload player data
     } catch (err) {
       console.error('Failed to adjust balance:', err);
-      setError(err.message || 'Failed to adjust balance');
+      setError(err.message || t('playerDetail.failedToAdjustBalance'));
       setTimeout(() => setError(''), 3000);
     }
   };
@@ -172,7 +172,7 @@ const PlayerDetail = () => {
       loadPlayerData(); // Reload player data
     } catch (err) {
       console.error('Failed to grant bonus:', err);
-      setError(err.message || 'Failed to grant bonus');
+      setError(err.message || t('playerDetail.failedToGrantBonus'));
       setTimeout(() => setError(''), 3000);
     }
   };
@@ -180,7 +180,7 @@ const PlayerDetail = () => {
   const handleUpdateLimits = (e) => {
     e.preventDefault();
     addActivity('Limits Updated', `Responsible gambling limits updated`);
-    setSuccess('Limits updated successfully');
+    setSuccess(t('playerDetail.limitsUpdatedSuccessfully'));
     setShowLimitsModal(false);
     setTimeout(() => setSuccess(''), 3000);
   };
@@ -197,17 +197,17 @@ const PlayerDetail = () => {
   };
 
   const handleForceLogout = () => {
-    if (window.confirm('Force logout this player from all sessions?')) {
+    if (window.confirm(t('playerDetail.forceLogoutThisPlayerFrom'))) {
       addActivity('Force Logout', 'All sessions terminated by admin');
-      setSuccess('Player logged out from all sessions');
+      setSuccess(t('playerDetail.playerLoggedOutFromAll'));
       setTimeout(() => setSuccess(''), 3000);
     }
   };
 
   const handleResetPassword = () => {
-    if (window.confirm('Send password reset email to player?')) {
+    if (window.confirm(t('playerDetail.sendPasswordResetEmailTo'))) {
       addActivity('Password Reset', 'Password reset email sent');
-      setSuccess('Password reset email sent');
+      setSuccess(t('playerDetail.passwordResetEmailSent'));
       setTimeout(() => setSuccess(''), 3000);
     }
   };
@@ -222,10 +222,10 @@ const PlayerDetail = () => {
   };
 
   const handleRemoveKyc = () => {
-    if (window.confirm('Remove KYC verification?')) {
+    if (window.confirm(t('playerDetail.removeKycVerification'))) {
       setPlayer({ ...player, kycStatus: 'pending' });
       addActivity('KYC Removed', 'KYC verification removed');
-      setSuccess('KYC verification removed');
+      setSuccess(t('playerDetail.kycVerificationRemoved'));
       setShowKycModal(false);
       setTimeout(() => setSuccess(''), 3000);
     }
@@ -245,11 +245,11 @@ const PlayerDetail = () => {
       addActivity('Note Added', `Added ${noteType} note`);
       setNewNote('');
       setNoteType('general');
-      setSuccess('Note added successfully');
+      setSuccess(t('playerDetail.noteAddedSuccessfully'));
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       console.error('Failed to add note:', err);
-      setError(err.message || 'Failed to add note');
+      setError(err.message || t('playerDetail.failedToAddNote'));
       setTimeout(() => setError(''), 3000);
     }
   };
@@ -327,7 +327,7 @@ const PlayerDetail = () => {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" /><path d="M2 12h20" />
                 </svg>
-                ID: {player?.id}
+                {t('playerDetail.id')}{' '}{player?.id}
               </span>
             </div>
             <div className="player-tags">
@@ -335,8 +335,8 @@ const PlayerDetail = () => {
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" /></svg>
                 {vipTier}
               </span>
-              <span className={`player-tag kyc ${player?.kycStatus}`}>KYC: {player?.kycStatus}</span>
-              <span className={`player-tag risk ${riskLevel}`}>Risk: {riskLevel}</span>
+              <span className={`player-tag kyc ${player?.kycStatus}`}>{t('playerDetail.kyc2')}{' '}{player?.kycStatus}</span>
+              <span className={`player-tag risk ${riskLevel}`}>{t('playerDetail.risk')}{' '}{riskLevel}</span>
             </div>
           </div>
         </div>
@@ -448,7 +448,7 @@ const PlayerDetail = () => {
               <div className="info-row"><span className="info-label">{t('playerDetail.fullName')}</span><span className="info-value">{player?.firstName} {player?.lastName}</span></div>
               <div className="info-row"><span className="info-label">{t('common.email')}</span><span className="info-value">{player?.email}</span></div>
               <div className="info-row"><span className="info-label">{t('playerDetail.phone')}</span><span className="info-value">{player?.phone || '-'}</span></div>
-              <div className="info-row"><span className="info-label">{t('playerDetail.country')}</span><span className="info-value">United States</span></div>
+              <div className="info-row"><span className="info-label">{t('playerDetail.country')}</span><span className="info-value">{t('playerDetail.unitedStates')}</span></div>
               <div className="info-row"><span className="info-label">{t('playerDetail.currency')}</span><span className="info-value">USD</span></div>
               <div className="info-row"><span className="info-label">{t('playerDetail.registered')}</span><span className="info-value">{formatDate(player?.createdAt)}</span></div>
               <div className="info-row"><span className="info-label">{t('playerDetail.lastLogin')}</span><span className="info-value">{formatDate(player?.lastLogin)}</span></div>
@@ -536,7 +536,7 @@ const PlayerDetail = () => {
                         <div className="activity-action">{activity.action}</div>
                         <div className="activity-details">{activity.details}</div>
                         <div className="activity-meta">
-                          <span>IP: {activity.ip}</span>
+                          <span>{t('playerDetail.ip')}{' '}{activity.ip}</span>
                           <span>{formatDateTime(activity.timestamp)}</span>
                         </div>
                       </div>
@@ -561,7 +561,7 @@ const PlayerDetail = () => {
                       </div>
                       <div className="bonus-progress">
                         <div className="progress-bar"><div className="progress-fill" style={{ width: `${Math.min(100, (bonus.wagered / bonus.wageringTarget) * 100)}%` }}></div></div>
-                        <span>{Math.round((bonus.wagered / bonus.wageringTarget) * 100)}% wagered</span>
+                        <span>{Math.round((bonus.wagered / bonus.wageringTarget) * 100)}{t('playerDetail.wagered2')}</span>
                       </div>
                       <span className={`badge badge-${bonus.status === 'active' ? 'primary' : bonus.status === 'completed' ? 'success' : 'danger'}`}>{bonus.status}</span>
                     </div>
@@ -599,7 +599,7 @@ const PlayerDetail = () => {
                 <h4 className="panel-title">{t('playerDetail.activeSessions')}</h4>
                 <div className="session-item active">
                   <div className="session-info">
-                    <span className="session-device">Chrome on Windows</span>
+                    <span className="session-device">{t('playerDetail.chromeOnWindows')}</span>
                     <span className="session-ip">192.168.1.100</span>
                   </div>
                   <div className="session-actions">
@@ -609,7 +609,7 @@ const PlayerDetail = () => {
                 </div>
                 <div className="session-item">
                   <div className="session-info">
-                    <span className="session-device">Safari on iOS</span>
+                    <span className="session-device">{t('playerDetail.safariOnIos')}</span>
                     <span className="session-ip">192.168.1.101</span>
                   </div>
                   <div className="session-actions">
@@ -664,6 +664,7 @@ const PlayerDetail = () => {
                   <option value="GBP">GBP</option>
                   <option value="CAD">CAD</option>
                   <option value="AUD">AUD</option>
+                  <option value="MAD">MAD</option>
                   <option value="USDC">USDC</option>
                   <option value="USDT">USDT</option>
                   <option value="BTC">BTC</option>
@@ -776,7 +777,7 @@ const PlayerDetail = () => {
             </div>
             <form onSubmit={handleSelfExclusion}>
               <div className="alert alert-warning" style={{ marginBottom: '20px' }}>
-                <strong>Warning:</strong> {t('playerDetail.selfExclusionWarning')}
+                <strong>{t('playerDetail.warning')}</strong> {t('playerDetail.selfExclusionWarning')}
               </div>
               <div className="form-group">
                 <label className="form-label">{t('playerDetail.exclusionPeriod')}</label>

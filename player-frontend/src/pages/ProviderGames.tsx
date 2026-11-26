@@ -15,7 +15,9 @@ import { useGames, useGameProviders } from '@/hooks/useGames';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
 
+import { useTranslation } from 'react-i18next';
 const ProviderGames = () => {
+  const { t } = useTranslation();
   const { providerId } = useParams<{ providerId: string }>();
   const navigate = useNavigate();
   const { sidebarOpen, toggleSidebar } = useSidebar();
@@ -74,7 +76,7 @@ const ProviderGames = () => {
             >
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             </button>
-            <h1 className="text-base font-bold text-foreground">{providerName} Games</h1>
+            <h1 className="text-base font-bold text-foreground">{providerName}{' '}{t('providerGames.games')}</h1>
           </div>
 
           {/* Games Grid */}
@@ -83,7 +85,7 @@ const ProviderGames = () => {
             isLoading={isLoading}
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
-            emptyMessage="No games found for this provider."
+            emptyMessage={t('providerGames.noGamesFoundForThis')}
           />
 
           <Footer />

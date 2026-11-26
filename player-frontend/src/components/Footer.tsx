@@ -132,7 +132,10 @@ export function Footer() {
   ];
 
   return (
-    <footer ref={footerRef} className="border-t border-border py-6 px-4 md:py-8 md:px-0 pb-20 md:pb-8">
+    <footer ref={footerRef} className="relative border-t border-border py-6 px-4 md:py-8 md:px-0 pb-20 md:pb-8">
+      <div className="moroccan-border w-full" aria-hidden="true" />
+      <div className="moroccan-pattern absolute inset-0 pointer-events-none" aria-hidden="true" />
+      <div className="relative">
       {/* Top Section - Logo and Social (desktop only) */}
       <div ref={topSectionRef} className="hidden md:block mb-8">
         {/* Logo */}
@@ -142,7 +145,7 @@ export function Footer() {
 
         {/* Description */}
         <p className="text-muted-foreground text-sm leading-relaxed max-w-sm mb-4">
-          Discover top-rated online casino and sports betting with massive bonuses, secure gameplay, and fast payouts. Play responsibly.
+          {t('footer.discoverTopRatedOnlineCasino')}
         </p>
 
         {/* Social Icons - same style as main site */}
@@ -199,8 +202,9 @@ export function Footer() {
       {/* Copyright */}
       <div className="md:mt-8 pt-4 md:border-t border-border text-center">
         <p className="text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} Neon Play &mdash; Powered by EEGLUSOFT. {t('footer.allRightsReserved')}
+          &copy; {new Date().getFullYear()}{' '}{t('footer.neonPlayPoweredByEeglusoft')}{' '}{t('footer.allRightsReserved')}
         </p>
+      </div>
       </div>
     </footer>
   );

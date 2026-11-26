@@ -11,6 +11,14 @@ import { useWallet } from '@/contexts/AppModeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 
+const LANGUAGE_CYCLE: Array<'fr' | 'en' | 'ko' | 'ar'> = ['fr', 'en', 'ko', 'ar'];
+const LANGUAGE_FLAGS: Record<'fr' | 'en' | 'ko' | 'ar', string> = {
+  fr: '🇫🇷',
+  en: '🇺🇸',
+  ko: '🇰🇷',
+  ar: '🇲🇦',
+};
+
 interface HeaderProps {
   onOpenSignIn: () => void;
   onOpenSignUp: () => void;
@@ -162,11 +170,11 @@ export function Header({
 
           {/* Language Toggle (mobile) */}
           <button
-            onClick={() => setLanguage(language === 'en' ? 'ko' : 'en')}
+            onClick={() => setLanguage(LANGUAGE_CYCLE[(LANGUAGE_CYCLE.indexOf(language) + 1) % LANGUAGE_CYCLE.length])}
             className="w-9 h-9 flex items-center justify-center bg-card rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-secondary transition-colors shrink-0"
             title={t('common.language')}
           >
-            {language === 'en' ? '🇰🇷' : '🇺🇸'}
+            {LANGUAGE_FLAGS[LANGUAGE_CYCLE[(LANGUAGE_CYCLE.indexOf(language) + 1) % LANGUAGE_CYCLE.length]]}
           </button>
 
           {/* User Avatar */}
@@ -183,7 +191,7 @@ export function Header({
             }}
             className="w-9 h-9 rounded-full overflow-hidden hover:opacity-80 transition-opacity relative z-[60]"
           >
-            <img src={userAvatar} alt="User" className="w-full h-full object-cover pointer-events-none rounded-full" />
+            <img src={userAvatar} alt={t('header.user')} className="w-full h-full object-cover pointer-events-none rounded-full" />
           </button>
         </div>
 
@@ -249,6 +257,14 @@ export function Header({
             {langDropdownOpen && (
               <div className="absolute right-0 top-11 w-36 bg-card rounded-xl border border-border shadow-xl overflow-hidden animate-fade-in z-50">
                 <button
+                  onClick={() => { setLanguage('fr'); setLangDropdownOpen(false); }}
+                  className={`w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-secondary transition-colors ${language === 'fr' ? 'text-amber-400 font-semibold' : 'text-foreground'}`}
+                >
+                  <span>🇫🇷</span>
+                  <span>{t('header.franAis')}</span>
+                </button>
+                <div className="h-px bg-border" />
+                <button
                   onClick={() => { setLanguage('en'); setLangDropdownOpen(false); }}
                   className={`w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-secondary transition-colors ${language === 'en' ? 'text-amber-400 font-semibold' : 'text-foreground'}`}
                 >
@@ -263,6 +279,14 @@ export function Header({
                   <span>🇰🇷</span>
                   <span>{t('common.korean')}</span>
                 </button>
+                <div className="h-px bg-border" />
+                <button
+                  onClick={() => { setLanguage('ar'); setLangDropdownOpen(false); }}
+                  className={`w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-secondary transition-colors ${language === 'ar' ? 'text-amber-400 font-semibold' : 'text-foreground'}`}
+                >
+                  <span>🇲🇦</span>
+                  <span>العربية</span>
+                </button>
               </div>
             )}
           </div>
@@ -272,7 +296,7 @@ export function Header({
             onClick={() => navigate('/profile')}
             className="w-9 lg:w-11 h-9 lg:h-11 rounded-full transition-all overflow-hidden shrink-0 ring-2 ring-transparent hover:ring-amber-500/40 active:scale-95"
           >
-            <img src={userAvatar} alt="User" className="w-full h-full rounded-full object-cover" />
+            <img src={userAvatar} alt={t('header.user')} className="w-full h-full rounded-full object-cover" />
           </button>
         </div>
       </div>
@@ -284,7 +308,7 @@ export function Header({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-green-400" />
-                <span className="text-xs sm:text-sm text-muted-foreground">USD Balance</span>
+                <span className="text-xs sm:text-sm text-muted-foreground">{t('header.usdBalance')}</span>
               </div>
               <span className="font-bold text-sm sm:text-base text-green-400">{formatCurrency(balances.USD, 'USD')}</span>
             </div>
@@ -292,7 +316,7 @@ export function Header({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Bitcoin className="w-4 h-4 text-orange-400" />
-                <span className="text-xs sm:text-sm text-muted-foreground">BTC Balance</span>
+                <span className="text-xs sm:text-sm text-muted-foreground">{t('header.btcBalance')}</span>
               </div>
               <span className="font-bold text-sm sm:text-base text-orange-400">{formatCurrency(balances.BTC, 'BTC')}</span>
             </div>

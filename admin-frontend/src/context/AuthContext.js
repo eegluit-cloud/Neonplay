@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { login as apiLogin, getProfile } from '../services/api';
 import api from '../services/api';
 
+import { useTranslation } from 'react-i18next';
 const AuthContext = createContext(null);
 
 export const useAuth = () => {
@@ -13,6 +14,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  const { t } = useTranslation();
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -49,7 +51,7 @@ export const AuthProvider = ({ children }) => {
       }
       return response;
     } catch (err) {
-      setError(err.message || 'Login failed');
+      setError(err.message || t('authContext.loginFailed'));
       throw err;
     }
   };

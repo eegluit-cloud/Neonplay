@@ -39,7 +39,7 @@ const CmsPages = () => {
       const data = await getCmsPages(params);
       setPages(data.pages || []);
     } catch {
-      alert('Failed to load CMS pages');
+      alert(t('cmsPages.failedToLoadCmsPages'));
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ const CmsPages = () => {
       await deleteCmsPage(page.id);
       setPages(prev => prev.filter(p => p.id !== page.id));
     } catch (err) {
-      alert('Failed to delete page: ' + (err.message || 'Unknown error'));
+      alert('Failed to delete page: ' + (err.message || t('cmsPages.unknownError')));
     } finally {
       setDeleting(null);
     }
@@ -67,7 +67,7 @@ const CmsPages = () => {
         <div>
           <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '700' }}>{t('cms.cmsPages')}</h2>
           <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--gray)' }}>
-            Manage static content pages served to the player frontend.
+            {t('cmsPages.manageStaticContentPagesServed')}
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => navigate('/cms/new')}>
@@ -117,7 +117,7 @@ const CmsPages = () => {
               <polyline points="10 9 9 9 8 9"/>
             </svg>
             <div style={{ fontWeight: '600', marginBottom: '4px' }}>{t('cms.noPagesYet')}</div>
-            <div style={{ fontSize: '0.875rem' }}>Create your first CMS page to get started.</div>
+            <div style={{ fontSize: '0.875rem' }}>{t('cmsPages.createYourFirstCmsPage')}</div>
             <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => navigate('/cms/new')}>
               {t('cms.newPage')}
             </button>
@@ -181,15 +181,15 @@ const CmsPages = () => {
 
       {/* Footer info */}
       <div style={{ marginTop: '16px', fontSize: '0.8rem', color: 'var(--gray)' }}>
-        Player frontend fetches pages via:{' '}
+        {t('cmsPages.playerFrontendFetchesPagesVia')}{' '}
         <code style={{ background: '#f3f4f6', padding: '1px 6px', borderRadius: '4px' }}>
           GET /api/cms/public/:slug
         </code>
-        {' '}(admin-backend) or{' '}
+        {' '}{t('cmsPages.adminBackendOr')}{' '}
         <code style={{ background: '#f3f4f6', padding: '1px 6px', borderRadius: '4px' }}>
           GET /cms/pages/:slug
         </code>
-        {' '}(player-backend)
+        {' '}{t('cmsPages.playerBackend')}
       </div>
     </div>
   );

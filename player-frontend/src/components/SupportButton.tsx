@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Headphones, X, Send } from 'lucide-react';
 
+import { useTranslation } from 'react-i18next';
 export function SupportButton() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
-    { id: 1, text: 'Hello! How can we help you today?', isSupport: true }
+    { id: 1, text: t('supportButton.helloHowCanWeHelp'), isSupport: true }
   ]);
 
   const handleSend = () => {
@@ -18,7 +20,7 @@ export function SupportButton() {
     setTimeout(() => {
       setMessages(prev => [...prev, { 
         id: Date.now() + 1, 
-        text: 'Thank you for your message! Our team will get back to you shortly.', 
+        text: t('supportButton.thankYouForYourMessage'), 
         isSupport: true 
       }]);
     }, 1000);
@@ -30,7 +32,7 @@ export function SupportButton() {
       <button 
         className="hidden md:flex fixed bottom-4 right-4 z-50 w-12 h-12 rounded-xl bg-card border border-amber-500/30 hover:border-amber-400/50 transition-colors items-center justify-center shadow-lg tap-feedback"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Support"
+        aria-label={t('supportButton.support')}
       >
         {isOpen ? (
           <X className="w-5 h-5 text-foreground" />
@@ -48,8 +50,8 @@ export function SupportButton() {
               <Headphones className="w-4 h-4 text-black" />
             </div>
             <div>
-              <h3 className="font-semibold text-black text-sm">Support Chat</h3>
-              <p className="text-xs text-black/70">We typically reply in minutes</p>
+              <h3 className="font-semibold text-black text-sm">{t('supportButton.supportChat')}</h3>
+              <p className="text-xs text-black/70">{t('supportButton.weTypicallyReplyInMinutes')}</p>
             </div>
           </div>
 
@@ -81,7 +83,7 @@ export function SupportButton() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                placeholder="Type a message..."
+                placeholder={t('supportButton.typeAMessage')}
                 className="flex-1 h-9 px-3 rounded-lg bg-background border border-border text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
               />
               <button

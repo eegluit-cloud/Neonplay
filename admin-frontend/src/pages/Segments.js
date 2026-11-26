@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { LITERAL } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSegments, deleteSegment } from '../services/api';
@@ -20,6 +21,7 @@ const FIELD_LABELS = {
 };
 
 const Segments = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [segments, setSegments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,16 +50,16 @@ const Segments = () => {
       await deleteSegment(seg.id);
       load();
     } catch (err) {
-      alert(err.message || 'Failed to delete');
+      alert(err.message || t('segments.failedToDelete'));
     }
   };
 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-        <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '700' }}>Segmentation</h2>
+        <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '700' }}>{t('segments.title')}</h2>
         <button className="btn btn-primary" onClick={() => navigate('/segments/new')}>
-          + Create Segment
+          {t('segments.createSegment2')}
         </button>
       </div>
 
@@ -68,18 +70,18 @@ const Segments = () => {
           </div>
         ) : segments.length === 0 ? (
           <div style={{ padding: '40px', textAlign: 'center', color: 'var(--gray)' }}>
-            No segments yet. Create one to target specific player groups with bonuses.
+            {t('segments.noSegmentsYetCreateOne')}
           </div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Comment</th>
-                <th>Conditions</th>
-                <th>Bonuses</th>
-                <th>Status</th>
-                <th>Created</th>
+                <th>{t('segments.name')}</th>
+                <th>{t('segments.comment')}</th>
+                <th>{t('segments.conditions')}</th>
+                <th>{t('segments.bonuses')}</th>
+                <th>{t('segments.status')}</th>
+                <th>{t('segments.created')}</th>
                 <th></th>
               </tr>
             </thead>
@@ -96,14 +98,14 @@ const Segments = () => {
                         borderRadius: '4px', padding: '2px 7px',
                         fontSize: '0.75rem', marginRight: '4px', marginBottom: '2px'
                       }}>
-                        {FIELD_LABELS[c.field] || c.field} {c.operator} {c.value}{c.value2 ? ` — ${c.value2}` : ''}
+                        {t(FIELD_LABELS[c.field] || c.field, LITERAL)} {c.operator} {c.value}{c.value2 ? ` — ${c.value2}` : ''}
                       </span>
                     ))}
                   </td>
                   <td>{seg.bonusCount}</td>
                   <td>
                     <span className={`badge badge-${seg.isActive ? 'success' : 'secondary'}`}>
-                      {seg.isActive ? 'Active' : 'Inactive'}
+                      {seg.isActive ? t('segments.active') : t('segments.inactive')}
                     </span>
                   </td>
                   <td style={{ fontSize: '0.83rem', color: 'var(--gray)' }}>
@@ -112,10 +114,10 @@ const Segments = () => {
                   <td>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/segments/${seg.id}`)}>
-                        Edit
+                        {t('segments.edit')}
                       </button>
                       <button className="btn btn-danger btn-sm" onClick={() => handleDelete(seg)}>
-                        Delete
+                        {t('segments.delete')}
                       </button>
                     </div>
                   </td>

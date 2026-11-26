@@ -1,11 +1,12 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
-  constructor() {
+  constructor(private readonly redis: RedisService) {
     // Only enable query logging in development to avoid leaking sensitive data
     const isProduction = process.env.NODE_ENV === 'production';
     super({
@@ -20,6 +21,31 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
             { emit: 'stdout', level: 'warn' },
             { emit: 'stdout', level: 'error' },
           ],
+    });
+
+    // Push a live event for every Transaction row created anywhere in the
+    // app (bets, wins, deposits, bonuses, admin adjustments, ...) so the
+    // player's Game History / Transactions tabs can update without a
+    // manual refresh. One middleware here covers every current and future
+    // call site instead of publishing at each of them individually.
+    this.$use(async (params, next) => {
+      const result = await next(params);
+
+      if (params.model === 'Transaction' && params.action === 'create' && result) {
+        this.redis
+          .publish('transaction:created', {
+            userId: result.userId,
+            id: result.id,
+            type: result.type,
+            category: result.category,
+            amount: result.amount,
+            currency: result.currency,
+            createdAt: result.createdAt,
+          })
+          .catch((err) => this.logger.warn(`Failed to publish transaction:created: ${err}`));
+      }
+
+      return result;
     });
   }
 

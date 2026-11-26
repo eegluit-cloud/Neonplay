@@ -29,7 +29,7 @@ const Banners = () => {
     try {
       const data = await getBanners();
       setBanners(data.banners || []);
-    } catch { alert('Failed to load banners'); }
+    } catch { alert(t('banners.failedToLoadBanners')); }
     finally { setLoading(false); }
   };
 
@@ -56,7 +56,7 @@ const Banners = () => {
         body: JSON.stringify({ isActive: !banner.isActive }),
       });
       setBanners(prev => prev.map(b => b.id === banner.id ? { ...b, isActive: !b.isActive } : b));
-    } catch { alert('Failed to update status'); }
+    } catch { alert(t('banners.failedToUpdateStatus')); }
   };
 
   // Drag-and-drop reorder
@@ -81,7 +81,7 @@ const Banners = () => {
     try {
       const order = banners.map((b, i) => ({ id: b.id, sortOrder: i }));
       await reorderBanners(order);
-    } catch { alert('Failed to save order'); }
+    } catch { alert(t('banners.failedToSaveOrder')); }
     finally { setSavingOrder(false); }
   };
 
@@ -91,7 +91,7 @@ const Banners = () => {
         <div>
           <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700 }}>{t('banners.heroBannersTitle')}</h2>
           <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--gray)' }}>
-            Manage banners shown in the lobby hero carousel. Drag to reorder.
+            {t('banners.manageBannersShownInThe')}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -147,7 +147,7 @@ const Banners = () => {
                     color: '#fff', fontSize: '0.7rem', padding: '4px', textAlign: 'center',
                     background: banner.backgroundGradient || 'linear-gradient(135deg,#6366f1,#8b5cf6)',
                   }}>
-                    {banner.videoUrl ? '🎬 Video' : banner.title}
+                    {banner.videoUrl ? t('banners.video') : banner.title}
                   </div>
                 )}
               </div>
@@ -206,11 +206,11 @@ const Banners = () => {
       )}
 
       <div style={{ marginTop: '16px', fontSize: '0.8rem', color: 'var(--gray)' }}>
-        Player frontend fetches banners via:{' '}
+        {t('banners.playerFrontendFetchesBannersVia')}{' '}
         <code style={{ background: '#f3f4f6', padding: '1px 6px', borderRadius: '4px' }}>
           GET /api/v1/cms/hero-banners
         </code>
-        {' '}(player-backend, port 4000)
+        {' '}{t('banners.playerBackendPort4000')}
       </div>
     </div>
   );

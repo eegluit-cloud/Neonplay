@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LITERAL } from '../i18n';
 import { createSegment, updateSegment, getSegment } from '../services/api';
 
 const FIELDS = [
@@ -92,9 +93,9 @@ const SegmentEdit = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) { alert('Segment name is required'); return; }
+    if (!name.trim()) { alert(t('segmentEdit.segmentNameIsRequired')); return; }
     const validConditions = conditions.filter(c => c.field && c.operator && c.value !== '');
-    if (validConditions.length === 0) { alert('Add at least one condition'); return; }
+    if (validConditions.length === 0) { alert(t('segmentEdit.addAtLeastOneCondition')); return; }
 
     setSubmitting(true);
     try {
@@ -106,7 +107,7 @@ const SegmentEdit = () => {
       }
       navigate('/segments');
     } catch (err) {
-      alert(err.message || 'Failed to save segment');
+      alert(err.message || t('segmentEdit.failedToSaveSegment'));
       setSubmitting(false);
     }
   };
@@ -168,7 +169,7 @@ const SegmentEdit = () => {
                     onChange={e => setCondition(i, 'field', e.target.value)}
                   >
                     {FIELDS.map(f => (
-                      <option key={f.value} value={f.value}>{f.label}</option>
+                      <option key={f.value} value={f.value}>{t(f.label, LITERAL)}</option>
                     ))}
                   </select>
                 </div>
@@ -182,7 +183,7 @@ const SegmentEdit = () => {
                     onChange={e => setCondition(i, 'operator', e.target.value)}
                   >
                     {operators.map(op => (
-                      <option key={op.value} value={op.value}>{op.label}</option>
+                      <option key={op.value} value={op.value}>{t(op.label, LITERAL)}</option>
                     ))}
                   </select>
                 </div>
@@ -196,9 +197,9 @@ const SegmentEdit = () => {
                       value={cond.value}
                       onChange={e => setCondition(i, 'value', e.target.value)}
                     >
-                      <option value="">Select…</option>
+                      <option value="">{t('segmentEdit.select')}</option>
                       {fieldDef.options.map(o => (
-                        <option key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1)}</option>
+                        <option key={o} value={o}>{t(o.charAt(0).toUpperCase() + o.slice(1), LITERAL)}</option>
                       ))}
                     </select>
                   ) : (

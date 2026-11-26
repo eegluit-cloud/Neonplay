@@ -202,7 +202,7 @@ const LeaderboardPage = () => {
                     </div>
                     <div>
                       <p className="text-[10px] sm:text-xs font-semibold text-white">{winner.name}</p>
-                      <p className="text-[8px] sm:text-[10px] text-muted-foreground">In {winner.game}</p>
+                      <p className="text-[8px] sm:text-[10px] text-muted-foreground">{t('leaderboardPage.in')}{' '}{winner.game}</p>
                     </div>
                     <span className={`font-bold text-[10px] sm:text-xs ${winner.amount.includes('BTC') ? 'text-orange-400' : 'text-green-400'}`}>
                       {winner.amount}
@@ -223,7 +223,7 @@ const LeaderboardPage = () => {
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                   }`}
                 >
-                  <span>Daily</span>
+                  <span>{t('leaderboardPage.daily')}</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <Clock className="w-3 h-3" />
                     <span className="text-[10px] sm:text-xs font-mono">{dailyCountdown}</span>
@@ -237,7 +237,7 @@ const LeaderboardPage = () => {
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                   }`}
                 >
-                  <span>Weekly</span>
+                  <span>{t('leaderboardPage.weekly')}</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <Clock className="w-3 h-3" />
                     <span className="text-[10px] sm:text-xs font-mono">{weeklyCountdown}</span>
@@ -251,7 +251,7 @@ const LeaderboardPage = () => {
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                   }`}
                 >
-                  <span>Monthly</span>
+                  <span>{t('leaderboardPage.monthly')}</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <Clock className="w-3 h-3" />
                     <span className="text-[10px] sm:text-xs font-mono">{monthlyCountdown}</span>
@@ -266,7 +266,7 @@ const LeaderboardPage = () => {
                 onClick={() => window.location.href = '/prizes'}
               >
                 <Gift className="w-4 h-4" />
-                Prizes
+                {t('leaderboardPage.prizes')}
               </Button>
             </div>
 
@@ -283,7 +283,7 @@ const LeaderboardPage = () => {
                     />
                     <span className="absolute -bottom-1 -right-1 bg-cyan-500 text-[8px] sm:text-xs text-white w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center font-bold">2</span>
                   </div>
-                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[1]?.name?.split(' ')[0] || 'Player'}</p>
+                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[1]?.name?.split(' ')[0] || t('leaderboardPage.player')}</p>
                   <div className="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-sm">
                     <span className="text-green-400 font-bold flex items-center gap-0.5">${formatAmount((top3[1]?.amount || 0) * 100)}</span>
                   </div>
@@ -296,7 +296,7 @@ const LeaderboardPage = () => {
                 <div className="flex flex-col items-center -mt-4 sm:-mt-8">
                   {/* Crown positioned on top of avatar */}
                   <div className="relative">
-                    <img src={crownImage} alt="Crown" className="w-10 h-10 sm:w-14 sm:h-14 object-contain absolute -top-8 sm:-top-12 left-1/2 -translate-x-1/2 z-10" />
+                    <img src={crownImage} alt={t('leaderboardPage.crown')} className="w-10 h-10 sm:w-14 sm:h-14 object-contain absolute -top-8 sm:-top-12 left-1/2 -translate-x-1/2 z-10" />
                     <img 
                       src={top3[0]?.isRealPhoto ? top3[0]?.avatar : `https://api.dicebear.com/7.x/avataaars/svg?seed=${top3[0]?.avatar || 'gold'}`} 
                       alt={top3[0]?.name} 
@@ -304,7 +304,7 @@ const LeaderboardPage = () => {
                     />
                     <span className="absolute -bottom-1 -right-1 bg-cyan-500 text-[8px] sm:text-xs text-white w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center font-bold">1</span>
                   </div>
-                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[0]?.name?.split(' ')[0] || 'Player'}</p>
+                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[0]?.name?.split(' ')[0] || t('leaderboardPage.player')}</p>
                   <div className="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-sm">
                     <span className="text-green-400 font-bold flex items-center gap-0.5">${formatAmount((top3[0]?.amount || 0) * 100)}</span>
                   </div>
@@ -323,7 +323,7 @@ const LeaderboardPage = () => {
                     />
                     <span className="absolute -bottom-1 -right-1 bg-cyan-500 text-[8px] sm:text-xs text-white w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center font-bold">3</span>
                   </div>
-                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[2]?.name?.split(' ')[0] || 'Player'}</p>
+                  <p className="text-[10px] sm:text-sm font-semibold text-white truncate max-w-[60px] sm:max-w-none">@{top3[2]?.name?.split(' ')[0] || t('leaderboardPage.player')}</p>
                   <div className="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-sm">
                     <span className="text-green-400 font-bold flex items-center gap-0.5">${formatAmount((top3[2]?.amount || 0) * 100)}</span>
                   </div>
@@ -388,7 +388,7 @@ const LeaderboardPage = () => {
                     <AvatarImage src={userAvatarImage} />
                     <AvatarFallback className="text-xs">ME</AvatarFallback>
                   </Avatar>
-                  <span className="text-foreground font-medium text-sm">Peter Jack</span>
+                  <span className="text-foreground font-medium text-sm">{t('leaderboardPage.peterJack')}</span>
                 </div>
                 
                 <div className="h-5 w-px bg-border" />
@@ -517,7 +517,7 @@ const LeaderboardPage = () => {
                           <span className={`px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium ${
                             bet.status === "win" ? "bg-primary/20 text-primary" : "bg-destructive/20 text-destructive"
                           }`}>
-                            {bet.status === "win" ? "Win" : "Loss"}
+                            {bet.status === "win" ? t('leaderboardPage.win') : t('leaderboardPage.loss')}
                           </span>
                         </TableCell>
                       </TableRow>

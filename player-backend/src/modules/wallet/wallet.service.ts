@@ -28,6 +28,7 @@ const CURRENCY_BALANCE_FIELDS: Record<Currency, string> = {
   THB: 'thbBalance',
   CNY: 'cnyBalance',
   JPY: 'jpyBalance',
+  MAD: 'madBalance',
   USDC: 'usdcBalance',
   USDT: 'usdtBalance',
   BTC: 'btcBalance',
@@ -68,6 +69,7 @@ export class WalletService {
       THB: 0.028,
       CNY: 0.14,
       JPY: 0.0067,
+      MAD: 0.10,
     };
     if (fiatRates[currency]) {
       return new Decimal(fiatRates[currency]);
@@ -108,6 +110,7 @@ export class WalletService {
         thbBalance: true,
         cnyBalance: true,
         jpyBalance: true,
+        madBalance: true,
         usdcBalance: true,
         usdtBalance: true,
         btcBalance: true,
@@ -140,6 +143,7 @@ export class WalletService {
           thbBalance: true,
           cnyBalance: true,
           jpyBalance: true,
+          madBalance: true,
           usdcBalance: true,
           usdtBalance: true,
           btcBalance: true,
@@ -170,6 +174,7 @@ export class WalletService {
         THB: parseFloat(walletData!.thbBalance.toString()),
         CNY: parseFloat(walletData!.cnyBalance.toString()),
         JPY: parseFloat(walletData!.jpyBalance.toString()),
+        MAD: parseFloat(walletData!.madBalance.toString()),
         USDC: parseFloat(walletData!.usdcBalance.toString()),
         USDT: parseFloat(walletData!.usdtBalance.toString()),
         BTC: parseFloat(walletData!.btcBalance.toString()),
@@ -228,6 +233,10 @@ export class WalletService {
 
     if (query.type) {
       where.type = query.type;
+    }
+
+    if (query.category) {
+      where.category = query.category;
     }
 
     if (query.currency) {
@@ -368,6 +377,7 @@ export class WalletService {
           userId,
           walletId: wallet.id,
           type: 'deposit',
+          category: 'payment',
           currency: deposit.currency,
           amount: deposit.amount,
           usdcAmount: deposit.usdcAmount,
@@ -393,6 +403,7 @@ export class WalletService {
             userId,
             walletId: wallet.id,
             type: 'bonus',
+            category: 'bonus',
             currency: bonusCurrency,
             amount: deposit.bonusAmount,
             usdcAmount: deposit.bonusAmount, // Bonus is already in USDC equivalent
@@ -531,6 +542,7 @@ export class WalletService {
           userId,
           walletId: wallet.id,
           type: 'withdrawal',
+          category: 'payment',
           currency,
           amount: amountDecimal.neg(),
           usdcAmount: usdcAmount.neg(),
@@ -682,6 +694,7 @@ export class WalletService {
           userId,
           walletId: wallet.id,
           type: 'bonus',
+          category: 'bonus',
           currency,
           amount,
           usdcAmount: amount,
@@ -767,6 +780,7 @@ export class WalletService {
           userId,
           walletId: wallet.id,
           type,
+          category: 'casino_originals',
           currency,
           amount: type === 'stake' ? amount.neg() : amount,
           usdcAmount: type === 'stake' ? usdcAmount.neg() : usdcAmount,

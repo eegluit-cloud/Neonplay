@@ -140,6 +140,11 @@ async function main() {
       update: {},
       create: { id: 'cat-shows', name: 'Game Shows', slug: 'game-shows', description: 'Interactive game shows', sortOrder: 5 },
     }),
+    prisma.gameCategory.upsert({
+      where: { slug: 'originals' },
+      update: {},
+      create: { id: 'cat-originals', name: 'Originals', slug: 'originals', description: 'In-house provably fair games', sortOrder: 0 },
+    }),
   ]);
 
   // ============================================
@@ -172,6 +177,11 @@ async function main() {
       update: {},
       create: { id: 'prov-hacksaw', name: 'Hacksaw Gaming', slug: 'hacksaw', logoUrl: 'https://hacksawgaming.com/assets/img/hacksaw-logo.svg', sortOrder: 5 },
     }),
+    prisma.gameProvider.upsert({
+      where: { slug: 'neonplay-originals' },
+      update: {},
+      create: { id: 'prov-originals', name: 'NeonPlay Originals', slug: 'neonplay-originals', sortOrder: 0 },
+    }),
   ]);
 
   // ============================================
@@ -189,6 +199,14 @@ async function main() {
     { id: 'game-8', name: 'Blackjack Live', slug: 'blackjack-live', categoryId: 'cat-live', providerId: 'prov-evolution', rtp: '99.50', volatility: 'low', isFeatured: true },
     { id: 'game-9', name: 'Aviator', slug: 'aviator', categoryId: 'cat-crash', providerId: 'prov-pragmatic', rtp: '97.00', volatility: 'high', isFeatured: true, isHot: true },
     { id: 'game-10', name: 'Spaceman', slug: 'spaceman', categoryId: 'cat-crash', providerId: 'prov-pragmatic', rtp: '96.50', volatility: 'high', isNew: true },
+    // Originals — in-house provably fair games (slugs match their dedicated frontend routes)
+    { id: 'game-orig-crash', name: 'Crash', slug: 'crash', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '97.00', volatility: 'high', isFeatured: true, isHot: true },
+    { id: 'game-orig-dice', name: 'Dice', slug: 'dice', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '98.00', volatility: 'medium', isFeatured: true },
+    { id: 'game-orig-roulette', name: 'Roulette', slug: 'roulette', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '97.30', volatility: 'medium', isFeatured: true },
+    { id: 'game-orig-blackjack', name: 'Blackjack', slug: 'blackjack', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '99.50', volatility: 'low' },
+    { id: 'game-orig-slot-machine', name: 'Slot Machine', slug: 'slot-machine', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '96.00', volatility: 'high', isHot: true },
+    { id: 'game-orig-anubis-wrath', name: "Anubis' Wrath", slug: 'anubis-wrath', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '96.80', volatility: 'high', isNew: true },
+    { id: 'game-orig-burning-ice', name: 'Burning Ice', slug: 'burning-ice', categoryId: 'cat-originals', providerId: 'prov-originals', rtp: '96.50', volatility: 'very-high', isNew: true },
   ];
 
   for (const game of sampleGames) {

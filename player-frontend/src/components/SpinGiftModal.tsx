@@ -6,6 +6,7 @@ import { useSpinSounds } from '@/hooks/useSpinSounds';
 import { useSpinWheelConfig, useSpinWheel } from '@/hooks/useSpinWheel';
 import { useAuth } from '@/contexts/AuthContext';
 
+import { useTranslation } from 'react-i18next';
 interface SpinGiftModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -32,6 +33,7 @@ const defaultWheelSegments = [
 ];
 
 export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
+  const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const { config, isLoading: configLoading, refetch: refetchConfig } = useSpinWheelConfig();
   const { spin: apiSpin, isSpinning: apiSpinning, error: spinError, reset: resetSpinError } = useSpinWheel();
@@ -135,7 +137,7 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg transition-colors">
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
           </button>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-casino-gold glow-text">MEGA SPIN!</h2>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-casino-gold glow-text">{t('spinGiftModal.megaSpin')}</h2>
         </div>
 
         <div className="text-center">
@@ -152,7 +154,7 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
             >
               <img 
                 src={spinWheelImage} 
-                alt="Spin Wheel" 
+                alt={t('spinGiftModal.spinWheel')} 
                 className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(255,215,0,0.4)]"
               />
             </div>
@@ -161,7 +163,7 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-16 h-16 rounded-full bg-gradient-to-b from-[#f4d03f] to-[#c9a227] border-4 border-[#fff8dc] shadow-lg flex flex-col items-center justify-center">
                 <span className="text-[#1a1a2e] font-bold text-xs leading-none">MEGA</span>
-                <span className="text-[#1a1a2e] font-bold text-sm leading-none">SPIN!</span>
+                <span className="text-[#1a1a2e] font-bold text-sm leading-none">{t('spinGiftModal.spin')}</span>
               </div>
             </div>
             
@@ -175,11 +177,11 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
           {isAuthenticated && config && (
             <div className="mb-4 text-center">
               <p className="text-sm text-muted-foreground">
-                Spins Remaining: <span className="text-casino-gold font-bold">{config.spinsRemaining}</span>
+                {t('spinGiftModal.spinsRemaining')}{' '}<span className="text-casino-gold font-bold">{config.spinsRemaining}</span>
               </p>
               {config.spinsRemaining === 0 && config.nextFreeSpinAt && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  Next free spin available soon
+                  {t('spinGiftModal.nextFreeSpinAvailableSoon')}
                 </p>
               )}
             </div>
@@ -192,8 +194,8 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
             size="xl"
             className="w-full mb-4 text-lg font-bold"
           >
-            {isSpinning || apiSpinning ? 'Spinning...' :
-             (isAuthenticated && config?.spinsRemaining === 0) ? 'No Spins Available' : 'SPIN NOW!'}
+            {isSpinning || apiSpinning ? t('spinGiftModal.spinning') :
+             (isAuthenticated && config?.spinsRemaining === 0) ? t('spinGiftModal.noSpinsAvailable') : t('spinGiftModal.spinNow')}
           </Button>
 
           {/* Error message */}
@@ -205,20 +207,20 @@ export function SpinGiftModal({ isOpen, onClose }: SpinGiftModalProps) {
 
           {winAmount !== null && (
             <div className="p-4 rounded-xl bg-gradient-to-r from-casino-gold/20 to-yellow-500/20 border border-casino-gold/50 animate-scale-in mb-4">
-              <p className="text-sm text-muted-foreground">🎉 Congratulations!</p>
+              <p className="text-sm text-muted-foreground">{t('spinGiftModal.congratulations')}</p>
               <p className="text-3xl font-bold text-casino-gold glow-text">${winAmount.toFixed(2)}</p>
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-secondary/50 border border-border">
-              <p className="text-xs text-muted-foreground">Spin bonus total</p>
+              <p className="text-xs text-muted-foreground">{t('spinGiftModal.spinBonusTotal')}</p>
               <p className="text-xl font-bold text-foreground">$12,830,083</p>
             </div>
             <div className="p-4 rounded-xl bg-secondary/50 border border-border">
-              <p className="text-xs text-muted-foreground">👤 Hidden</p>
+              <p className="text-xs text-muted-foreground">{t('spinGiftModal.hidden')}</p>
               <p className="text-xl font-bold">
-                Win: <span className="text-amber-400">${winAmount?.toFixed(2) || '0.00'}</span>
+                {t('spinGiftModal.win')}{' '}<span className="text-amber-400">${winAmount?.toFixed(2) || '0.00'}</span>
               </p>
             </div>
           </div>

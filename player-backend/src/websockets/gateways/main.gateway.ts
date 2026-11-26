@@ -189,6 +189,7 @@ export class MainGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     // Subscribe to various Redis pub/sub channels
     const channels = [
       'wallet:balance_updated',
+      'transaction:created',
       'leaderboard:updated',
       'notification:new',
       'activity:new_win',
@@ -213,6 +214,12 @@ export class MainGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       case 'wallet:balance_updated':
         if (data.userId) {
           this.emitToUser(data.userId, 'wallet:balance_updated', data);
+        }
+        break;
+
+      case 'transaction:created':
+        if (data.userId) {
+          this.emitToUser(data.userId, 'transaction:created', data);
         }
         break;
 

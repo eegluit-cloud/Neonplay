@@ -5,7 +5,8 @@ import {
   Gift, Star, Users, Gamepad2, Tv, Trophy, TrendingUp,
   MessageCircle, Home, Heart, LogOut, ChevronDown, Globe,
   Package, ChevronLeft, Crown, Percent, Target, Share2, Scale,
-  ShieldCheck, Headphones, FileText, LucideIcon, Send, Phone, Volleyball, Wallet
+  ShieldCheck, Headphones, FileText, LucideIcon, Send, Phone, Volleyball, Wallet,
+  Sparkles, Rocket, Dices, CircleDot, Spade, Eye, Flame
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import crownImg from '@/assets/crown.png';
@@ -30,6 +31,7 @@ interface NavItem {
   badge?: string;
   highlight?: boolean;
   children?: NavItem[];
+  sectionLabel?: string;
 }
 
 interface NavSection {
@@ -87,6 +89,21 @@ const buildNavigationConfig = (t: TFunction): NavSection[] => [
       { id: 'crash-games', label: t('nav.crashGames'), icon: Star, href: '/crash-games' },
       { id: 'live-casino', label: t('nav.liveCasino'), icon: Tv, href: '/live-casino' },
       { id: 'providers', label: t('nav.providers'), icon: Package, href: '/providers' },
+    ],
+  },
+  {
+    id: 'originals',
+    title: t('nav.originals'),
+    collapsible: true,
+    icon: Sparkles,
+    items: [
+      { id: 'crash', label: t('nav.crash'), icon: Rocket, href: '/crash' },
+      { id: 'dice', label: t('nav.dice'), icon: Dices, href: '/dice' },
+      { id: 'roulette-original', label: t('nav.roulette'), icon: CircleDot, href: '/roulette' },
+      { id: 'blackjack-original', label: t('nav.blackjack'), icon: Spade, href: '/blackjack' },
+      { id: 'slot-machine', label: t('nav.slotMachine'), icon: Gamepad2, href: '/slot-machine', sectionLabel: t('nav.slots') },
+      { id: 'anubis-wrath', label: t('nav.anubisWrath'), icon: Eye, href: '/anubis-wrath' },
+      { id: 'burning-ice', label: t('nav.burningIce'), icon: Flame, href: '/burning-ice' },
     ],
   },
   {
@@ -245,7 +262,7 @@ const DailyWinnersWidget = () => {
   return (
     <div className="sidebar-widget">
       <div className="flex items-center gap-3 mb-3">
-        <img src={levelUpImg} alt="Level Up" className="w-14 h-14" />
+        <img src={levelUpImg} alt={t('sidebar.levelUp')} className="w-14 h-14" />
         <div>
           <h3 className="font-bold text-base text-foreground">{t('sidebar.dailyWinners')}</h3>
           <p className="text-xs text-muted-foreground">{t('sidebar.viewLeaderboard')}</p>
@@ -256,8 +273,8 @@ const DailyWinnersWidget = () => {
         <div className="flex items-center gap-3">
           <span className="text-2xl font-bold text-muted-foreground">{playerPosition}</span>
           <div>
-            <p className="font-semibold text-sm text-foreground">Maryjones</p>
-            <p className="text-xs text-muted-foreground">Player Position</p>
+            <p className="font-semibold text-sm text-foreground">{t('sidebar.maryjones')}</p>
+            <p className="text-xs text-muted-foreground">{t('sidebar.playerPosition')}</p>
           </div>
         </div>
       </div>
@@ -283,6 +300,7 @@ const DailyWinnersWidget = () => {
 };
 
 const VIPStatusWidget = ({ onNavigate }: { onNavigate: (path: string) => void }) => {
+  const { t } = useTranslation();
   const vip = useUserVIP();
 
   return (
@@ -300,7 +318,7 @@ const VIPStatusWidget = ({ onNavigate }: { onNavigate: (path: string) => void })
           onClick={() => onNavigate('/vip')}
           className="ml-auto text-amber-400 text-sm font-medium hover:text-amber-300 transition-colors flex items-center gap-1 flex-shrink-0"
         >
-          VIP Club
+          {t('sidebar.vipClub')}
           <ChevronDown className="w-4 h-4 rotate-[-90deg]" />
         </button>
       </div>
@@ -315,7 +333,7 @@ const VIPStatusWidget = ({ onNavigate }: { onNavigate: (path: string) => void })
         </div>
       </div>
       <p className="text-xs text-muted-foreground mt-2 text-right">
-        {vip.xpToNext} XP to <span className="text-foreground font-medium">{vip.nextLevelLabel}</span>
+        {vip.xpToNext}{' '}{t('sidebar.xpTo')}{' '}<span className="text-foreground font-medium">{vip.nextLevelLabel}</span>
       </p>
     </div>
   );
@@ -522,13 +540,19 @@ const CollapsibleSection = ({ section, isOpen, isActive, onNavigate }: Collapsib
       {hasItems && expanded && (
         <div className="mt-0.5 ml-2 space-y-0.5 animate-fade-in">
           {section.items.map(item => (
-            <NavItemButton
-              key={item.id}
-              item={item}
-              isActive={isActive(item.href)}
-              isOpen={isOpen}
-              onClick={() => onNavigate(item.href)}
-            />
+            <div key={item.id}>
+              {item.sectionLabel && (
+                <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                  {item.sectionLabel}
+                </div>
+              )}
+              <NavItemButton
+                item={item}
+                isActive={isActive(item.href)}
+                isOpen={isOpen}
+                onClick={() => onNavigate(item.href)}
+              />
+            </div>
           ))}
         </div>
       )}
@@ -689,7 +713,7 @@ export function Sidebar({ isOpen, onToggle, onOpenSpinGift, onOpenBonusClaimed }
           "md:translate-x-0",
           !isOpen && "-translate-x-full md:translate-x-0"
         )}
-        aria-label="Main navigation"
+        aria-label={t('sidebar.mainNavigation')}
       >
         <div className="flex flex-col h-full overflow-hidden">
 
@@ -699,7 +723,7 @@ export function Sidebar({ isOpen, onToggle, onOpenSpinGift, onOpenBonusClaimed }
               <NeonPlayLogo size="sm" />
               <button
                 onClick={onToggle}
-                aria-label="Close sidebar"
+                aria-label={t('sidebar.closeSidebar')}
                 className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] hover:bg-[#3a3a3a] active:bg-[#1a1a1a] rounded-xl transition-colors tap-feedback"
               >
                 <ChevronLeft className="w-5 h-5 text-muted-foreground" />
@@ -725,7 +749,7 @@ export function Sidebar({ isOpen, onToggle, onOpenSpinGift, onOpenBonusClaimed }
             ))}
 
             {/* All Collapsible Sections */}
-            <nav className="space-y-1.5" aria-label="Main navigation">
+            <nav className="space-y-1.5" aria-label={t('sidebar.mainNavigation')}>
               {collapsibleSections.map(section => (
                 <CollapsibleSection
                   key={section.id}
@@ -761,7 +785,7 @@ export function Sidebar({ isOpen, onToggle, onOpenSpinGift, onOpenBonusClaimed }
             {isOpen && (
               <div className="flex flex-col items-center text-center py-4">
                 <NeonPlayLogo size="lg" />
-                <p className="text-xs text-muted-foreground">Your Game. Your Bet.</p>
+                <p className="text-xs text-muted-foreground">{t('sidebar.yourGameYourBet')}</p>
               </div>
             )}
           </div>

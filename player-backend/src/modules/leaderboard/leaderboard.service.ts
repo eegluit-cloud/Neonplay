@@ -687,6 +687,7 @@ export class LeaderboardService {
                   userId: entry.userId,
                   walletId: wallet.id,
                   type: 'bonus',
+                  category: 'bonus',
                   currency: 'USDC',
                   amount: prizeAmount,
                   usdcAmount: prizeAmount,
